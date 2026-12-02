@@ -2,6 +2,7 @@
 #include "Script.h"
 #include "BaseState.h"
 #include "BossScript.h"
+#include "MainScenePauseUIController.h"
 
 enum class MainSceneState {
 	Init = -1,
@@ -68,8 +69,6 @@ public:
 
 	bool IsInfoPanelActive() { return _isInfoPanelActive; }
 
-	void ActivatePauseUI();
-
 private:
 	vector<BaseState<MainSceneScript>*> _states;
 	MainSceneState _currentState = MainSceneState::Init;
@@ -84,11 +83,7 @@ private:
 	shared_ptr<UISlider>	_bossHpBar;
 	shared_ptr<UIText>		_bossNameText;
 
-	shared_ptr<UIFrame>		_pauseUI;
-	shared_ptr<UIPanel>		_pauseBackgroundPanel;
-	shared_ptr<UIButton>	_closeBtn;
-	shared_ptr<UIButton>	_settingBtn;
-	shared_ptr<UIButton>	_exitBtn;
+	MainScenePauseUIController* _pauseUIController;
 
 	bool _isInfoPanelActive = false;
 

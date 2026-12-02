@@ -54,6 +54,9 @@
     <ClInclude Include="SavePointFlag.h">
       <Filter>Scripts</Filter>
     </ClInclude>
+    <ClInclude Include="MainScenePauseUIController.h">
+      <Filter>Scripts\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp" />
@@ -109,6 +112,9 @@
     <ClCompile Include="SavePointFlag.cpp">
       <Filter>Scripts</Filter>
     </ClCompile>
+    <ClCompile Include="MainScenePauseUIController.cpp">
+      <Filter>Scripts\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Scripts">
@@ -131,6 +137,9 @@
     </Filter>
     <Filter Include="Scripts\Managers">
       <UniqueIdentifier>{e762159f-7927-4357-8bc9-95fd73b73f3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts\UI">
+      <UniqueIdentifier>{b7f04056-26a0-4347-8db6-952649211dbc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

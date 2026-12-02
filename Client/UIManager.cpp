@@ -4,7 +4,7 @@
 
 void Client::UIManager::Update()
 {
-	if (INPUTM->IsKeyDown(ESC)) {
+	if (INPUTM->IsKeyDown(ESC) && !_blockPopUI) {
 		PopUI();
 	}
 }

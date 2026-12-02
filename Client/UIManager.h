@@ -19,9 +19,12 @@ namespace Client
 
 		bool IsAnyUIActive() { return _elements.size() > 0; }
 
+		void BlockPopUI(bool flag) { _blockPopUI = flag; }
+
 		Event<> pauseUIEvent;
 
 	private:
 		vector<shared_ptr<UIElement>> _elements;
+		bool _blockPopUI = false;
 	};
 }
