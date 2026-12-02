@@ -476,23 +476,12 @@ shared_ptr<Mesh> ResourceManager::LoadMesh(const string& filePath)
 	UINT32 vertexCount;
 	FILEIO->ReadFileData(fileHandle, &vertexCount, sizeof(UINT32));
 	vector<Vertex> vertices;
-	for (int i = 0; i < vertexCount; i++)
-	{
-		Vertex v;
-		FILEIO->ReadFileData(fileHandle, &v, sizeof(Vertex));
-
-		vertices.push_back(v);
-	}
+	FILEIO->ReadFileData(fileHandle, vertices, vertexCount);
 
 	UINT32 indexCount;
 	FILEIO->ReadFileData(fileHandle, &indexCount, sizeof(UINT32));
 	vector<UINT32> indices;
-	for (int i = 0; i < indexCount; i++)
-	{
-		UINT32 index;
-		FILEIO->ReadFileData(fileHandle, &index, sizeof(UINT32));
-		indices.push_back(index);
-	}
+	FILEIO->ReadFileData(fileHandle, indices, indexCount);
 
 	string matPath;
 	FILEIO->ReadFileData(fileHandle, matPath);
@@ -554,13 +543,7 @@ shared_ptr<Animation> ResourceManager::LoadAnimation(const string& filePath)
 
 		UINT32 keyFrameCount;
 		FILEIO->ReadFileData(fileHandle, &keyFrameCount, sizeof(UINT32));
-
-		for (int j = 0; j < keyFrameCount; j++)
-		{
-			Animation::KeyFrame keyFrame;
-			FILEIO->ReadFileData(fileHandle, &keyFrame, sizeof(Animation::KeyFrame));
-			animationData.keyFrames.push_back(keyFrame);
-		}
+		FILEIO->ReadFileData(fileHandle, animationData.keyFrames, keyFrameCount);
 
 		loadedAnimation->AddAnimationData(animationData);
 	}

@@ -36,6 +36,9 @@ public:
 	void ReadFileData(HANDLE fileHandle, void* out, UINT32 dataSize);
 	void ReadFileData(HANDLE fileHandle, string& out);
 
+	template<typename T>
+	void ReadFileData(HANDLE fileHandle, vector<T>& out, UINT32 count);
+
 	string ReadINI(string section, string key, string dir, string default = "none");
 
 private:
@@ -102,4 +105,13 @@ void FileIOUtil::WriteToFile(HANDLE fileHandle, const T& data) {
 		NULL,
 		NULL
 	);
+}
+
+template<typename T>
+void FileIOUtil::ReadFileData(HANDLE fileHandle, vector<T>& out, UINT32 count) {
+	out.resize(count);
+	if (count == 0)
+		return;
+
+	ReadFileData(fileHandle, out.data(), static_cast<UINT32>(sizeof(T) * count));
 }
