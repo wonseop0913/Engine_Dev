@@ -81,6 +81,12 @@ bool InputManager::IsKeyPress(KeyValue key)
 	return _keyStates[key] == KeyState::Press;
 }
 
+Bulb::Vector2 InputManager::GetMouseDeltaNormalized()
+{
+	auto viewport = GRAPHIC->GetViewport();
+	return { _mouseDelta.x / viewport.Width * 2.0f, _mouseDelta.y / viewport.Height * 2.0f};
+}
+
 void InputManager::OnMouseClick(USHORT buttonFlags)
 {
 	if (buttonFlags & RI_MOUSE_LEFT_BUTTON_DOWN)
@@ -111,19 +117,21 @@ void InputManager::OnMouseMove(int x, int y)
 	_isMouseMoving = true;
 	_mouseDelta = Bulb::Vector2((float)x, (float)y);
 
+	HWND mainWnd = GRAPHIC->GetMainWnd();
+
 	if (_isMouseCenterFixed) {
 		static RECT rect;
-		GetClientRect(GRAPHIC->GetMainWnd(), &rect);
+		GetClientRect(mainWnd, &rect);
 
 		static POINT center;
 		center = { (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2 };
-		ClientToScreen(GRAPHIC->GetMainWnd(), &center);
+		ClientToScreen(mainWnd, &center);
 		_mousePosition = center;
 		SetCursorPos(center.x, center.y);
 	}
 	else {
 		GetCursorPos(&_mousePosition);
-		ScreenToClient(GRAPHIC->GetMainWnd(), &_mousePosition);
+		ScreenToClient(mainWnd, &_mousePosition);
 	}
 }
 

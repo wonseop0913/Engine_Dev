@@ -103,6 +103,7 @@ public:
 
 	POINT GetMousePosition() { return _mousePosition; }
 	Bulb::Vector2 GetMouseDelta() { return _mouseDelta; }
+	Bulb::Vector2 GetMouseDeltaNormalized();
 
 	bool IsMouseLeftButtonDown() {
 #ifdef BULB_EDITOR
