@@ -88,8 +88,8 @@ void TPVCamera::Update()
 
 	if (!Managers::Ui.IsAnyUIActive()) {
 		if (!isLockOn) {
-			float deltaX = INPUTM->GetMouseDeltaNormalized().x * sensitivity * TIME->DeltaTime();
-			float deltaY = INPUTM->GetMouseDeltaNormalized().y * sensitivity * TIME->DeltaTime();
+			float deltaX = INPUTM->GetMouseDeltaNormalized().x * sensitivity;
+			float deltaY = INPUTM->GetMouseDeltaNormalized().y * sensitivity;
 
 			if (_lockOnMarker->IsRenderActive())
 				_lockOnMarker->SetRenderActive(false);
