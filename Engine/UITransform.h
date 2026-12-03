@@ -14,6 +14,13 @@ enum class BULB_API UIAnchorMode {
 	LeftBot, CenterBot, RightBot
 };
 
+enum class BULB_API UISizeMode {
+	Absolute,
+	RelativeX,
+	RelativeY,
+	RelativeBoth
+};
+
 class BULB_API UITransform : public enable_shared_from_this<UITransform>
 {
 	friend class UITransform;
@@ -29,17 +36,12 @@ public:
 	void SetAnchor(UIAnchorMode anchorMode);
 	void SetPosition(const Bulb::Vector3& position);
 	void SetLocalPosition(const Bulb::Vector3& position);
-	void SetStretchSize(bool value) { _stretchByParent = value; }
+	void SetSizeMode(UISizeMode mode);
+	UISizeMode GetSizeMode() const { return _sizeMode; }
 	void SetSize(const Bulb::Vector2& size);
 	void SetSizePercentage(const Bulb::Vector2& percentage);
-	void SetWidth(float width) {
-		SetDirtyFlag();
-		_size.x = width;
-	}
-	void SetHeight(float height) {
-		SetDirtyFlag();
-		_size.y = height;
-	}
+	void SetWidth(float width);
+	void SetHeight(float height);
 	void SetDynamicPosition(bool value) { _isDynamicPosition = value; }
 
 	Bulb::Vector2 GetPivot() { return _pivot; }
@@ -89,8 +91,8 @@ private:
 	bool _isDynamicPosition = false;
 	Bulb::Vector3 _position = { 0.0f, 0.0f, 0.0f };
 	Bulb::Vector3 _localPosition = { 0.0f, 0.0f, 0.0f };
-	bool _stretchByParent = false;
-	Bulb::Vector2 _stretchPercentage = { 100.0f, 100.0f };
+	UISizeMode _sizeMode = UISizeMode::Absolute;
+	Bulb::Vector2 _relativeSize = { 1.0f, 1.0f };
 	Bulb::Vector2 _size = { 100.0f, 100.0f };
 	shared_ptr<UITransform> _parent = nullptr;
 	vector<shared_ptr<UITransform>> _childs;

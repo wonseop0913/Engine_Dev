@@ -19,6 +19,7 @@ public:
 		_transformBg->SetSize(size);
 		_transformFill->SetSize(size);
 		_transformFill->SetLocalPosition({ -size.x / 2.0f, 0.0f, 0.0f });
+		_lastSize = size;
 	}
 
 	void SetValue(float value) {
@@ -45,6 +46,7 @@ private:
 
 	shared_ptr<UITransform> _transformBg;
 	shared_ptr<UITransform> _transformFill;
+	Bulb::Vector2 _lastSize = { 0.0f, 0.0f };
 
 	bool _isDirty = true;
 

@@ -16,8 +16,18 @@ void UITransform::UpdateTransform()
 	if (!_isDirty) return;
 
 	CalcAnchoredLocalPosition();
-	if (_stretchByParent)
-		SetSizePercentage(_stretchPercentage);
+	if (_sizeMode != UISizeMode::Absolute) {
+		Bulb::Vector2 parentSize;
+		if (_parent != nullptr)
+			parentSize = _parent->GetSize();
+		else
+			parentSize = { GRAPHIC->GetViewport().Width, GRAPHIC->GetViewport().Height };
+
+		if (_sizeMode == UISizeMode::RelativeX || _sizeMode == UISizeMode::RelativeBoth)
+			_size.x = parentSize.x * _relativeSize.x;
+		if (_sizeMode == UISizeMode::RelativeY || _sizeMode == UISizeMode::RelativeBoth)
+			_size.y = parentSize.y * _relativeSize.y;
+	}
 
 	//if (_parent != nullptr) {
 	//	_position = _parent->GetPosition() + _localPosition;
@@ -88,34 +98,56 @@ void UITransform::SetLocalPosition(const Bulb::Vector3& position)
 
 void UITransform::SetSize(const Bulb::Vector2& size)
 {
-	if (!_stretchByParent) {
-		SetDirtyFlag();
+	bool hasAbsoluteAxis = _sizeMode != UISizeMode::RelativeBoth;
+	if (!hasAbsoluteAxis) {
+		DEBUG->WarnLog("Transform size is relative on both axes; absolute size values were ignored.");
+		return;
+	}
 
-		_size = size;
-	}
-	else {
-		DEBUG->WarnLog("Transform is not stretch mode but you tried to set percentage values.");
-	}
+	SetDirtyFlag();
+	if (_sizeMode != UISizeMode::RelativeX)
+		_size.x = size.x;
+	if (_sizeMode != UISizeMode::RelativeY)
+		_size.y = size.y;
 }
 
 void UITransform::SetSizePercentage(const Bulb::Vector2& percentage)
 {
-	_stretchPercentage = percentage;
+	_relativeSize = percentage;
 
-	if (_stretchByParent) {
-		SetDirtyFlag();
-
-		Bulb::Vector2 parentSize;
-		if (_parent != nullptr)
-			parentSize = _parent->GetSize();
-		else
-			parentSize = { GRAPHIC->GetViewport().Width, GRAPHIC->GetViewport().Height };
-
-		_size = { parentSize.x * _stretchPercentage.x, parentSize.y * _stretchPercentage.y };
-	}
-	else {
+	if (_sizeMode == UISizeMode::Absolute) {
 		DEBUG->WarnLog("Transform is not stretch mode but you tried to set percentage values.");
+		return;
 	}
+
+	SetDirtyFlag();
+}
+
+void UITransform::SetSizeMode(UISizeMode mode)
+{
+	if (_sizeMode == mode) return;
+	_sizeMode = mode;
+	SetDirtyFlag();
+}
+
+void UITransform::SetWidth(float width)
+{
+	if (_sizeMode == UISizeMode::RelativeBoth)
+		_sizeMode = UISizeMode::RelativeY;
+	else if (_sizeMode == UISizeMode::RelativeX)
+		_sizeMode = UISizeMode::Absolute;
+	SetDirtyFlag();
+	_size.x = width;
+}
+
+void UITransform::SetHeight(float height)
+{
+	if (_sizeMode == UISizeMode::RelativeBoth)
+		_sizeMode = UISizeMode::RelativeX;
+	else if (_sizeMode == UISizeMode::RelativeY)
+		_sizeMode = UISizeMode::Absolute;
+	SetDirtyFlag();
+	_size.y = height;
 }
 
 Bulb::Vector3 UITransform::GetPosition()

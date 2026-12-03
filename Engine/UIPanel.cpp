@@ -32,8 +32,23 @@ void UIPanel::LoadXML(XMLElement* uiElem)
 	transform->SetLocalPosition({ posElem->FloatAttribute("x"), posElem->FloatAttribute("y"), posElem->FloatAttribute("z") });
 
 	XMLElement* sizeElem = uiElem->FirstChildElement("Size");
-	transform->SetStretchSize(sizeElem->BoolAttribute("StretchByParent", false));
-	transform->SetSize({ sizeElem->FloatAttribute("x"), sizeElem->FloatAttribute("y") });
+	if (sizeElem->Attribute("Mode")) {
+		string sizeMode = sizeElem->Attribute("Mode");
+		if (sizeMode == "RelativeX") transform->SetSizeMode(UISizeMode::RelativeX);
+		else if (sizeMode == "RelativeY") transform->SetSizeMode(UISizeMode::RelativeY);
+		else if (sizeMode == "RelativeBoth") transform->SetSizeMode(UISizeMode::RelativeBoth);
+		else transform->SetSizeMode(UISizeMode::Absolute);
+	}
+	else {
+		transform->SetSizeMode(UISizeMode::Absolute);
+	}
+	if (transform->GetSizeMode() != UISizeMode::RelativeBoth)
+		transform->SetSize({ sizeElem->FloatAttribute("x"), sizeElem->FloatAttribute("y") });
+	if (transform->GetSizeMode() != UISizeMode::Absolute) {
+		float percentX = sizeElem->FloatAttribute("PercentX", 1.0f);
+		float percentY = sizeElem->FloatAttribute("PercentY", 1.0f);
+		transform->SetSizePercentage({ percentX, percentY });
+	}
 
 	XMLElement* colorElem = uiElem->FirstChildElement("Color");
 	_color = { colorElem->FloatAttribute("r", 1.0f), colorElem->FloatAttribute("g", 1.0f), colorElem->FloatAttribute("b", 1.0f), colorElem->FloatAttribute("a", 1.0f) };

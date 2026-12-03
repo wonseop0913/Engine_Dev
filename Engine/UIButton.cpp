@@ -25,12 +25,12 @@ void UIButton::Init()
 
 	background->SetColor(colorDefault);
 	background->GetTransform()->SetParent(_transform);
-	background->GetTransform()->SetStretchSize(true);
+	background->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	background->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
 	background->SetPassthroughMouse(true);
 
 	text->GetTransform()->SetParent(_transform);
-	text->GetTransform()->SetStretchSize(true);
+	text->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	text->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
 	text->SetPassthroughMouse(true);
 }

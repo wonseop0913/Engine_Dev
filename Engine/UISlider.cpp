@@ -34,10 +34,20 @@ void UISlider::Init()
 	_transformFill->SetPivot({ 0.0f, 0.5f });
 	_transformFill->SetLocalPosition({ -100.0f, 0.0f, 0.0f });
 	_transformFill->SetSize(_transform->GetSize());
+	_lastSize = _transform->GetSize();
 }
 
 void UISlider::Update()
 {
+	Bulb::Vector2 size = _transform->GetSize();
+	if (size.x != _lastSize.x || size.y != _lastSize.y) {
+		_transformBg->SetSize(size);
+		_transformFill->SetSize(size);
+		_transformFill->SetLocalPosition({ -size.x / 2.0f, 0.0f, 0.0f });
+		_lastSize = size;
+		_isDirty = true;
+	}
+
 	if (_isDirty) {
 		if (_min > _max) _max = _min;
 		if (_max < _min) _min = _max;
