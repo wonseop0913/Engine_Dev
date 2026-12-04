@@ -49,9 +49,9 @@ void StartMenuSceneScript::Init()
 	mainTitlePanel->GetTransform()->SetSize({ 1500.0f, 468.75f });
 	mainTitlePanel->GetTransform()->SetPosition({ 0.0f, 150.0f, 0.0f });
 
-	_sndMainTheme = SOUND->LoadSound("Sounds/MainMenu.mp3", true);
-	_sndBtnHover = SOUND->LoadSound("Sounds/UIButtonHovered.mp3", false);
-	_sndGameStart = SOUND->LoadSound("Sounds/StartGameButton.mp3", false);
+	_sndMainTheme = SOUND->LoadSound("Sounds/BGM/MainMenu.mp3", true);
+	_sndBtnHover = SOUND->LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
+	_sndGameStart = SOUND->LoadSound("Sounds/UI/StartGameButton.mp3", false);
 
 	_asMainTheme = GetGameObject()->GetComponent<AudioSource>();
 	_asMainTheme->SetSound(_sndMainTheme);

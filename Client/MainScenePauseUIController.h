@@ -27,6 +27,12 @@ private:
 	void OnButtonDownSound();
 	void OnButtonDownScreen();
 
+	void OnButtonHoverGeneral();
+
+	void OnButtonHoverInput();
+	void OnButtonHoverSound();
+	void OnButtonHoverScreen();
+
 	void SetState(PauseUIState state) {
 		if (_currentState == state) return;
 
@@ -43,12 +49,14 @@ private:
 
 	shared_ptr<UIFrame>		_pauseUI;
 	shared_ptr<UIPanel>		_pauseBackgroundPanel;
+	shared_ptr<UIFrame>		_pauseUICategories;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
 
 	Bulb::Color _btnColorDisabled;
 	Bulb::Color _btnColorHovered;
 
+	AudioClip _asOnHoverButton;
 	AudioClip _asOnClickButton;
 
 	bool _isAnySettingActivated = false;
