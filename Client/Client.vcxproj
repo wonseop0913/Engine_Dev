@@ -304,6 +304,7 @@
     <ClInclude Include="EntityBase.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="Interactable.h" />
+    <ClInclude Include="MainScenePauseUIController.h" />
     <ClInclude Include="MainSceneScript.h" />
     <ClInclude Include="Managers.h" />
     <ClInclude Include="MiddleGateLeverScript.h" />
@@ -325,6 +326,7 @@
     <ClCompile Include="EntityBase.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="Interactable.cpp" />
+    <ClCompile Include="MainScenePauseUIController.cpp" />
     <ClCompile Include="MainSceneScript.cpp" />
     <ClCompile Include="Managers.cpp" />
     <ClCompile Include="MiddleGateLeverScript.cpp" />
