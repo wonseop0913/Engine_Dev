@@ -170,9 +170,6 @@
     <ClInclude Include="EditorGUIManager.h">
       <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
     </ClInclude>
-    <ClInclude Include="UIElement.h">
-      <Filter>06. UI</Filter>
-    </ClInclude>
     <ClInclude Include="UIPanel.h">
       <Filter>06. UI</Filter>
     </ClInclude>
@@ -180,9 +177,6 @@
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
     <ClInclude Include="UISlider.h">
-      <Filter>06. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UITransform.h">
       <Filter>06. UI</Filter>
     </ClInclude>
     <ClInclude Include="UIText.h">
@@ -235,6 +229,12 @@
     </ClInclude>
     <ClInclude Include="AudioSource.h">
       <Filter>02. GameObject\Components\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="UIElement.h">
+      <Filter>06. UI\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="UITransform.h">
+      <Filter>06. UI\Components</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -306,6 +306,12 @@
     </Filter>
     <Filter Include="02. GameObject\Components\Audio">
       <UniqueIdentifier>{9a8cc58b-d8e4-4fa5-8b3c-db0d89aa68fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="06. UI\Base">
+      <UniqueIdentifier>{3dd587df-b6e5-4dd4-a2c3-02122fc078e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="06. UI\Components">
+      <UniqueIdentifier>{80fac902-e6a1-4a7d-ba4a-3c892afe0dae}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -454,9 +460,6 @@
     <ClCompile Include="EditorGUIManager.cpp">
       <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
     </ClCompile>
-    <ClCompile Include="UIElement.cpp">
-      <Filter>06. UI</Filter>
-    </ClCompile>
     <ClCompile Include="UIPanel.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
@@ -464,9 +467,6 @@
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
     <ClCompile Include="UISlider.cpp">
-      <Filter>06. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UITransform.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
     <ClCompile Include="UIText.cpp">
@@ -519,6 +519,12 @@
     </ClCompile>
     <ClCompile Include="AudioSource.cpp">
       <Filter>02. GameObject\Components\Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="UIElement.cpp">
+      <Filter>06. UI\Base</Filter>
+    </ClCompile>
+    <ClCompile Include="UITransform.cpp">
+      <Filter>06. UI\Components</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

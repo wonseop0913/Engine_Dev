@@ -21,7 +21,10 @@ UIPanel::~UIPanel()
 void UIPanel::LoadXML(XMLElement* uiElem)
 {
 	const char* texture = uiElem->Attribute("Texture", "");
-	SetTexture(RESOURCE->Get<Texture>(Utils::ToWString(_textureName)));
+	if (texture != nullptr) {
+		SetTexture(Utils::ToWString(texture));
+		// SetTexture(RESOURCE->Get<Texture>(Utils::ToWString(_textureName)));
+	}
 
 	shared_ptr<UITransform> transform = GetTransform();
 

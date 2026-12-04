@@ -58,6 +58,48 @@ void UIManager::OnResolutionUpdate()
 	}
 }
 
+void UIManager::ReadUIData(XMLElement* uisElem)
+{
+	if (uisElem == nullptr) return;
+
+	XMLElement* uiElem = uisElem->FirstChildElement("UI");
+	while (uiElem != nullptr) {
+		const char* uiType = uiElem->Attribute("Type");
+		shared_ptr<UIElement> ui;
+
+		if (uiType == nullptr) {
+			DEBUG->ErrorLog("Type attribute is missing from the UI data. Check the original XML data.");
+		}
+		else {
+			string uiTypeStr(uiType);
+
+			if (uiTypeStr == "Panel")
+				ui = CreateUI<UIPanel>();
+			else if (uiTypeStr == "Button")
+				ui = CreateUI<UIButton>();
+			else if (uiTypeStr == "Frame")
+				ui = CreateUI<UIFrame>();
+			else if (uiTypeStr == "Slider")
+				ui = CreateUI<UISlider>();
+			else if (uiTypeStr == "Text")
+				ui = CreateUI<UIText>();
+
+			if (ui == nullptr) {
+				DEBUG->ErrorLog("Unknown type of UI");
+			}
+			else {
+				const char* id = uiElem->Attribute("ID");
+				if (id != nullptr)
+					ui->SetID(id);
+
+				ui->LoadXML(uiElem);
+			}
+		}
+
+		uiElem = uiElem->NextSiblingElement("UI");
+	}
+}
+
 void UIManager::Init()
 {
 	_quadMesh = RESOURCE->Get<Mesh>(DEFAULT_MESH_QUAD);
@@ -192,6 +234,12 @@ void UIManager::CreateBuffer()
 void UIManager::AddUI(const shared_ptr<UIElement>& ui)
 {
 	_elements.push_back(ui);
+	if (!_elementsMap.contains(ui->GetID())) {
+		_elementsMap[ui->GetID()] = ui;
+	}
+	else {
+		DEBUG->ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
+	}
 }
 
 void UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
@@ -202,5 +250,21 @@ void UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
 	if (_hoveredUI == ui) _hoveredUI.reset();
 	if (_prevHoveredUI == ui) _prevHoveredUI.reset();
 
-	_elements.erase(remove(_elements.begin(), _elements.end(), ui), _elements.end());
+
+	erase(_elements, ui);
+	// _elements.erase(remove(_elements.begin(), _elements.end(), ui), _elements.end());
+
+	if (_elementsMap.contains(ui->GetID())) {
+		_elementsMap.erase(ui->GetID());
+	}
+}
+
+shared_ptr<UIElement> UIManager::GetUI(const string& id)
+{
+	if (_elementsMap.contains(id))
+		return _elementsMap[id];
+	else {
+		DEBUG->ErrorLog("No UI matching the ID was found.");
+		return nullptr;
+	}
 }

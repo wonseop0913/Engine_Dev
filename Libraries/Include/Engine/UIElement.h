@@ -25,6 +25,8 @@ public:
 public:
 	void SetName(const string name) { _name = name; }
 	string GetName() { return _name; }
+	void SetID(const string& id) { _id = id; }
+	const string& GetID() const { return _id; }
 
 	shared_ptr<UITransform> GetTransform() { return _transform; }
 
@@ -36,6 +38,7 @@ public:
 
 protected:
 	string _name;
+	string _id;
 	UINT _type;
 
 	shared_ptr<UITransform> _transform;

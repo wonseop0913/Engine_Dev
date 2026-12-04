@@ -24,6 +24,7 @@ public:
 
 	void Initialize();
 	void OnResolutionUpdate();
+	void ReadUIData(XMLElement* uisElem);
 
 	template<typename T>
 	shared_ptr<T> CreateUI(string name = "");
@@ -32,6 +33,7 @@ public:
 
 	void AddUI(const shared_ptr<UIElement>& ui);
 	void DeleteUI(const shared_ptr<UIElement>& ui);
+	shared_ptr<UIElement> GetUI(const string& id);
 
 	Bulb::Vector2 GetUIResolution() { return _uiResolution; }
 
@@ -50,6 +52,7 @@ private:
 
 	vector<shared_ptr<UIElement>> _elements;
 	vector<shared_ptr<UIElement>> _orderedElements;
+	unordered_map<string, shared_ptr<UIElement>> _elementsMap;
 	vector<shared_ptr<UIPanel>> _panels;
 	vector<UIInstanceConstants> _uiConstants;
 

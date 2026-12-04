@@ -107,7 +107,6 @@ void SceneManager::LoadScene(string sceneName, bool isFullPath)
 		return;
 
 	PHYSICS->Initialize();
-	UI->Initialize();
 
 	XMLElement* node = doc.FirstChildElement();
 	RENDER->SetIBLFactor(node->FloatAttribute("IBLFactor", 0.3f));
@@ -126,12 +125,6 @@ void SceneManager::LoadScene(string sceneName, bool isFullPath)
 	
 	if (objsElem != nullptr) {
 		ReadGameObjectData(objsElem, nullptr);
-	}
-
-	XMLElement* uisElem = node->FirstChildElement("UIs");
-
-	if (uisElem != nullptr) {
-		ReadUIData(uisElem, nullptr);
 	}
 
 	TIME->Reset();
@@ -328,21 +321,4 @@ void SceneManager::WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObje
 	}
 
 	objsElem->InsertEndChild(objElem);
-}
-
-void SceneManager::ReadUIData(XMLElement* uisElem, shared_ptr<UIElement> parent)
-{
-	XMLElement* uiElem = uisElem->FirstChildElement("UI");
-
-	while (uiElem) {
-		shared_ptr<UIElement> ui;
-		string uiType(uiElem->Attribute("Type"));
-
-		if (uiType == "Panel") ui = UI->CreateUI<UIPanel>();
-		if (uiType == "Button") ui = UI->CreateUI<UIButton>();
-
-		ui->LoadXML(uiElem);
-
-		uiElem = uiElem->NextSiblingElement();
-	}
 }
