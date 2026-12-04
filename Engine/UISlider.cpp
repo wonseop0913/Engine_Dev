@@ -27,7 +27,7 @@ void UISlider::Init()
 	_transformBg = _background->GetTransform();
 	_transformBg->SetParent(_transform);
 	_transformBg->SetSize(_transform->GetSize());
-	_background->SetColor({ 0.7f, 0.7f, 0.7f, 1.0f });
+	_background->SetColor(_defaultColorBG);
 
 	_transformFill = _fill->GetTransform();
 	_transformFill->SetParent(_transform);
@@ -53,7 +53,9 @@ void UISlider::Update()
 		if (_max < _min) _min = _max;
 		_value = clamp(_value, _min, _max);
 
-		_transformFill->SetWidth({ _transform->GetWidth() * _value / (_max - _min) });
+		float valueRange = _max - _min;
+		float fillWidth = valueRange > 0.0f ? _transform->GetWidth() * (_value - _min) / valueRange : 0.0f;
+		_transformFill->SetWidth(fillWidth);
 
 		_isDirty = false;
 	}
@@ -61,5 +63,40 @@ void UISlider::Update()
 
 void UISlider::LoadXML(XMLElement* uiElem)
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	if (uiElem == nullptr) return;
+
+	_transform->LoadXML(uiElem);
+	uiElem->QueryFloatAttribute("Min", &_min);
+	uiElem->QueryFloatAttribute("Max", &_max);
+	uiElem->QueryFloatAttribute("Value", &_value);
+
+	XMLElement* backgroundElem = uiElem->FirstChildElement("Background");
+	if (backgroundElem != nullptr) {
+		const char* texture = backgroundElem->Attribute("Texture");
+		if (texture != nullptr && texture[0] != '\0')
+			_background->SetTexture(Utils::ToWString(texture));
+	}
+
+	XMLElement* backgroundColorElem = uiElem->FirstChildElement("BackgroundColor");
+	if (backgroundColorElem == nullptr) {
+		if (backgroundElem != nullptr)
+			backgroundColorElem = backgroundElem->FirstChildElement("Color");
+	}
+	_background->SetColor(FILEIO->ReadColorXML(backgroundColorElem, _defaultColorBG));
+
+	XMLElement* fillElem = uiElem->FirstChildElement("Fill");
+	if (fillElem != nullptr) {
+		const char* texture = fillElem->Attribute("Texture");
+		if (texture != nullptr && texture[0] != '\0')
+			_fill->SetTexture(Utils::ToWString(texture));
+	}
+
+	XMLElement* fillColorElem = uiElem->FirstChildElement("FillColor");
+	if (fillColorElem == nullptr) {
+		if (fillElem != nullptr)
+			fillColorElem = fillElem->FirstChildElement("Color");
+	}
+	_fill->SetColor(FILEIO->ReadColorXML(fillColorElem, _defaultColorFill));
+
+	_isDirty = true;
 }

@@ -13,5 +13,6 @@ UIFrame::~UIFrame()
 
 void UIFrame::LoadXML(XMLElement* uiElem)
 {
-	
+	if (uiElem == nullptr) return;
+	_transform->LoadXML(uiElem);
 }

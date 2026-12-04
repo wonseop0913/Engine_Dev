@@ -412,6 +412,17 @@ void FileIOUtil::ReadFileData(HANDLE fileHandle, void* out, UINT32 dataSize)
 	);
 }
 
+Bulb::Color FileIOUtil::ReadColorXML(XMLElement* colorElem, const Bulb::Color& defaultColor)
+{
+	if (colorElem == nullptr) return defaultColor;
+	return {
+		colorElem->FloatAttribute("r", defaultColor.r),
+		colorElem->FloatAttribute("g", defaultColor.g),
+		colorElem->FloatAttribute("b", defaultColor.b),
+		colorElem->FloatAttribute("a", defaultColor.a)
+	};
+}
+
 string FileIOUtil::ReadINI(string section, string key, string dir, string default)
 {
 	wstring sectionW = Utils::ToWString(section);

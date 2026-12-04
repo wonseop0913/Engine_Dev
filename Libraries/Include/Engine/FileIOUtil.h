@@ -39,6 +39,8 @@ public:
 	template<typename T>
 	void ReadFileData(HANDLE fileHandle, vector<T>& out, UINT32 count);
 
+	Bulb::Color ReadColorXML(XMLElement* colorElem, const Bulb::Color& defaultColor = { 0.0f, 0.0f, 0.0f, 0.0f });
+
 	string ReadINI(string section, string key, string dir, string default = "none");
 
 private:

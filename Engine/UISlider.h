@@ -44,6 +44,9 @@ private:
 	shared_ptr<UIPanel> _background;
 	shared_ptr<UIPanel> _fill;
 
+	const Bulb::Color _defaultColorBG = { 0.7f, 0.7f, 0.7f, 1.0f };
+	const Bulb::Color _defaultColorFill = { 1.0f, 1.0f, 1.0f, 1.0f };
+
 	shared_ptr<UITransform> _transformBg;
 	shared_ptr<UITransform> _transformFill;
 	Bulb::Vector2 _lastSize = { 0.0f, 0.0f };

@@ -47,6 +47,77 @@ void UITransform::OnResolutionUpdate()
 	SetDirtyFlag();
 }
 
+void UITransform::LoadXML(XMLElement* uiElem)
+{
+	if (uiElem == nullptr) return;
+
+	XMLElement* pivotElem = uiElem->FirstChildElement("Pivot");
+	if (pivotElem != nullptr) {
+		Bulb::Vector2 pivot = _pivot;
+		pivotElem->QueryFloatAttribute("x", &pivot.x);
+		pivotElem->QueryFloatAttribute("y", &pivot.y);
+		SetPivot(pivot);
+	}
+
+	XMLElement* anchorElem = uiElem->FirstChildElement("Anchor");
+	if (anchorElem != nullptr) {
+		const char* anchor = anchorElem->Attribute("Mode");
+		if (anchor != nullptr) {
+			string anchorMode(anchor);
+			if (anchorMode == "LeftTop") SetAnchor(UIAnchorMode::LeftTop);
+			else if (anchorMode == "CenterTop") SetAnchor(UIAnchorMode::CenterTop);
+			else if (anchorMode == "RightTop") SetAnchor(UIAnchorMode::RightTop);
+			else if (anchorMode == "LeftMid") SetAnchor(UIAnchorMode::LeftMid);
+			else if (anchorMode == "CenterMid") SetAnchor(UIAnchorMode::CenterMid);
+			else if (anchorMode == "RightMid") SetAnchor(UIAnchorMode::RightMid);
+			else if (anchorMode == "LeftBot") SetAnchor(UIAnchorMode::LeftBot);
+			else if (anchorMode == "CenterBot") SetAnchor(UIAnchorMode::CenterBot);
+			else if (anchorMode == "RightBot") SetAnchor(UIAnchorMode::RightBot);
+		}
+	}
+
+	XMLElement* positionElem = uiElem->FirstChildElement("Position");
+	if (positionElem != nullptr) {
+		Bulb::Vector3 position = _localPosition;
+		positionElem->QueryFloatAttribute("x", &position.x);
+		positionElem->QueryFloatAttribute("y", &position.y);
+		positionElem->QueryFloatAttribute("z", &position.z);
+		SetLocalPosition(position);
+	}
+
+	XMLElement* sizeElem = uiElem->FirstChildElement("Size");
+	if (sizeElem != nullptr) {
+		const char* mode = sizeElem->Attribute("Mode");
+		if (mode != nullptr) {
+			string sizeMode(mode);
+			if (sizeMode == "RelativeX") SetSizeMode(UISizeMode::RelativeX);
+			else if (sizeMode == "RelativeY") SetSizeMode(UISizeMode::RelativeY);
+			else if (sizeMode == "RelativeBoth") SetSizeMode(UISizeMode::RelativeBoth);
+			else SetSizeMode(UISizeMode::Absolute);
+		}
+
+		if (_sizeMode != UISizeMode::RelativeBoth) {
+			Bulb::Vector2 size = _size;
+			sizeElem->QueryFloatAttribute("x", &size.x);
+			sizeElem->QueryFloatAttribute("y", &size.y);
+			SetSize(size);
+		}
+
+		if (_sizeMode != UISizeMode::Absolute) {
+			Bulb::Vector2 percentage = { 1.0f, 1.0f };
+			sizeElem->QueryFloatAttribute("PercentX", &percentage.x);
+			sizeElem->QueryFloatAttribute("PercentY", &percentage.y);
+			SetSizePercentage(percentage);
+		}
+	}
+
+	bool dynamicPosition = _isDynamicPosition;
+	if (uiElem->QueryBoolAttribute("DynamicPosition", &dynamicPosition) == XML_SUCCESS)
+		SetDynamicPosition(dynamicPosition);
+
+	SetDirtyFlag();
+}
+
 void UITransform::SetPivot(const Bulb::Vector2& pivot)
 {
 	_pivot = pivot;

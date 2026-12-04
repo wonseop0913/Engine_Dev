@@ -60,7 +60,46 @@ void UIText::Update()
 
 void UIText::LoadXML(XMLElement* uiElem)
 {
-	throw std::logic_error("The method or operation is not implemented.");
+	if (uiElem == nullptr) return;
+
+	UIPanel::LoadXML(uiElem);
+
+	XMLElement* textElem = uiElem->FirstChildElement("Text");
+	if (textElem == nullptr)
+		textElem = uiElem;
+
+	const char* textValue = textElem->Attribute("Text");
+	if (textValue != nullptr)
+		SetText(Utils::ToWString(textValue));
+
+	const char* fontName = textElem->Attribute("Font");
+	if (fontName == nullptr)
+		fontName = textElem->Attribute("FontName");
+	if (fontName != nullptr)
+		SetFont(Utils::ToWString(fontName));
+
+	float fontSize = _fontSize;
+	if (textElem->QueryFloatAttribute("FontSize", &fontSize) == XML_SUCCESS)
+		SetFontSize(fontSize);
+
+	SetTextColor(FILEIO->ReadColorXML(textElem->FirstChildElement("TextColor")));
+
+	const char* textAlignment = textElem->Attribute("Alignment");
+	if (textAlignment != nullptr) {
+		string alignment(textAlignment);
+		if (alignment == "Left") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		else if (alignment == "Center") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+		else if (alignment == "Right") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+		else if (alignment == "Justified") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_JUSTIFIED);
+	}
+
+	const char* paragraphAlignment = textElem->Attribute("ParagraphAlignment");
+	if (paragraphAlignment != nullptr) {
+		string alignment(paragraphAlignment);
+		if (alignment == "Top") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+		else if (alignment == "Center") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+		else if (alignment == "Bottom") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_FAR);
+	}
 }
 
 void UIText::SetText(const wstring& text)

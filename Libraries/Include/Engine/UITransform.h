@@ -31,6 +31,7 @@ public:
 public:
 	void UpdateTransform();
 	void OnResolutionUpdate();
+	void LoadXML(XMLElement* uiElem);
 
 	void SetPivot(const Bulb::Vector2& pivot);
 	void SetAnchor(UIAnchorMode anchorMode);

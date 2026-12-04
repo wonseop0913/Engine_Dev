@@ -63,9 +63,36 @@ void UIButton::SetButtonActive(bool active)
 
 void UIButton::LoadXML(XMLElement* uiElem)
 {
+	if (uiElem == nullptr) return;
+
+	_transform->LoadXML(uiElem);
+
+	colorDefault = FILEIO->ReadColorXML(uiElem->FirstChildElement("DefaultColor"), colorDefault);
+	colorHovered = FILEIO->ReadColorXML(uiElem->FirstChildElement("HoveredColor"), colorHovered);
+	colorClicked = FILEIO->ReadColorXML(uiElem->FirstChildElement("ClickedColor"), colorClicked);
+	colorDisabled = FILEIO->ReadColorXML(uiElem->FirstChildElement("DisabledColor"), colorDisabled);
+	background->SetColor(colorDefault);
+
+	const char* texture = uiElem->Attribute("Texture");
+	if (texture != nullptr && texture[0] != '\0')
+		background->SetTexture(Utils::ToWString(texture));
+
+	XMLElement* backgroundElem = uiElem->FirstChildElement("Background");
+	if (backgroundElem != nullptr)
+		background->LoadXML(backgroundElem);
+
 	XMLElement* textElem = uiElem->FirstChildElement("Text");
-	string textStr(textElem->Attribute("Text"));
-	text->SetText(textStr);
+	if (textElem != nullptr) {
+		text->LoadXML(textElem);
+	}
+	else {
+		const char* textValue = uiElem->Attribute("Text");
+		if (textValue != nullptr)
+			text->SetText(textValue);
+	}
+
+	if (!uiElem->BoolAttribute("Active", true))
+		SetButtonActive(false);
 }
 
 void UIButton::OnMouseEnter()
