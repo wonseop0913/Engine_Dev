@@ -5,13 +5,13 @@
 void MainScenePauseUIController::Init()
 {
 	_pauseUI = UI->CreateUI<UIFrame>();
-	_pauseUI->GetTransform()->SetStretchSize(true);
+	_pauseUI->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_pauseUI->GetTransform()->SetSizePercentage({ 0.8f, 0.8f });
 
 	_pauseBackgroundPanel = UI->CreateUI<UIPanel>();
 	_pauseBackgroundPanel->SetColor({ 0.2f, 0.2f, 0.2f, 0.5f });
 	_pauseBackgroundPanel->GetTransform()->SetParent(_pauseUI->GetTransform());
-	_pauseBackgroundPanel->GetTransform()->SetStretchSize(true);
+	_pauseBackgroundPanel->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_pauseBackgroundPanel->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
 
 	_settingBtns[(int)PauseUIState::SettingInput] = UI->CreateUI<UIButton>();

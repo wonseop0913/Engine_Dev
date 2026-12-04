@@ -7,13 +7,13 @@ REGISTER_COMPONENT(SavePointFlag)
 void SavePointFlag::Init()
 {
 	_checkPointUI = UI->CreateUI<UIFrame>();
-	_checkPointUI->GetTransform()->SetStretchSize(true);
+	_checkPointUI->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_checkPointUI->GetTransform()->SetSizePercentage({ 0.8f, 0.8f });
 
 	_backgroundPanel = UI->CreateUI<UIPanel>();
 	_backgroundPanel->SetColor({ 0.2f, 0.2f, 0.2f, 0.5f });
 	_backgroundPanel->GetTransform()->SetParent(_checkPointUI->GetTransform());
-	_backgroundPanel->GetTransform()->SetStretchSize(true);
+	_backgroundPanel->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_backgroundPanel->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
 
 	_titleText = UI->CreateUI<UIText>();
