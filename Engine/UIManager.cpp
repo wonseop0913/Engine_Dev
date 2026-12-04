@@ -234,11 +234,15 @@ void UIManager::CreateBuffer()
 void UIManager::AddUI(const shared_ptr<UIElement>& ui)
 {
 	_elements.push_back(ui);
-	if (!_elementsMap.contains(ui->GetID())) {
-		_elementsMap[ui->GetID()] = ui;
-	}
-	else {
-		DEBUG->ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
+
+	string id = ui->GetID();
+	if (!id.empty()) {
+		if (!_elementsMap.contains(id)) {
+			_elementsMap[ui->GetID()] = ui;
+		}
+		else {
+			DEBUG->ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
+		}
 	}
 }
 
@@ -253,8 +257,8 @@ void UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
 
 	erase(_elements, ui);
 	// _elements.erase(remove(_elements.begin(), _elements.end(), ui), _elements.end());
-
-	if (_elementsMap.contains(ui->GetID())) {
+	string id = ui->GetID();
+	if (_elementsMap.contains(id) && !id.empty()) {
 		_elementsMap.erase(ui->GetID());
 	}
 }
