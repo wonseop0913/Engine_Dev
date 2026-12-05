@@ -68,7 +68,7 @@ void MainSceneScript::Init()
 		_bossNameText->SetFont(L"KoPubBatang");
 		_bossNameText->SetFontSize(24);
 		_bossNameText->SetText(L"옛 왕");
-		_bossNameText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		_bossNameText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 		_bossNameText->SetRenderActive(false);
 	}
 

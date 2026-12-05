@@ -87,18 +87,18 @@ void UIText::LoadXML(XMLElement* uiElem)
 	const char* textAlignment = textElem->Attribute("Alignment");
 	if (textAlignment != nullptr) {
 		string alignment(textAlignment);
-		if (alignment == "Left") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-		else if (alignment == "Center") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		else if (alignment == "Right") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
-		else if (alignment == "Justified") SetTextAlignment(DWRITE_TEXT_ALIGNMENT_JUSTIFIED);
+		if (alignment == "Left") SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
+		else if (alignment == "Center") SetTextAlignmentHorizontal(TextAlignmentHorizontal::Center);
+		else if (alignment == "Right") SetTextAlignmentHorizontal(TextAlignmentHorizontal::Right);
+		// else if (alignment == "Justified") SetTextAlignmentHorizontal(TextAlignmentHorizontal::Justified);  not used yet
 	}
 
 	const char* paragraphAlignment = textElem->Attribute("ParagraphAlignment");
 	if (paragraphAlignment != nullptr) {
 		string alignment(paragraphAlignment);
-		if (alignment == "Top") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-		else if (alignment == "Center") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-		else if (alignment == "Bottom") SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_FAR);
+		if (alignment == "Top") SetTextAlignmentVertical(TextAlignmentVertical::Top);
+		else if (alignment == "Center") SetTextAlignmentVertical(TextAlignmentVertical::Center);
+		else if (alignment == "Bottom") SetTextAlignmentVertical(TextAlignmentVertical::Bottom);
 	}
 }
 
@@ -225,8 +225,8 @@ void UIText::UpdateTextFormat()
 		DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
 		_fontSize, L"ko-kr", &_textFormat));
 
-	_textFormat->SetTextAlignment(_textAlignment);
-	_textFormat->SetParagraphAlignment(_paragraphAlignment);
+	SetTextAlignmentHorizontal(_alignHorizontal);
+	SetTextAlignmentVertical(_alignVertical);
 }
 
 void UIText::UpdateTextLayout()

@@ -1,6 +1,18 @@
 #pragma once
 #include "UIElement.h"
 
+enum class BULB_API TextAlignmentHorizontal {
+	Left,
+	Center,
+	Right
+};
+
+enum class BULB_API TextAlignmentVertical {
+	Top,
+	Center,
+	Bottom
+};
+
 class BULB_API UIText : public UIPanel
 {
 public:
@@ -22,14 +34,34 @@ public:
 	void SetFont(const wstring& fontName);
 
 	void SetFontSize(float fontSize);
-	void SetTextAlignment(DWRITE_TEXT_ALIGNMENT textAlignment) {
-		_textAlignment = textAlignment;
-		_textFormat->SetTextAlignment(_textAlignment);
+	void SetTextAlignmentHorizontal(TextAlignmentHorizontal alignment) {
+		_alignHorizontal = alignment;
+		switch (alignment) {
+		case TextAlignmentHorizontal::Left:
+			_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+			break;
+		case TextAlignmentHorizontal::Center:
+			_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+			break;
+		case TextAlignmentHorizontal::Right:
+			_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+			break;
+		}
 		_isDirty = true;
 	}
-	void SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT paragraphAlignment) {
-		_paragraphAlignment = paragraphAlignment;
-		_textFormat->SetParagraphAlignment(_paragraphAlignment);
+	void SetTextAlignmentVertical(TextAlignmentVertical alignment) {
+		_alignVertical = alignment;
+		switch (alignment) {
+		case TextAlignmentVertical::Top:
+			_textFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+			break;
+		case TextAlignmentVertical::Center:
+			_textFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+			break;
+		case TextAlignmentVertical::Bottom:
+			_textFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_FAR);
+			break;
+		}
 		_isDirty = true;
 	}
 	void SetTextColor(const Bulb::Color& color);
@@ -52,8 +84,8 @@ private:
 	wstring _fontName = L"Malgun Gothic";
 	float _fontSize = 24.0f;
 	Bulb::Color _textColor = { 1.0f, 1.0f, 1.0f, 1.0f };
-	DWRITE_TEXT_ALIGNMENT _textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
-	DWRITE_PARAGRAPH_ALIGNMENT _paragraphAlignment = DWRITE_PARAGRAPH_ALIGNMENT_CENTER;
+	TextAlignmentHorizontal _alignHorizontal = TextAlignmentHorizontal::Center;
+	TextAlignmentVertical	_alignVertical = TextAlignmentVertical::Center;
 
 	DWRITE_TEXT_METRICS _metrics;
 

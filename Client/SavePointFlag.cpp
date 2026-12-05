@@ -25,7 +25,7 @@ void SavePointFlag::Init()
 	_titleText->SetFont(L"KoPubBatang");
 	_titleText->SetFontSize(30);
 	_titleText->SetText(L"레벨업");
-	_titleText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	_titleText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
 	_levelText = UI->CreateUI<UIText>();
 	_levelText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
@@ -36,7 +36,7 @@ void SavePointFlag::Init()
 	_levelText->SetFont(L"KoPubBatang");
 	_levelText->SetFontSize(24);
 	_levelText->SetText(L"");
-	_levelText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	_levelText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
 	_currencyText = UI->CreateUI<UIText>();
 	_currencyText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
@@ -47,7 +47,7 @@ void SavePointFlag::Init()
 	_currencyText->SetFont(L"KoPubBatang");
 	_currencyText->SetFontSize(24);
 	_currencyText->SetText(L"");
-	_currencyText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	_currencyText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
 	_levelUpCostText = UI->CreateUI<UIText>();
 	_levelUpCostText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
@@ -58,7 +58,7 @@ void SavePointFlag::Init()
 	_levelUpCostText->SetFont(L"KoPubBatang");
 	_levelUpCostText->SetFontSize(24);
 	_levelUpCostText->SetText(L"");
-	_levelUpCostText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	_levelUpCostText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
 	_levelUpBtn = UI->CreateUI<UIButton>();
 	_levelUpBtn->GetTransform()->SetParent(_backgroundPanel->GetTransform());

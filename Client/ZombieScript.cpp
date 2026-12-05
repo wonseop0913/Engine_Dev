@@ -49,7 +49,7 @@ void ZombieScript::Init()
 	_damageText->SetFont(L"KoPubBatang");
 	_damageText->SetText(L"0");
 	_damageText->SetFontSize(22);
-	_damageText->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	_damageText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Right);
 
 	_healthBarUI = UI->CreateUI<UISlider>();
 	_healthBarUI->GetTransform()->SetParent(_enemyStateUI->GetTransform());
