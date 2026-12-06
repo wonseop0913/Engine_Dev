@@ -48,8 +48,6 @@ private:
 	PauseUIState _currentState = PauseUIState::Idle;
 
 	shared_ptr<UIFrame>		_pauseUI;
-	shared_ptr<UIPanel>		_pauseBackgroundPanel;
-	shared_ptr<UIFrame>		_pauseUICategories;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
 
