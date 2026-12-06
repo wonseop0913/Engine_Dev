@@ -79,6 +79,17 @@ void UIManager::ReadUIData(XMLElement* uisElem)
 	ReadUIElements(uisElem, nullptr);
 }
 
+void UIManager::ReadUIData(const string& dataPath)
+{
+	tinyxml2::XMLDocument uiDoc;
+	string uiPath = string(RESOURCE_PATH) + dataPath;
+	if (uiDoc.LoadFile(uiPath.c_str()) != XML_SUCCESS) {
+		DEBUG->ErrorLog("Failed to load UI data: " + uiPath);
+		return;
+	}
+	UI->ReadUIData(uiDoc.RootElement());
+}
+
 void UIManager::ReadUIElements(XMLElement* uisElem, const shared_ptr<UIElement>& parent)
 {
 	if (uisElem == nullptr) return;

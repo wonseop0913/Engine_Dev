@@ -30,7 +30,7 @@ void UIPanel::LoadXML(XMLElement* uiElem)
 	}
 
 	XMLElement* colorElem = uiElem->FirstChildElement("Color");
-	_color = FILEIO->ReadColorXML(colorElem);
+	_color = FILEIO->ReadColorXML(colorElem, _color);
 }
 
 void UIPanel::Render(ID3D12GraphicsCommandList* cmdList)

@@ -25,7 +25,7 @@ public:
 	void Initialize();
 	void OnResolutionUpdate();
 	// Reads a <UIs> collection (or a single <UI>) with nested child <UIs> collections.
-	void ReadUIData(XMLElement* uisElem);
+	void ReadUIData(const string& dataPath);
 
 	template<typename T>
 	shared_ptr<T> CreateUI(string name = "");
@@ -40,6 +40,8 @@ public:
 
 private:
 	void CreateBuffer();
+
+	void ReadUIData(XMLElement* uisElem);
 	void ReadUIElements(XMLElement* uisElem, const shared_ptr<UIElement>& parent);
 	void ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement>& parent);
 	void RegisterUIID(const shared_ptr<UIElement>& ui);

@@ -82,7 +82,7 @@ void UIText::LoadXML(XMLElement* uiElem)
 	if (textElem->QueryFloatAttribute("FontSize", &fontSize) == XML_SUCCESS)
 		SetFontSize(fontSize);
 
-	SetTextColor(FILEIO->ReadColorXML(textElem->FirstChildElement("TextColor")));
+	SetTextColor(FILEIO->ReadColorXML(textElem->FirstChildElement("TextColor"), _textColor));
 
 	const char* textAlignment = textElem->Attribute("Alignment");
 	if (textAlignment != nullptr) {
