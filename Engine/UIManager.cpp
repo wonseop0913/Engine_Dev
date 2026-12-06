@@ -21,6 +21,7 @@ UIManager::~UIManager()
 
 	_elements.clear();
 	_orderedElements.clear();
+	_elementsMap.clear();
 	_panels.clear();
 }
 
@@ -48,6 +49,7 @@ void UIManager::Initialize()
 	_hoveredUI.reset();
 	_elements.clear();
 	_orderedElements.clear();
+	_elementsMap.clear();
 	_panels.clear();
 }
 
@@ -62,42 +64,73 @@ void UIManager::ReadUIData(XMLElement* uisElem)
 {
 	if (uisElem == nullptr) return;
 
+	const char* rootName = uisElem->Name();
+	if (rootName != nullptr && string(rootName) == "UI") {
+		ReadUIElementData(uisElem, nullptr);
+		return;
+	}
+
+	if (rootName != nullptr && string(rootName) == "UIData") {
+		XMLElement* uiListElem = uisElem->FirstChildElement("UIs");
+		ReadUIElements(uiListElem != nullptr ? uiListElem : uisElem, nullptr);
+		return;
+	}
+
+	ReadUIElements(uisElem, nullptr);
+}
+
+void UIManager::ReadUIElements(XMLElement* uisElem, const shared_ptr<UIElement>& parent)
+{
+	if (uisElem == nullptr) return;
+
 	XMLElement* uiElem = uisElem->FirstChildElement("UI");
 	while (uiElem != nullptr) {
-		const char* uiType = uiElem->Attribute("Type");
-		shared_ptr<UIElement> ui;
-
-		if (uiType == nullptr) {
-			DEBUG->ErrorLog("Type attribute is missing from the UI data. Check the original XML data.");
-		}
-		else {
-			string uiTypeStr(uiType);
-
-			if (uiTypeStr == "Panel")
-				ui = CreateUI<UIPanel>();
-			else if (uiTypeStr == "Button")
-				ui = CreateUI<UIButton>();
-			else if (uiTypeStr == "Frame")
-				ui = CreateUI<UIFrame>();
-			else if (uiTypeStr == "Slider")
-				ui = CreateUI<UISlider>();
-			else if (uiTypeStr == "Text")
-				ui = CreateUI<UIText>();
-
-			if (ui == nullptr) {
-				DEBUG->ErrorLog("Unknown type of UI");
-			}
-			else {
-				const char* id = uiElem->Attribute("ID");
-				if (id != nullptr)
-					ui->SetID(id);
-
-				ui->LoadXML(uiElem);
-			}
-		}
-
+		ReadUIElementData(uiElem, parent);
 		uiElem = uiElem->NextSiblingElement("UI");
 	}
+}
+
+void UIManager::ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement>& parent)
+{
+	if (uiElem == nullptr) return;
+
+	const char* uiType = uiElem->Attribute("Type");
+	if (uiType == nullptr) {
+		DEBUG->ErrorLog("Type attribute is missing from the UI data. Check the original XML data.");
+		return;
+	}
+
+	string uiTypeStr(uiType);
+	shared_ptr<UIElement> ui;
+	if (uiTypeStr == "Panel")
+		ui = CreateUI<UIPanel>();
+	else if (uiTypeStr == "Button")
+		ui = CreateUI<UIButton>();
+	else if (uiTypeStr == "Frame")
+		ui = CreateUI<UIFrame>();
+	else if (uiTypeStr == "Slider")
+		ui = CreateUI<UISlider>();
+	else if (uiTypeStr == "Text")
+		ui = CreateUI<UIText>();
+
+	if (ui == nullptr) {
+		DEBUG->ErrorLog("Unknown type of UI");
+		return;
+	}
+
+	if (parent != nullptr)
+		ui->GetTransform()->SetParent(parent->GetTransform());
+
+	const char* id = uiElem->Attribute("ID");
+	if (id != nullptr)
+		ui->SetID(id);
+
+	ui->LoadXML(uiElem);
+	RegisterUIID(ui);
+
+	XMLElement* childUIsElem = uiElem->FirstChildElement("UIs");
+	if (childUIsElem != nullptr)
+		ReadUIElements(childUIsElem, ui);
 }
 
 void UIManager::Init()
@@ -234,13 +267,17 @@ void UIManager::CreateBuffer()
 void UIManager::AddUI(const shared_ptr<UIElement>& ui)
 {
 	_elements.push_back(ui);
+	RegisterUIID(ui);
+}
 
+void UIManager::RegisterUIID(const shared_ptr<UIElement>& ui)
+{
 	string id = ui->GetID();
 	if (!id.empty()) {
 		if (!_elementsMap.contains(id)) {
-			_elementsMap[ui->GetID()] = ui;
+			_elementsMap[id] = ui;
 		}
-		else {
+		else if (_elementsMap[id] != ui) {
 			DEBUG->ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
 		}
 	}
@@ -258,8 +295,8 @@ void UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
 	erase(_elements, ui);
 	// _elements.erase(remove(_elements.begin(), _elements.end(), ui), _elements.end());
 	string id = ui->GetID();
-	if (_elementsMap.contains(id) && !id.empty()) {
-		_elementsMap.erase(ui->GetID());
+	if (!id.empty() && _elementsMap.contains(id) && _elementsMap[id] == ui) {
+		_elementsMap.erase(id);
 	}
 }
 
