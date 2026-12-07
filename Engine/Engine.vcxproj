@@ -116,6 +116,7 @@
     <ClInclude Include="UIFrame.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="UIPanel.h" />
+    <ClInclude Include="UIRenderable.h" />
     <ClInclude Include="UISlider.h" />
     <ClInclude Include="UIText.h" />
     <ClInclude Include="UITransform.h" />
@@ -250,6 +251,7 @@
     <ClCompile Include="UIFrame.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="UIPanel.cpp" />
+    <ClCompile Include="UIRenderable.cpp" />
     <ClCompile Include="UISlider.cpp" />
     <ClCompile Include="UIText.cpp" />
     <ClCompile Include="UITransform.cpp" />

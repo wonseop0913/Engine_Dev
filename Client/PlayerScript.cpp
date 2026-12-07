@@ -77,14 +77,14 @@ void PlayerScript::Init()
 		_interactInfoPanel->GetTransform()->SetPosition({ 0.0f, -400.0f, 0.0f });
 		_interactInfoPanel->GetTransform()->SetSize({ 500.0f, 50.0f });
 		_interactInfoPanel->SetColor({ 0.0f, 0.0f, 0.0f, 0.1f });
-		_interactInfoPanel->SetRenderActive(false);
+		_interactInfoPanel->SetActive(false);
 
 		_interactInfoText = UI->CreateUI<UIText>();
 		_interactInfoText->GetTransform()->SetSize({ 500.0f, 50.0f });
 		_interactInfoText->SetFont(L"KoPubBatang");
 		_interactInfoText->SetText(L"E키를 눌러 상호작용");
 		_interactInfoText->SetFontSize(22);
-		_interactInfoText->SetRenderActive(false);
+		_interactInfoText->SetActive(false);
 		_interactInfoText->GetTransform()->SetParent(_interactInfoPanel->GetTransform());
 	}
 
@@ -409,16 +409,16 @@ void PlayerScript::Interact()
 	}
 
 	if (_interactableScripts.size() > 0 && !Managers::Ui.IsAnyUIActive()) {
-		if (!_interactInfoPanel->IsRenderActive())
-			_interactInfoPanel->SetRenderActive(true);
+		if (!_interactInfoPanel->IsActive())
+			_interactInfoPanel->SetActive(true);
 		if (INPUTM->IsKeyDown(KeyValue::E) &&
 			!_animator->IsTransitionBlocked()) {
 			_interactableScripts[0]->Interact(_gameObject);
 		}
 	}
 	else {
-		if (_interactInfoPanel->IsRenderActive())
-			_interactInfoPanel->SetRenderActive(false);
+		if (_interactInfoPanel->IsActive())
+			_interactInfoPanel->SetActive(false);
 	}
 }
 

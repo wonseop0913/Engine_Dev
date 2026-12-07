@@ -76,7 +76,7 @@ void BossScript::Init()
 	_healthBarUI->SetValueMinLimit(0.0f);
 	_healthBarUI->SetValue(_health);
 
-	_enemyStateUI->SetRenderActive(false);
+	_enemyStateUI->SetActive(false);
 
 	targetObj = RENDER->GetObjectWithTag("Player");
 	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
@@ -206,8 +206,8 @@ void BossScript::SetDamageText(int damage)
 	_cumulativeDamage += damage;
 	_damageText->SetText(to_wstring(_cumulativeDamage));
 
-	if (!_enemyStateUI->IsRenderActive())
-		_enemyStateUI->SetRenderActive(true);
+	if (!_enemyStateUI->IsActive())
+		_enemyStateUI->SetActive(true);
 }
 
 void BossScript::UpdateDamageText()
@@ -218,8 +218,8 @@ void BossScript::UpdateDamageText()
 	else {
 		_damageTextTime = 0.0f;
 		_cumulativeDamage = 0;
-		if (_enemyStateUI->IsRenderActive())
-			_enemyStateUI->SetRenderActive(false);
+		if (_enemyStateUI->IsActive())
+			_enemyStateUI->SetActive(false);
 	}
 }
 

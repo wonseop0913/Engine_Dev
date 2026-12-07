@@ -71,7 +71,7 @@ void SavePointFlag::Init()
 	_levelUpBtn->mouseUpEvent += [this]() { OnClickedLevelUpButton(); };
 	_levelUpBtn->SetButtonActive(false);
 
-	_checkPointUI->SetRenderActive(false);
+	_checkPointUI->SetActive(false);
 
 	GetGameObject()->SetTag("Interactable");
 }

@@ -56,7 +56,7 @@ void TPVCamera::Init()
 	_lockOnMarker->GetTransform()->SetDynamicPosition(true);
 	_lockOnMarker->GetTransform()->SetSize(Vector2(60.0f, 60.0f));
 	_lockOnMarker->SetTexture(L"..\\Resources\\Textures\\LockOnMarker.png");
-	_lockOnMarker->SetRenderActive(false);
+	_lockOnMarker->SetActive(false);
 
 }
 
@@ -91,8 +91,8 @@ void TPVCamera::Update()
 			float deltaX = INPUTM->GetMouseDeltaNormalized().x * sensitivity;
 			float deltaY = INPUTM->GetMouseDeltaNormalized().y * sensitivity;
 
-			if (_lockOnMarker->IsRenderActive())
-				_lockOnMarker->SetRenderActive(false);
+			if (_lockOnMarker->IsActive())
+				_lockOnMarker->SetActive(false);
 
 			if (abs(deltaX) > 0.0f)
 				_transform->Rotate(Vector3(0.0f, deltaX, 0.0f));
@@ -120,8 +120,8 @@ void TPVCamera::Update()
 				}
 			}
 
-			if (!_lockOnMarker->IsRenderActive())
-				_lockOnMarker->SetRenderActive(true);
+			if (!_lockOnMarker->IsActive())
+				_lockOnMarker->SetActive(true);
 			_lockOnMarker->GetTransform()->SetPosition(targetPosition);
 
 

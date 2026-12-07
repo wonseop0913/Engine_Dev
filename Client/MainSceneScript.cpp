@@ -31,13 +31,13 @@ void MainSceneScript::Init()
 		_infoPanel->GetTransform()->SetPosition({ 0.0f, -200.0f, 0.0f });
 		_infoPanel->GetTransform()->SetSize({ 800.0f, 250.0f });
 		_infoPanel->SetColor({ 0.0f, 0.0f, 0.0f, 0.3f });
-		_infoPanel->SetRenderActive(false);
+		_infoPanel->SetActive(false);
 
 		_infoText = UI->CreateUI<UIText>();
 		_infoText->GetTransform()->SetSize({ 480.0f, 280.0f });
 		_infoText->SetFont(L"KoPubBatang");
 		_infoText->SetFontSize(32);
-		_infoText->SetRenderActive(false);
+		_infoText->SetActive(false);
 		_infoText->GetTransform()->SetParent(_infoPanel->GetTransform());
 	}
 
@@ -48,7 +48,7 @@ void MainSceneScript::Init()
 		_bossInfoPanel->GetTransform()->SetPivot({ 0.5f, 0.0f });
 		_bossInfoPanel->GetTransform()->SetPosition({ 0.0f, -400.0f, 0.0f });
 		_bossInfoPanel->GetTransform()->SetSize({ 800.0f, 40.0f });
-		_bossInfoPanel->SetRenderActive(false);
+		_bossInfoPanel->SetActive(false);
 
 		_bossHpBar = UI->CreateUI<UISlider>();
 		_bossHpBar->GetTransform()->SetParent(_bossInfoPanel->GetTransform());
@@ -58,7 +58,7 @@ void MainSceneScript::Init()
 		_bossHpBar->SetFillColor({ 1.0f, 0.0f, 0.0f, 1.0f });
 		_bossHpBar->SetValueMaxLimit(100.0f);
 		_bossHpBar->SetValue(100.0f);
-		_bossHpBar->SetRenderActive(false);
+		_bossHpBar->SetActive(false);
 
 		_bossNameText = UI->CreateUI<UIText>();
 		_bossNameText->GetTransform()->SetParent(_bossInfoPanel->GetTransform());
@@ -69,7 +69,7 @@ void MainSceneScript::Init()
 		_bossNameText->SetFontSize(24);
 		_bossNameText->SetText(L"옛 왕");
 		_bossNameText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
-		_bossNameText->SetRenderActive(false);
+		_bossNameText->SetActive(false);
 	}
 
 	_sndBoss = SOUND->LoadSound("Sounds/Boss.mp3", false);
@@ -95,7 +95,7 @@ void MainSceneScript::Update()
 	_states[static_cast<int>(_currentState)]->StateUpdate(this);
 
 	if (INPUTM->IsKeyDown(KeyValue::E) && _isInfoPanelActive) {
-		_infoPanel->SetRenderActive(false);
+		_infoPanel->SetActive(false);
 		_isInfoPanelActive = false;
 	}
 
@@ -144,7 +144,7 @@ void MainSceneScript::RestoreSnapshot(ComponentSnapshot snapshot)
 void MainSceneScript::SetInfoPanel(wstring content)
 {
 	_infoText->SetText(content);
-	_infoPanel->SetRenderActive(true);
+	_infoPanel->SetActive(true);
 	_isInfoPanelActive = true;
 }
 
@@ -185,7 +185,7 @@ void MainSceneScript::BossFight::StateStart(MainSceneScript* owner)
 	_boss = RENDER->GetObjectW("Brute")->GetComponent<BossScript>();
 	_boss->blockExecute = false;
 	owner->_bossHpBar->SetValueMaxLimit(_boss->GetCurrentHealth());
-	owner->_bossInfoPanel->SetRenderActive(true);
+	owner->_bossInfoPanel->SetActive(true);
 	owner->_mainAs->Play();
 }
 

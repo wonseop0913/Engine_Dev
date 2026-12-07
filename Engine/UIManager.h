@@ -59,7 +59,7 @@ private:
 	vector<shared_ptr<UIElement>> _elements;
 	vector<shared_ptr<UIElement>> _orderedElements;
 	unordered_map<string, shared_ptr<UIElement>> _elementsMap;
-	vector<shared_ptr<UIPanel>> _panels;
+	vector<shared_ptr<UIRenderable>> _renderables;
 	vector<UIInstanceConstants> _uiConstants;
 
 	unique_ptr<UploadBuffer<UIInstanceConstants>> _uploadBuffer = nullptr;

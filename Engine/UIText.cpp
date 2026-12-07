@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UIText.h"
 
-UIText::UIText() : UIPanel(UIType::Text)
+UIText::UIText() : UIRenderable(UIType::Text)
 {
 
 }
@@ -61,8 +61,6 @@ void UIText::Update()
 void UIText::LoadXML(XMLElement* uiElem)
 {
 	if (uiElem == nullptr) return;
-
-	UIPanel::LoadXML(uiElem);
 
 	XMLElement* textElem = uiElem->FirstChildElement("Text");
 	if (textElem == nullptr)

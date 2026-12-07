@@ -236,6 +236,9 @@
     <ClInclude Include="UITransform.h">
       <Filter>06. UI\Components</Filter>
     </ClInclude>
+    <ClInclude Include="UIRenderable.h">
+      <Filter>06. UI\Base</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="00. Core">
@@ -525,6 +528,9 @@
     </ClCompile>
     <ClCompile Include="UITransform.cpp">
       <Filter>06. UI\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="UIRenderable.cpp">
+      <Filter>06. UI\Base</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

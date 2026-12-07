@@ -70,7 +70,7 @@ void MainScenePauseUIController::Init()
 	_exitBtn->text->SetFont("KoPubBatang");
 	_exitBtn->text->SetText("메인메뉴로");
 
-	_pauseUI->SetRenderActive(false);
+	_pauseUI->SetActive(false);
 
 	Managers::Ui.pauseUIEvent += [this]() {
 		this->ActivateUI();

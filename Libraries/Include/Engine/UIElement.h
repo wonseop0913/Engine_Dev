@@ -11,7 +11,6 @@ protected:
 public:
 	virtual void Init() { }
 	virtual void Update() { }
-	virtual void Render(ID3D12GraphicsCommandList* cmdList) { }
 
 	virtual void OnDestroy() { };
 
@@ -31,8 +30,8 @@ public:
 	shared_ptr<UITransform> GetTransform() { return _transform; }
 
 	// Counter method, Avoid duplicate use
-	void SetRenderActive(bool value);
-	bool IsRenderActive() { return _renderActive == 0; }
+	void SetActive(bool value);
+	bool IsActive() { return _activeCounter == 0; }
 
 	void SetPassthroughMouse(bool value) { _passthroughMouse = value; }
 
@@ -43,7 +42,7 @@ protected:
 
 	shared_ptr<UITransform> _transform;
 
-	UINT _renderActive = 0;
+	UINT _activeCounter = 0;
 
 	// Mouse Input
 	bool _isHovered;

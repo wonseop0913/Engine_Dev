@@ -1,5 +1,5 @@
 #pragma once
-#include "UIElement.h"
+#include "UIRenderable.h"
 
 enum class BULB_API TextAlignmentHorizontal {
 	Left,
@@ -13,7 +13,7 @@ enum class BULB_API TextAlignmentVertical {
 	Bottom
 };
 
-class BULB_API UIText : public UIPanel
+class BULB_API UIText : public UIRenderable
 {
 public:
 	UIText();

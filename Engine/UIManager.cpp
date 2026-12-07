@@ -22,7 +22,7 @@ UIManager::~UIManager()
 	_elements.clear();
 	_orderedElements.clear();
 	_elementsMap.clear();
-	_panels.clear();
+	_renderables.clear();
 }
 
 UIManager* UIManager::GetInstance()
@@ -50,7 +50,7 @@ void UIManager::Initialize()
 	_elements.clear();
 	_orderedElements.clear();
 	_elementsMap.clear();
-	_panels.clear();
+	_renderables.clear();
 }
 
 void UIManager::OnResolutionUpdate()
@@ -156,7 +156,7 @@ void UIManager::Init()
 void UIManager::Update()
 {
 	_orderedElements.clear();
-	_panels.clear();
+	_renderables.clear();
 	unordered_set<UIElement*> registeredElements;
 	for (const auto& ui : _elements)
 		registeredElements.insert(ui.get());
@@ -167,7 +167,7 @@ void UIManager::Update()
 
 		_orderedElements.push_back(ui);
 		if (ui->_type & (UINT)UIType::Panel)
-			_panels.push_back(static_pointer_cast<UIPanel>(ui));
+			_renderables.push_back(static_pointer_cast<UIPanel>(ui));
 
 		for (const auto& childTransform : ui->GetTransform()->GetChilds())
 			self(self, childTransform->GetUIElement());
@@ -196,7 +196,7 @@ void UIManager::Update()
 		ui->Update();
 
 	for (auto ui = _orderedElements.rbegin(); ui != _orderedElements.rend(); ++ui) {
-		if ((*ui)->_passthroughMouse || !(*ui)->IsRenderActive())
+		if ((*ui)->_passthroughMouse || !(*ui)->IsActive())
 			continue;
 		if ((*ui)->GetTransform()->CheckInRect(mousePos.x, mousePos.y)) {
 			_hoveredUI = *ui;
@@ -221,7 +221,9 @@ void UIManager::Update()
 		_pressedUI.reset();
 	}
 
-	for (auto& ui : _panels) {
+	for (auto& ui : _renderables) {
+		if (!ui->IsActive()) continue;
+
 		UIInstanceConstants constants;
 		shared_ptr<UITransform> transform = ui->GetTransform();
 		Bulb::Vector3 position = transform->GetPosition();
@@ -230,25 +232,26 @@ void UIManager::Update()
 
 		constants.CenterPos = { position.x, position.y };
 
-		constants.Color = ui->IsRenderActive() ? ui->_color : XMFLOAT4(0.0f, 0.0f, 0.0f, 0.0f);
+		// constants.Color = ui->IsActive() ? ui->_color : XMFLOAT4(0.0f, 0.0f, 0.0f, 0.0f);
+		constants.Color = ui->_color;
 		constants.TextureIndex = ui->_textureSrvHeapIndex;
 		constants.Size = size;
 
 		_uiConstants.push_back(constants);
 	}
 
-	_uploadBuffer->CopyData(_uiConstants.data(), _panels.size());
+	_uploadBuffer->CopyData(_uiConstants.data(), _renderables.size());
 }
 
 void UIManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
-	if (_panels.empty()) return;
+	if (_renderables.empty()) return;
 
 	cmdList->IASetVertexBuffers(0, 1, &_quadMesh->vertexBufferView);
 	cmdList->IASetIndexBuffer(&_quadMesh->indexBufferView);
 	cmdList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	cmdList->DrawIndexedInstanced(_quadMesh->GetIndexCount(), _panels.size(), 0, 0, 0);
+	cmdList->DrawIndexedInstanced(_quadMesh->GetIndexCount(), _renderables.size(), 0, 0, 0);
 }
 
 void UIManager::CreateBuffer()
