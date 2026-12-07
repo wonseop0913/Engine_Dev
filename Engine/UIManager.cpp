@@ -166,8 +166,10 @@ void UIManager::Update()
 			return;
 
 		_orderedElements.push_back(ui);
-		if (ui->_type & (UINT)UIType::Panel)
-			_renderables.push_back(static_pointer_cast<UIPanel>(ui));
+
+		shared_ptr<UIRenderable> renderable = dynamic_pointer_cast<UIRenderable>(ui);
+		if (renderable != nullptr)
+			_renderables.push_back(renderable);
 
 		for (const auto& childTransform : ui->GetTransform()->GetChilds())
 			self(self, childTransform->GetUIElement());
