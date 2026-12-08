@@ -234,7 +234,6 @@ void UIManager::Update()
 
 		constants.CenterPos = { position.x, position.y };
 
-		// constants.Color = ui->IsActive() ? ui->_color : XMFLOAT4(0.0f, 0.0f, 0.0f, 0.0f);
 		constants.Color = ui->_color;
 		constants.TextureIndex = ui->_textureSrvHeapIndex;
 		constants.Size = size;
@@ -242,18 +241,18 @@ void UIManager::Update()
 		_uiConstants.push_back(constants);
 	}
 
-	_uploadBuffer->CopyData(_uiConstants.data(), _renderables.size());
+	_uploadBuffer->CopyData(_uiConstants.data(), _uiConstants.size());
 }
 
 void UIManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
-	if (_renderables.empty()) return;
+	if (_uiConstants.empty()) return;
 
 	cmdList->IASetVertexBuffers(0, 1, &_quadMesh->vertexBufferView);
 	cmdList->IASetIndexBuffer(&_quadMesh->indexBufferView);
 	cmdList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	cmdList->DrawIndexedInstanced(_quadMesh->GetIndexCount(), _renderables.size(), 0, 0, 0);
+	cmdList->DrawIndexedInstanced(_quadMesh->GetIndexCount(), _uiConstants.size(), 0, 0, 0);
 }
 
 void UIManager::CreateBuffer()
