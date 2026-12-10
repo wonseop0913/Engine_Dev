@@ -167,11 +167,6 @@ void BossScript::OnDestroy()
 	_bodyAs.reset();
 	_axeAs.reset();
 
-	for (auto& footstepSnd : _footstepSounds) {
-		footstepSnd->release();
-	}
-	_hitSound->release();
-	_axeSound->release();
 }
 
 void BossScript::LoadXML(Bulb::XMLElement compElem)

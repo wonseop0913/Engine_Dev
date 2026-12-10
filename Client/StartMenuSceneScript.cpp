@@ -83,9 +83,6 @@ void StartMenuSceneScript::OnDestroy()
 
 	_asMainTheme.reset();
 
-	_sndMainTheme->release();
-	_sndBtnHover->release();
-	_sndGameStart->release();
 }
 
 void StartMenuSceneScript::LoadXML(Bulb::XMLElement compElem)

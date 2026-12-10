@@ -149,6 +149,7 @@ using namespace JPH::literals;
 #include "Texture.h"
 #include "Shader.h"
 #include "Animation.h"
+#include "AudioClip.h"
 
 /**************/
 /* Components */

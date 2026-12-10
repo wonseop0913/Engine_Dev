@@ -105,13 +105,13 @@ private:
 	shared_ptr<AudioSource> _bodyAs;
 	shared_ptr<AudioSource> _footAs;
 
-	AudioClip _footstepSounds[5];
-	AudioClip _screamSound;
-	AudioClip _attackSound;
-	AudioClip _attackNoiseSound;
-	AudioClip _reactionHitSound;
-	AudioClip _hitSound;
-	AudioClip _deathSound;
-	AudioClip _deathEndSound;
+	shared_ptr<AudioClip> _footstepSounds[5];
+	shared_ptr<AudioClip> _screamSound;
+	shared_ptr<AudioClip> _attackSound;
+	shared_ptr<AudioClip> _attackNoiseSound;
+	shared_ptr<AudioClip> _reactionHitSound;
+	shared_ptr<AudioClip> _hitSound;
+	shared_ptr<AudioClip> _deathSound;
+	shared_ptr<AudioClip> _deathEndSound;
 };
 

@@ -74,7 +74,7 @@ private:
 
 	shared_ptr<AudioSource> _asMainTheme;
 
-	AudioClip _sndMainTheme;
-	AudioClip _sndBtnHover;
-	AudioClip _sndGameStart;
+	shared_ptr<AudioClip> _sndMainTheme;
+	shared_ptr<AudioClip> _sndBtnHover;
+	shared_ptr<AudioClip> _sndGameStart;
 };

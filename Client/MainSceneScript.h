@@ -87,8 +87,8 @@ private:
 
 	bool _isInfoPanelActive = false;
 
-	AudioClip _sndBoss;
-	AudioClip _sndBossLoop;
+	shared_ptr<AudioClip> _sndBoss;
+	shared_ptr<AudioClip> _sndBossLoop;
 
 	shared_ptr<AudioSource> _mainAs;
 

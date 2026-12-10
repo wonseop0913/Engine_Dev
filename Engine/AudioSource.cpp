@@ -91,22 +91,25 @@ bool AudioSource::ShowComponentEditorGUI()
 void AudioSource::LoadSound(string path)
 {
 	_soundPath = path;
+	_sound = RESOURCE->Get<AudioClip>(Utils::ToWString(_soundPath));
+	if (_sound != nullptr)
+		return;
+
 	_sound = SOUND->LoadSound(_soundPath, false);
 }
 
-void AudioSource::SetSound(FMOD::Sound* sound)
+void AudioSource::SetSound(shared_ptr<AudioClip> sound)
 {
 	if (sound == nullptr) return;
 
 	_sound = sound;
-	char soundPath[256];
-	sound->getName(soundPath, sizeof(soundPath));
-	_soundPath = soundPath;
+	_soundPath = sound->GetName();
 }
 
 void AudioSource::Play()
 {
-	SOUND->PlaySound(_sound, &_channel);
+	if (_sound != nullptr)
+		SOUND->PlaySound(_sound, &_channel);
 }
 
 void AudioSource::Stop()
@@ -131,23 +134,27 @@ void AudioSource::SetVolume(float value)
 void AudioSource::SetLoop(bool value)
 {
 	_isLoop = value;
+	if (_sound == nullptr)
+		return;
 
 	if (_isLoop) {
-		_isBGM ? _sound->setMode(FMOD_2D | FMOD_LOOP_NORMAL) : _sound->setMode(FMOD_3D | FMOD_LOOP_NORMAL);
+		_sound->SetMode(_isBGM ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional, AudioClip::LoopMode::Loop);
 	}
 	else {
-		_isBGM ? _sound->setMode(FMOD_2D) : _sound->setMode(FMOD_3D);
+		_sound->SetMode(_isBGM ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional);
 	}
 }
 
 void AudioSource::SetAsBGM(bool value)
 {
 	_isBGM = value;
+	if (_sound == nullptr)
+		return;
 
 	if (_isLoop) {
-		_isBGM ? _sound->setMode(FMOD_2D | FMOD_LOOP_NORMAL) : _sound->setMode(FMOD_3D | FMOD_LOOP_NORMAL);
+		_sound->SetMode(_isBGM ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional, AudioClip::LoopMode::Loop);
 	}
 	else {
-		_isBGM ? _sound->setMode(FMOD_2D) : _sound->setMode(FMOD_3D);
+		_sound->SetMode(_isBGM ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional);
 	}
 }

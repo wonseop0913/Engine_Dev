@@ -1,4 +1,5 @@
 #pragma once
+#include "AudioClip.h"
 
 class BULB_API SoundManager
 {
@@ -23,11 +24,11 @@ public:
 
 	void StopSoundGroup(const string& group);
 
-	AudioClip LoadSound(const string& path, bool loop);
+	shared_ptr<AudioClip> LoadSound(const string& path, bool loop);
 
-	void PlaySound(AudioClip sound, FMOD::Channel** channel = nullptr);
+	void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel = nullptr);
 
-	void PlaySound(AudioClip sound, FMOD::Channel** channel, const string& group);
+	void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel, const string& group);
 
 	void AddGroup(const string& name, const string& parentGroup = "");
 

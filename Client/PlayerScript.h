@@ -202,10 +202,10 @@ private:
 
 	vector<shared_ptr<Interactable>> _interactableScripts;
 
-	AudioClip _playerFootstepSounds[5];
-	AudioClip _playerGetHitSound[2];
-	AudioClip _playerGetHitMassiveSound;
-	AudioClip _hitSound;
+	shared_ptr<AudioClip> _playerFootstepSounds[5];
+	shared_ptr<AudioClip> _playerGetHitSound[2];
+	shared_ptr<AudioClip> _playerGetHitMassiveSound;
+	shared_ptr<AudioClip> _hitSound;
 
 	shared_ptr<AudioSource> _playerFootAs;
 	shared_ptr<AudioSource> _hitAs;

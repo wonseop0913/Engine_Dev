@@ -8,6 +8,7 @@ enum class BULB_API ResourceType
 	Shader,
 	Material,
 	Animation,
+	AudioClip,
 
 	End
 };

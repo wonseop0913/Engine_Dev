@@ -64,8 +64,15 @@ void SoundManager::StopSoundGroup(const string& group)
 	_channelGroups[group]->stop();
 }
 
-FMOD::Sound* SoundManager::LoadSound(const string& path, bool loop)
+shared_ptr<AudioClip> SoundManager::LoadSound(const string& path, bool loop)
 {
+	shared_ptr<AudioClip> audioClip = RESOURCE->Get<AudioClip>(Utils::ToWString(path));
+	if (audioClip != nullptr) {
+		audioClip->SetMode(loop ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional,
+			loop ? AudioClip::LoopMode::Loop : AudioClip::LoopMode::Once);
+		return audioClip;
+	}
+
 	string fullPath = "../Resources/" + path;
 	if (!filesystem::exists(fullPath)) return nullptr;
 
@@ -74,23 +81,35 @@ FMOD::Sound* SoundManager::LoadSound(const string& path, bool loop)
 
 	FMOD::Sound* sound = nullptr;
 	FMOD_RESULT result = _system->createSound(fullPath.c_str(), mode, 0, &sound);
+	if (result != FMOD_OK || sound == nullptr)
+		return nullptr;
 
-	return sound;
+	audioClip = shared_ptr<AudioClip>(new AudioClip(sound));
+	audioClip->SetName(path);
+	audioClip->SetPath(path);
+	audioClip->SetMode(loop ? AudioClip::SpatialMode::TwoDimensional : AudioClip::SpatialMode::ThreeDimensional,
+		loop ? AudioClip::LoopMode::Loop : AudioClip::LoopMode::Once);
+	RESOURCE->Add<AudioClip>(audioClip->GetPathW(), audioClip);
+	return audioClip;
 }
 
-void SoundManager::PlaySound(FMOD::Sound* sound, FMOD::Channel** channel)
+void SoundManager::PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel)
 {
-	_system->playSound(sound, _masterGroup, false, channel);
+	if (sound != nullptr)
+		_system->playSound(sound->GetSound(), _masterGroup, false, channel);
 }
 
-void SoundManager::PlaySound(FMOD::Sound* sound, FMOD::Channel** channel, const string& group)
+void SoundManager::PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel, const string& group)
 {
+	if (sound == nullptr)
+		return;
+
 	if (!_channelGroups.contains(group)) {
 		DEBUG->ErrorLog("[SoundManager] No group exits named " + group);
 		return;
 	}
 
-	_system->playSound(sound, _channelGroups[group], false, channel);
+	_system->playSound(sound->GetSound(), _channelGroups[group], false, channel);
 }
 
 void SoundManager::AddGroup(const string& name, const string& parentGroup)

@@ -106,7 +106,7 @@ private:
 	shared_ptr<AudioSource> _bodyAs;
 	shared_ptr<AudioSource> _axeAs;
 
-	AudioClip _footstepSounds[5];
-	AudioClip _hitSound;
-	AudioClip _axeSound;
+	shared_ptr<AudioClip> _footstepSounds[5];
+	shared_ptr<AudioClip> _hitSound;
+	shared_ptr<AudioClip> _axeSound;
 };

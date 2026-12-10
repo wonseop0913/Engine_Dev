@@ -56,8 +56,8 @@ private:
 	Bulb::Color _btnColorDisabled;
 	Bulb::Color _btnColorHovered;
 
-	AudioClip _asOnHoverButton;
-	AudioClip _asOnClickButton;
+	shared_ptr<AudioClip> _asOnHoverButton;
+	shared_ptr<AudioClip> _asOnClickButton;
 
 	bool _isAnySettingActivated = false;
 };

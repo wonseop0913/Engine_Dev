@@ -1,7 +1,6 @@
 #pragma once
 #include "Component.h"
-
-#define AudioClip	FMOD::Sound*
+#include "AudioClip.h"
 
 class BULB_API AudioSource : public Component
 {
@@ -30,7 +29,7 @@ public:
 public:
 	void LoadSound(string path);
 
-	void SetSound(FMOD::Sound* sound);
+	void SetSound(shared_ptr<AudioClip> sound);
 
 	void Play();
 
@@ -52,7 +51,7 @@ public:
 
 private:
 	FMOD::Channel* _channel = nullptr;
-	AudioClip _sound = nullptr;
+	shared_ptr<AudioClip> _sound;
 	string _soundPath;
 	FMOD_VECTOR _fPos;
 	FMOD_VECTOR _fVelocity;

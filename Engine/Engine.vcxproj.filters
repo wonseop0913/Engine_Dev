@@ -113,6 +113,9 @@
     <ClInclude Include="Animation.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
+    <ClInclude Include="AudioClip.h">
+      <Filter>03. Resources</Filter>
+    </ClInclude>
     <ClInclude Include="EngineStatusManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
@@ -410,6 +413,9 @@
       <Filter>99. ExtLibraries\tinyxml2</Filter>
     </ClCompile>
     <ClCompile Include="Animation.cpp">
+      <Filter>03. Resources</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioClip.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
     <ClCompile Include="EngineStatusManager.cpp">

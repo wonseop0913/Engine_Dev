@@ -1,5 +1,6 @@
 #pragma once
 #include "Resource.h"
+#include "AudioClip.h"
 
 #define DEFAULT_MESH_SKYBOX				L"Mesh_SkyboxSphere"
 #define DEFAULT_MESH_BOX				L"Mesh_BasicBox"
@@ -157,6 +158,8 @@ ResourceType ResourceManager::GetResourceType()
 		return ResourceType::Material;
 	if (is_same_v<T, Shader>)
 		return ResourceType::Shader;
+	if (is_same_v<T, AudioClip>)
+		return ResourceType::AudioClip;
 
 	return ResourceType::Undefined;
 }
