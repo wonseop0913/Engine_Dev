@@ -80,7 +80,9 @@ void MainScenePauseUIController::Init()
 	_btnColorHovered = _exitBtn->colorHovered;
 
 	_asOnHoverButton = SOUND->LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
+	_asOnHoverButton->SetMode(AudioClip::SpatialMode::TwoDimensional);
 	_asOnClickButton = SOUND->LoadSound("Sounds/UI/ButtonClickGeneral.mp3", false);
+	_asOnClickButton->SetMode(AudioClip::SpatialMode::TwoDimensional);
 }
 
 void MainScenePauseUIController::Update()

@@ -10,6 +10,8 @@ public:
 
 	void Init() override;
 	void Update() override;
+	void OnMouseDown() override;
+	void OnMouseUp() override;
 
 	void LoadXML(XMLElement* uiElem) override;
 
@@ -19,7 +21,12 @@ public:
 		_transformBg->SetSize(size);
 		_transformFill->SetSize(size);
 		_transformFill->SetLocalPosition({ -size.x / 2.0f, 0.0f, 0.0f });
+		if (!_isHandleSizeCustom) {
+			_handleSize = max(0.0f, size.y);
+			_transformHandle->SetSize({ _handleSize, _handleSize });
+		}
 		_lastSize = size;
+		_isDirty = true;
 	}
 
 	void SetValue(float value) {
@@ -36,22 +43,41 @@ public:
 		_max = value;
 		_isDirty = true;
 	}
+	void SetInteractable(bool value) {
+		_isInteractable = value;
+		_isDragging = false;
+		_passthroughMouse = !value;
+	}
+	bool IsInteractable() const { return _isInteractable; }
+	void SetHandleActive(bool value);
+	void SetHandleSize(float size);
 
 	void SetBackgroundColor(const Bulb::Color color) { _background->SetColor(color); }
 	void SetFillColor(const Bulb::Color color) { _fill->SetColor(color); }
+	void SetHandleColor(const Bulb::Color color) { _handle->SetColor(color); }
 
 private:
+	void UpdateValueFromMouse();
+
 	shared_ptr<UIPanel> _background;
 	shared_ptr<UIPanel> _fill;
+	shared_ptr<UIPanel> _handle;
 
 	const Bulb::Color _defaultColorBG = { 0.7f, 0.7f, 0.7f, 1.0f };
 	const Bulb::Color _defaultColorFill = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const Bulb::Color _defaultColorHandle = { 0.15f, 0.15f, 0.15f, 1.0f };
 
 	shared_ptr<UITransform> _transformBg;
 	shared_ptr<UITransform> _transformFill;
+	shared_ptr<UITransform> _transformHandle;
 	Bulb::Vector2 _lastSize = { 0.0f, 0.0f };
 
 	bool _isDirty = true;
+	bool _isInteractable = true;
+	bool _isDragging = false;
+	bool _isHandleActive = true;
+	bool _isHandleSizeCustom = false;
+	float _handleSize = 20.0f;
 
 	float _value = 5.0f;
 	float _min = 0.0f;

@@ -7,6 +7,7 @@ UISlider::UISlider() : UIElement(UIType::Slider)
 
 	_background = UI->CreateUI<UIPanel>();
 	_fill = UI->CreateUI<UIPanel>();
+	_handle = UI->CreateUI<UIPanel>();
 }
 
 UISlider::~UISlider()
@@ -17,6 +18,7 @@ UISlider::~UISlider()
 
 	_background.reset();
 	_fill.reset();
+	_handle.reset();
 }
 
 void UISlider::Init()
@@ -28,12 +30,24 @@ void UISlider::Init()
 	_transformBg->SetParent(_transform);
 	_transformBg->SetSize(_transform->GetSize());
 	_background->SetColor(_defaultColorBG);
+	_background->SetPassthroughMouse(true);
 
 	_transformFill = _fill->GetTransform();
 	_transformFill->SetParent(_transform);
 	_transformFill->SetPivot({ 0.0f, 0.5f });
 	_transformFill->SetLocalPosition({ -100.0f, 0.0f, 0.0f });
 	_transformFill->SetSize(_transform->GetSize());
+	_fill->SetPassthroughMouse(true);
+
+	_transformHandle = _handle->GetTransform();
+	_transformHandle->SetParent(_transform);
+	_transformHandle->SetPivot({ 0.5f, 0.5f });
+	_transformHandle->SetSize({ _handleSize, _handleSize });
+	_transformHandle->SetLocalPosition({ 0.0f, 0.0f, 0.0f });
+	_handle->SetColor(_defaultColorHandle);
+	_handle->SetPassthroughMouse(true);
+	_passthroughMouse = false;
+
 	_lastSize = _transform->GetSize();
 }
 
@@ -44,6 +58,10 @@ void UISlider::Update()
 		_transformBg->SetSize(size);
 		_transformFill->SetSize(size);
 		_transformFill->SetLocalPosition({ -size.x / 2.0f, 0.0f, 0.0f });
+		if (!_isHandleSizeCustom) {
+			_handleSize = max(0.0f, size.y);
+			_transformHandle->SetSize({ _handleSize, _handleSize });
+		}
 		_lastSize = size;
 		_isDirty = true;
 	}
@@ -54,11 +72,81 @@ void UISlider::Update()
 		_value = clamp(_value, _min, _max);
 
 		float valueRange = _max - _min;
-		float fillWidth = valueRange > 0.0f ? _transform->GetWidth() * (_value - _min) / valueRange : 0.0f;
+		float valuePercentage = valueRange > 0.0f ? (_value - _min) / valueRange : 0.0f;
+		float fillWidth = _transform->GetWidth() * valuePercentage;
 		_transformFill->SetWidth(fillWidth);
+		_transformFill->SetLocalPosition({ -_transform->GetWidth() / 2.0f, 0.0f, 0.0f });
+		_transformHandle->SetLocalPosition({
+			-_transform->GetWidth() / 2.0f + _transform->GetWidth() * valuePercentage,
+			0.0f,
+			0.0f
+		});
 
 		_isDirty = false;
 	}
+
+	if (!_isInteractable || !_isDragging) return;
+	if (INPUTM->IsMouseLeftButtonUp()) {
+		_isDragging = false;
+	}
+	else if (INPUTM->IsMouseLeftButtonDown() || INPUTM->IsMouseLeftButtonPress()) {
+		UpdateValueFromMouse();
+	}
+	else {
+		_isDragging = false;
+	}
+}
+
+void UISlider::OnMouseDown()
+{
+	if (!_isInteractable) return;
+	UIElement::OnMouseDown();
+	if (_isHovered) {
+		_isDragging = true;
+		UpdateValueFromMouse();
+	}
+}
+
+void UISlider::OnMouseUp()
+{
+	_isDragging = false;
+	UIElement::OnMouseUp();
+}
+
+void UISlider::UpdateValueFromMouse()
+{
+	if (!_isInteractable) return;
+
+	Bulb::Vector3 position = _transform->GetPosition();
+	float width = _transform->GetWidth();
+	float valueRange = _max - _min;
+	if (width <= 0.0f || valueRange <= 0.0f) {
+		_value = _min;
+		_isDirty = true;
+		return;
+	}
+
+	D3D12_VIEWPORT viewport = GRAPHIC->GetViewport();
+	POINT mousePosition = INPUTM->GetMousePosition();
+	float mouseX = mousePosition.x - viewport.Width / 2.0f;
+	float left = position.x - width / 2.0f;
+	float percentage = clamp((mouseX - left) / width, 0.0f, 1.0f);
+	_value = _min + valueRange * percentage;
+	_isDirty = true;
+}
+
+void UISlider::SetHandleActive(bool value)
+{
+	if (_isHandleActive == value) return;
+	_isHandleActive = value;
+	_handle->SetActive(value);
+}
+
+void UISlider::SetHandleSize(float size)
+{
+	_isHandleSizeCustom = size > 0.0f;
+	_handleSize = _isHandleSizeCustom ? size : max(0.0f, _transform->GetHeight());
+	_transformHandle->SetSize({ _handleSize, _handleSize });
 }
 
 void UISlider::LoadXML(XMLElement* uiElem)
@@ -97,6 +185,21 @@ void UISlider::LoadXML(XMLElement* uiElem)
 			fillColorElem = fillElem->FirstChildElement("Color");
 	}
 	_fill->SetColor(FILEIO->ReadColorXML(fillColorElem, _defaultColorFill));
+
+	XMLElement* handleElem = uiElem->FirstChildElement("Handle");
+	if (handleElem != nullptr) {
+		SetHandleActive(handleElem->BoolAttribute("Active", true));
+		if (handleElem->Attribute("Size") != nullptr)
+			SetHandleSize(handleElem->FloatAttribute("Size"));
+
+		const char* texture = handleElem->Attribute("Texture");
+		if (texture != nullptr && texture[0] != '\0')
+			_handle->SetTexture(Utils::ToWString(texture));
+
+		_handle->SetColor(FILEIO->ReadColorXML(handleElem->FirstChildElement("Color"), _defaultColorHandle));
+	}
+
+	SetInteractable(uiElem->BoolAttribute("Interactable", true));
 
 	_isDirty = true;
 }

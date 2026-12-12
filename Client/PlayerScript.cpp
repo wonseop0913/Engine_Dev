@@ -55,6 +55,8 @@ void PlayerScript::Init()
 	// UI
 	{
 		_hpBar = UI->CreateUI<UISlider>();
+		_hpBar->SetHandleActive(false);
+		_hpBar->SetInteractable(false);
 		_hpBar->GetTransform()->SetPivot({ 0.0f, 1.0f });
 		_hpBar->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
 		_hpBar->GetTransform()->SetLocalPosition({ 15.0f, -15.0f, 0.0f });
@@ -64,6 +66,8 @@ void PlayerScript::Init()
 		_hpBar->SetValue(100.0f);
 
 		_steminaBar = UI->CreateUI<UISlider>();
+		_steminaBar->SetHandleActive(false);
+		_steminaBar->SetInteractable(false);
 		_steminaBar->GetTransform()->SetPivot({ 0.0f, 1.0f });
 		_steminaBar->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
 		_steminaBar->GetTransform()->SetLocalPosition({ 15.0f, -35.0f, 0.0f });

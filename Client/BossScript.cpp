@@ -67,6 +67,8 @@ void BossScript::Init()
 	_damageText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Right);
 
 	_healthBarUI = UI->CreateUI<UISlider>();
+	_healthBarUI->SetHandleActive(false);
+	_healthBarUI->SetInteractable(false);
 	_healthBarUI->GetTransform()->SetParent(_enemyStateUI->GetTransform());
 	_healthBarUI->SetEntireSize({ 200.0f, 10.0f });
 	_healthBarUI->GetTransform()->SetPivot({ 0.5f, 1.0f });

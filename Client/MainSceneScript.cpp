@@ -51,6 +51,8 @@ void MainSceneScript::Init()
 		_bossInfoPanel->SetActive(false);
 
 		_bossHpBar = UI->CreateUI<UISlider>();
+		_bossHpBar->SetHandleActive(false);
+		_bossHpBar->SetInteractable(false);
 		_bossHpBar->GetTransform()->SetParent(_bossInfoPanel->GetTransform());
 		_bossHpBar->SetEntireSize({ 800.0f, 10.0f });
 		_bossHpBar->GetTransform()->SetPivot({ 0.5f, 0.0f });
