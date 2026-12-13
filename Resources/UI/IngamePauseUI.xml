@@ -1,0 +1,93 @@
+<UIData>
+    <UIs>
+        <UI Type="Panel" ID="PauseRoot">
+            <Size Mode="RelativeBoth" PercentX="0.8" PercentY="0.8"/>
+            <Color r="0.2" g="0.2" b="0.2" a="0.5"/>
+            <UIs>
+                <UI Type="Frame" ID="PauseCategories">
+                    <Pivot x="0" y="1"/>
+                    <Anchor Mode="LeftTop"/>
+                    <Position x="0" y="0" z="0"/>
+                    <Size Mode="RelativeY" x="200" y="0" PercentY="1"/>
+                    <UIs>
+                        <UI Type="Button" ID="PauseSettingInput">
+                            <Pivot x="0" y="1"/>
+                            <Anchor Mode="LeftTop"/>
+                            <Position x="0" y="0" z="0"/>
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="0.25"/>
+                            <Text Text="입력" Font="KoPubBatang"/>
+                        </UI>
+                        <UI Type="Button" ID="PauseSettingSound">
+                            <Pivot x="0" y="1"/>
+                            <Anchor Mode="LeftTop"/>
+                            <Position x="0" y="0" z="0"/>
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="0.25"/>
+                            <Text Text="사운드" Font="KoPubBatang"/>
+                        </UI>
+                        <UI Type="Button" ID="PauseSettingScreen">
+                            <Pivot x="0" y="1"/>
+                            <Anchor Mode="LeftTop"/>
+                            <Position x="0" y="0" z="0"/>
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="0.25"/>
+                            <Text Text="화면" Font="KoPubBatang"/>
+                        </UI>
+                        <UI Type="Button" ID="PauseExit">
+                            <Pivot x="0" y="1"/>
+                            <Anchor Mode="LeftTop"/>
+                            <Position x="0" y="0" z="0"/>
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="0.25"/>
+                            <Text Text="메인메뉴로" Font="KoPubBatang"/>
+                        </UI>
+                    </UIs>
+                </UI>
+                <UI Type="Frame" ID="PauseSettingContent">
+                    <Pivot x="0" y="1"/>
+                    <Anchor Mode="LeftTop"/>
+                    <Position x="200" y="0" z="0"/>
+                    <Size Mode="RelativeBoth" PercentX="0.7" PercentY="1"/>
+                    <UIs>
+                        <UI Type="Frame" ID="PauseSettingContentInput">
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="1"/>
+                            <UIs>
+                                <UI Type="Text" ID="PauseMouseSensitivityLabel" Text="마우스 감도" Font="KoPubBatang" FontSize="24" Alignment="Left">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="20" y="-10" z="0"/>
+                                    <Size Mode="RelativeX" y="40" PercentX="1"/>
+                                </UI>
+                                <UI Type="Slider" ID="PauseMouseSensitivitySlider" Min="0" Max="100" Value="50" Interactable="false">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="40" y="-60" z="0"/>
+                                    <Size Mode="Absolute" x="400" y="24"/>
+                                    <Handle Active="true"/>
+                                </UI>
+                            </UIs>
+                        </UI>
+                        <UI Type="Frame" ID="PauseSettingContentSound">
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="1"/>
+                            <UIs>
+                                <UI Type="Text" ID="PauseMasterVolumeLabel" Text="전체 음량" Font="KoPubBatang" FontSize="24" Alignment="Left">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="20" y="-10" z="0"/>
+                                    <Size Mode="RelativeX" y="40" PercentX="1"/>
+                                </UI>
+                                <UI Type="Slider" ID="PauseMasterVolumeSlider" Min="0" Max="100" Value="70" Interactable="false">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="40" y="-60" z="0"/>
+                                    <Size Mode="Absolute" x="400" y="24"/>
+                                    <Handle Active="true"/>
+                                </UI>
+                            </UIs>
+                        </UI>
+                        <UI Type="Frame" ID="PauseSettingContentScreen">
+                            <Size Mode="RelativeBoth" PercentX="1" PercentY="1"/>
+                        </UI>
+                    </UIs>
+                </UI>
+            </UIs>
+        </UI>
+    </UIs>
+</UIData>

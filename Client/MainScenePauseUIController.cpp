@@ -4,71 +4,50 @@
 
 void MainScenePauseUIController::Init()
 {
-	_pauseUI = UI->CreateUI<UIFrame>();
-	_pauseUI->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_pauseUI->GetTransform()->SetSizePercentage({ 0.8f, 0.8f });
+	UI->ReadUIData("UI\\IngamePauseUI.xml");
 
-	_pauseBackgroundPanel = UI->CreateUI<UIPanel>();
-	_pauseBackgroundPanel->SetColor({ 0.2f, 0.2f, 0.2f, 0.5f });
-	_pauseBackgroundPanel->GetTransform()->SetParent(_pauseUI->GetTransform());
-	_pauseBackgroundPanel->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_pauseBackgroundPanel->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
+	_pauseUI = static_pointer_cast<UIFrame>(UI->GetUI("PauseRoot"));
+	_settingBtns[(int)PauseUIState::SettingInput] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingInput"));
+	_settingBtns[(int)PauseUIState::SettingSound] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingSound"));
+	_settingBtns[(int)PauseUIState::SettingScreen] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingScreen"));
+	_exitBtn = static_pointer_cast<UIButton>(UI->GetUI("PauseExit"));
+	_settingContentInput = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentInput"));
+	_settingContentSound = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentSound"));
+	_settingContentScreen = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentScreen"));
+	_mouseSensitivitySlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMouseSensitivitySlider"));
+	_masterVolumeSlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMasterVolumeSlider"));
 
-	_pauseUICategories = UI->CreateUI<UIFrame>();
-	_pauseUICategories->GetTransform()->SetParent(_pauseBackgroundPanel->GetTransform());
-	_pauseUICategories->GetTransform()->SetPivot({ 0.0f, 1.0f });
-	_pauseUICategories->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
-	_pauseUICategories->GetTransform()->SetLocalPosition({ 0.0f, 0.0f, 0.0f });
-	_pauseUICategories->GetTransform()->SetSizeMode(UISizeMode::RelativeY);
-	_pauseUICategories->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
-	_pauseUICategories->GetTransform()->SetSize({ 200.0f, 0.0f });
-	float categoriesHeight = _pauseUICategories->GetTransform()->GetHeight() / 4.0f;
+	if (_pauseUI == nullptr || _exitBtn == nullptr ||
+		_settingBtns[(int)PauseUIState::SettingInput] == nullptr ||
+		_settingBtns[(int)PauseUIState::SettingSound] == nullptr ||
+		_settingBtns[(int)PauseUIState::SettingScreen] == nullptr ||
+		_settingContentInput == nullptr || _settingContentSound == nullptr ||
+		_settingContentScreen == nullptr || _mouseSensitivitySlider == nullptr ||
+		_masterVolumeSlider == nullptr) {
+		DEBUG->ErrorLog("Pause UI data is missing one or more required UI IDs.");
+		return;
+	}
 
-	_settingBtns[(int)PauseUIState::SettingInput] = UI->CreateUI<UIButton>();
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetParent(_pauseUICategories->GetTransform());
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetSizePercentage({ 1.0f, 1.0f / 4.0f });
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetPivot({ 0.0f, 1.0f });
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
+	float categoryBtnHeight = _pauseUI->GetTransform()->GetSize().y / 4.0f;
 	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetLocalPosition({ 0.0f, 0.0f, 0.0f });
+	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight, 0.0f });
+	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 2.0f, 0.0f });
+	_exitBtn->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 3.0f, 0.0f });
+
+	_settingContentInput->SetActive(false);
+	_settingContentSound->SetActive(false);
+	_settingContentScreen->SetActive(false);
+	_mouseSensitivitySlider->SetInteractable(false);
+	_masterVolumeSlider->SetInteractable(false);
+
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseEnterEvent += [this]() { this->OnButtonHoverInput(); };
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseDownEvent += [this]() { this->OnButtonDownInput(); };
-	_settingBtns[(int)PauseUIState::SettingInput]->text->SetFont("KoPubBatang");
-	_settingBtns[(int)PauseUIState::SettingInput]->text->SetText("입력");
 
-	_settingBtns[(int)PauseUIState::SettingSound] = UI->CreateUI<UIButton>();
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetParent(_pauseUICategories->GetTransform());
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetSizePercentage({ 1.0f, 1.0f / 4.0f });
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetPivot({ 0.0f, 1.0f });
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetLocalPosition({ 0.0f, -categoriesHeight, 0.0f });
 	_settingBtns[(int)PauseUIState::SettingSound]->mouseEnterEvent += [this]() { this->OnButtonHoverSound(); };
 	_settingBtns[(int)PauseUIState::SettingSound]->mouseDownEvent += [this]() { this->OnButtonDownSound(); };
-	_settingBtns[(int)PauseUIState::SettingSound]->text->SetFont("KoPubBatang");
-	_settingBtns[(int)PauseUIState::SettingSound]->text->SetText("사운드");
 
-	_settingBtns[(int)PauseUIState::SettingScreen] = UI->CreateUI<UIButton>();
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetParent(_pauseUICategories->GetTransform());
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetSizePercentage({ 1.0f, 1.0f / 4.0f });
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetPivot({ 0.0f, 1.0f });
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetLocalPosition({ 0.0f, -categoriesHeight * 2.0f, 0.0f });
 	_settingBtns[(int)PauseUIState::SettingScreen]->mouseEnterEvent += [this]() { this->OnButtonHoverScreen(); };
 	_settingBtns[(int)PauseUIState::SettingScreen]->mouseDownEvent += [this]() { this->OnButtonDownScreen(); };
-	_settingBtns[(int)PauseUIState::SettingScreen]->text->SetFont("KoPubBatang");
-	_settingBtns[(int)PauseUIState::SettingScreen]->text->SetText("화면");
-
-	_exitBtn = UI->CreateUI<UIButton>();
-	_exitBtn->GetTransform()->SetParent(_pauseUICategories->GetTransform());
-	_exitBtn->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
-	_exitBtn->GetTransform()->SetSizePercentage({ 1.0f, 1.0f / 4.0f });
-	_exitBtn->GetTransform()->SetPivot({ 0.0f, 1.0f });
-	_exitBtn->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
-	_exitBtn->GetTransform()->SetLocalPosition({ 0.0f, -categoriesHeight * 3.0f, 0.0f });
-	_exitBtn->text->SetFont("KoPubBatang");
-	_exitBtn->text->SetText("메인메뉴로");
 
 	_pauseUI->SetActive(false);
 
@@ -92,6 +71,10 @@ void MainScenePauseUIController::Update()
 		Managers::Ui.BlockPopUI(false);
 
 		SetState(PauseUIState::Idle);
+		ShowSettingContent(PauseUIState::Idle);
+		_mouseSensitivitySlider->SetInteractable(false);
+		_masterVolumeSlider->SetInteractable(false);
+		_isAnySettingActivated = false;
 
 		for (auto& btn : _settingBtns)
 			btn->SetButtonActive(true);
@@ -118,18 +101,23 @@ void MainScenePauseUIController::OnButtonDownGeneral()
 void MainScenePauseUIController::OnButtonDownInput()
 {
 	SetState(PauseUIState::SettingInput);
+	ShowSettingContent(PauseUIState::SettingInput);
+	_mouseSensitivitySlider->SetInteractable(true);
 	OnButtonDownGeneral();
 }
 
 void MainScenePauseUIController::OnButtonDownSound()
 {
 	SetState(PauseUIState::SettingSound);
+	ShowSettingContent(PauseUIState::SettingSound);
+	_masterVolumeSlider->SetInteractable(true);
 	OnButtonDownGeneral();
 }
 
 void MainScenePauseUIController::OnButtonDownScreen()
 {
 	SetState(PauseUIState::SettingScreen);
+	ShowSettingContent(PauseUIState::SettingScreen);
 	OnButtonDownGeneral();
 }
 
@@ -141,14 +129,41 @@ void MainScenePauseUIController::OnButtonHoverGeneral()
 void MainScenePauseUIController::OnButtonHoverInput()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingInput);
 }
 
 void MainScenePauseUIController::OnButtonHoverSound()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingSound);
 }
 
 void MainScenePauseUIController::OnButtonHoverScreen()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingScreen);
+}
+
+void MainScenePauseUIController::ShowSettingContent(PauseUIState state)
+{
+	if (_visibleContentState == state) return;
+
+	switch (_visibleContentState) {
+	case PauseUIState::SettingInput: _settingContentInput->SetActive(false); break;
+	case PauseUIState::SettingSound: _settingContentSound->SetActive(false); break;
+	case PauseUIState::SettingScreen: _settingContentScreen->SetActive(false); break;
+	default: break;
+	}
+
+	switch (state) {
+	case PauseUIState::SettingInput: _settingContentInput->SetActive(true); break;
+	case PauseUIState::SettingSound: _settingContentSound->SetActive(true); break;
+	case PauseUIState::SettingScreen: _settingContentScreen->SetActive(true); break;
+	default: break;
+	}
+
+	_visibleContentState = state;
 }
