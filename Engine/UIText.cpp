@@ -62,6 +62,8 @@ void UIText::LoadXML(XMLElement* uiElem)
 {
 	if (uiElem == nullptr) return;
 
+	_transform->LoadXML(uiElem);
+
 	XMLElement* textElem = uiElem->FirstChildElement("Text");
 	if (textElem == nullptr)
 		textElem = uiElem;

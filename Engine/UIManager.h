@@ -1,6 +1,6 @@
 #pragma once
 
-#define DEFAULT_UI_COUNT 100
+#define DEFAULT_UI_COUNT 200
 
 class BULB_API UIManager
 {
