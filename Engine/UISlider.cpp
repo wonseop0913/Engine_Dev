@@ -21,6 +21,32 @@ UISlider::~UISlider()
 	_handle.reset();
 }
 
+void UISlider::SetValue(float value)
+{
+	_value = QuantizeValue(value);
+	_isDirty = true;
+}
+
+void UISlider::SetStep(float step)
+{
+	_step = max(0.0f, step);
+	_value = QuantizeValue(_value);
+	_isDirty = true;
+}
+
+float UISlider::QuantizeValue(float value) const
+{
+	if (_min > _max)
+		return _min;
+
+	value = clamp(value, _min, _max);
+	if (_step <= 0.0f)
+		return value;
+
+	value = round(value / _step) * _step;
+	return clamp(value, _min, _max);
+}
+
 void UISlider::Init()
 {
 	_transform->SetSize({ 200.0f, 20.0f });
@@ -69,7 +95,7 @@ void UISlider::Update()
 	if (_isDirty) {
 		if (_min > _max) _max = _min;
 		if (_max < _min) _min = _max;
-		_value = clamp(_value, _min, _max);
+		_value = QuantizeValue(_value);
 
 		float valueRange = _max - _min;
 		float valuePercentage = valueRange > 0.0f ? (_value - _min) / valueRange : 0.0f;
@@ -131,8 +157,7 @@ void UISlider::UpdateValueFromMouse()
 	float mouseX = mousePosition.x - viewport.Width / 2.0f;
 	float left = position.x - width / 2.0f;
 	float percentage = clamp((mouseX - left) / width, 0.0f, 1.0f);
-	_value = _min + valueRange * percentage;
-	_isDirty = true;
+	SetValue(_min + valueRange * percentage);
 }
 
 void UISlider::SetHandleActive(bool value)
@@ -157,6 +182,9 @@ void UISlider::LoadXML(XMLElement* uiElem)
 	uiElem->QueryFloatAttribute("Min", &_min);
 	uiElem->QueryFloatAttribute("Max", &_max);
 	uiElem->QueryFloatAttribute("Value", &_value);
+	uiElem->QueryFloatAttribute("Step", &_step);
+	_step = max(0.0f, _step);
+	_value = QuantizeValue(_value);
 
 	XMLElement* backgroundElem = uiElem->FirstChildElement("Background");
 	if (backgroundElem != nullptr) {

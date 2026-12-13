@@ -29,10 +29,9 @@ public:
 		_isDirty = true;
 	}
 
-	void SetValue(float value) {
-		_value = value;
-		_isDirty = true;
-	}
+	void SetValue(float value);
+	void SetStep(float step);
+	float GetStep() const { return _step; }
 
 	void SetValueMinLimit(float value) {
 		_min = value;
@@ -58,6 +57,7 @@ public:
 
 private:
 	void UpdateValueFromMouse();
+	float QuantizeValue(float value) const;
 
 	shared_ptr<UIPanel> _background;
 	shared_ptr<UIPanel> _fill;
@@ -82,5 +82,6 @@ private:
 	float _value = 5.0f;
 	float _min = 0.0f;
 	float _max = 10.0f;
+	float _step = 0.0f;
 };
 
