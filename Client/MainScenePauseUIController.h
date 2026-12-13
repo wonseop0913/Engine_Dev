@@ -32,6 +32,7 @@ private:
 	void OnButtonHoverInput();
 	void OnButtonHoverSound();
 	void OnButtonHoverScreen();
+	void ShowSettingContent(PauseUIState state);
 
 	void SetState(PauseUIState state) {
 		if (_currentState == state) return;
@@ -48,6 +49,11 @@ private:
 	PauseUIState _currentState = PauseUIState::Idle;
 
 	shared_ptr<UIFrame>		_pauseUI;
+	shared_ptr<UIFrame>		_settingContentInput;
+	shared_ptr<UIFrame>		_settingContentSound;
+	shared_ptr<UIFrame>		_settingContentScreen;
+	shared_ptr<UISlider>	_mouseSensitivitySlider;
+	shared_ptr<UISlider>	_masterVolumeSlider;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
 
@@ -58,4 +64,5 @@ private:
 	shared_ptr<AudioClip> _asOnClickButton;
 
 	bool _isAnySettingActivated = false;
+	PauseUIState _visibleContentState = PauseUIState::Idle;
 };

@@ -11,20 +11,34 @@ void MainScenePauseUIController::Init()
 	_settingBtns[(int)PauseUIState::SettingSound] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingSound"));
 	_settingBtns[(int)PauseUIState::SettingScreen] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingScreen"));
 	_exitBtn = static_pointer_cast<UIButton>(UI->GetUI("PauseExit"));
-
-	float categoryBtnHeight = _pauseUI->GetTransform()->GetSize().y / 4.0f;
-	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 0, 0.0f });
-	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 1, 0.0f });
-	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 2, 0.0f });
-	_exitBtn->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 3, 0.0f });
+	_settingContentInput = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentInput"));
+	_settingContentSound = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentSound"));
+	_settingContentScreen = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentScreen"));
+	_mouseSensitivitySlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMouseSensitivitySlider"));
+	_masterVolumeSlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMasterVolumeSlider"));
 
 	if (_pauseUI == nullptr || _exitBtn == nullptr ||
 		_settingBtns[(int)PauseUIState::SettingInput] == nullptr ||
 		_settingBtns[(int)PauseUIState::SettingSound] == nullptr ||
-		_settingBtns[(int)PauseUIState::SettingScreen] == nullptr) {
+		_settingBtns[(int)PauseUIState::SettingScreen] == nullptr ||
+		_settingContentInput == nullptr || _settingContentSound == nullptr ||
+		_settingContentScreen == nullptr || _mouseSensitivitySlider == nullptr ||
+		_masterVolumeSlider == nullptr) {
 		DEBUG->ErrorLog("Pause UI data is missing one or more required UI IDs.");
 		return;
 	}
+
+	float categoryBtnHeight = _pauseUI->GetTransform()->GetSize().y / 4.0f;
+	_settingBtns[(int)PauseUIState::SettingInput]->GetTransform()->SetLocalPosition({ 0.0f, 0.0f, 0.0f });
+	_settingBtns[(int)PauseUIState::SettingSound]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight, 0.0f });
+	_settingBtns[(int)PauseUIState::SettingScreen]->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 2.0f, 0.0f });
+	_exitBtn->GetTransform()->SetLocalPosition({ 0.0f, -categoryBtnHeight * 3.0f, 0.0f });
+
+	_settingContentInput->SetActive(false);
+	_settingContentSound->SetActive(false);
+	_settingContentScreen->SetActive(false);
+	_mouseSensitivitySlider->SetInteractable(false);
+	_masterVolumeSlider->SetInteractable(false);
 
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseEnterEvent += [this]() { this->OnButtonHoverInput(); };
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseDownEvent += [this]() { this->OnButtonDownInput(); };
@@ -57,6 +71,10 @@ void MainScenePauseUIController::Update()
 		Managers::Ui.BlockPopUI(false);
 
 		SetState(PauseUIState::Idle);
+		ShowSettingContent(PauseUIState::Idle);
+		_mouseSensitivitySlider->SetInteractable(false);
+		_masterVolumeSlider->SetInteractable(false);
+		_isAnySettingActivated = false;
 
 		for (auto& btn : _settingBtns)
 			btn->SetButtonActive(true);
@@ -83,18 +101,23 @@ void MainScenePauseUIController::OnButtonDownGeneral()
 void MainScenePauseUIController::OnButtonDownInput()
 {
 	SetState(PauseUIState::SettingInput);
+	ShowSettingContent(PauseUIState::SettingInput);
+	_mouseSensitivitySlider->SetInteractable(true);
 	OnButtonDownGeneral();
 }
 
 void MainScenePauseUIController::OnButtonDownSound()
 {
 	SetState(PauseUIState::SettingSound);
+	ShowSettingContent(PauseUIState::SettingSound);
+	_masterVolumeSlider->SetInteractable(true);
 	OnButtonDownGeneral();
 }
 
 void MainScenePauseUIController::OnButtonDownScreen()
 {
 	SetState(PauseUIState::SettingScreen);
+	ShowSettingContent(PauseUIState::SettingScreen);
 	OnButtonDownGeneral();
 }
 
@@ -106,14 +129,41 @@ void MainScenePauseUIController::OnButtonHoverGeneral()
 void MainScenePauseUIController::OnButtonHoverInput()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingInput);
 }
 
 void MainScenePauseUIController::OnButtonHoverSound()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingSound);
 }
 
 void MainScenePauseUIController::OnButtonHoverScreen()
 {
 	OnButtonHoverGeneral();
+	if (!_isAnySettingActivated)
+		ShowSettingContent(PauseUIState::SettingScreen);
+}
+
+void MainScenePauseUIController::ShowSettingContent(PauseUIState state)
+{
+	if (_visibleContentState == state) return;
+
+	switch (_visibleContentState) {
+	case PauseUIState::SettingInput: _settingContentInput->SetActive(false); break;
+	case PauseUIState::SettingSound: _settingContentSound->SetActive(false); break;
+	case PauseUIState::SettingScreen: _settingContentScreen->SetActive(false); break;
+	default: break;
+	}
+
+	switch (state) {
+	case PauseUIState::SettingInput: _settingContentInput->SetActive(true); break;
+	case PauseUIState::SettingSound: _settingContentSound->SetActive(true); break;
+	case PauseUIState::SettingScreen: _settingContentScreen->SetActive(true); break;
+	default: break;
+	}
+
+	_visibleContentState = state;
 }
