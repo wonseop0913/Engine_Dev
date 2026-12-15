@@ -55,6 +55,9 @@ public:
 	void SetFillColor(const Bulb::Color color) { _fill->SetColor(color); }
 	void SetHandleColor(const Bulb::Color color) { _handle->SetColor(color); }
 
+public:
+	Event<float> onValueChanged;
+
 private:
 	void UpdateValueFromMouse();
 	float QuantizeValue(float value) const;
