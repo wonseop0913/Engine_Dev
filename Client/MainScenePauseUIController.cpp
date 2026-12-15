@@ -40,6 +40,8 @@ void MainScenePauseUIController::Init()
 	_mouseSensitivitySlider->SetInteractable(false);
 	_masterVolumeSlider->SetInteractable(false);
 
+	_mouseSensitivitySlider->onValueChanged += [this](float value) { this->OnMouseSensitivityValueChanged(value); };
+
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseEnterEvent += [this]() { this->OnButtonHoverInput(); };
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseDownEvent += [this]() { this->OnButtonDownInput(); };
 
@@ -166,4 +168,9 @@ void MainScenePauseUIController::ShowSettingContent(PauseUIState state)
 	}
 
 	_visibleContentState = state;
+}
+
+void MainScenePauseUIController::OnMouseSensitivityValueChanged(float value)
+{
+	DEBUG->Log("Mouse sensitivity changed - " + to_string(value));
 }
