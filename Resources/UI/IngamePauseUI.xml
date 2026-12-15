@@ -55,7 +55,7 @@
                                     <Position x="20" y="-10" z="0"/>
                                     <Size Mode="RelativeX" y="40" PercentX="1"/>
                                 </UI>
-                                <UI Type="Slider" ID="PauseMouseSensitivitySlider" Min="0" Max="100" Value="50" Interactable="false">
+                                <UI Type="Slider" ID="PauseMouseSensitivitySlider" Min="1" Max="10" Value="5" Interactable="false" Step="1">
                                     <Pivot x="0" y="1"/>
                                     <Anchor Mode="LeftTop"/>
                                     <Position x="40" y="-60" z="0"/>
@@ -73,7 +73,7 @@
                                     <Position x="20" y="-10" z="0"/>
                                     <Size Mode="RelativeX" y="40" PercentX="1"/>
                                 </UI>
-                                <UI Type="Slider" ID="PauseMasterVolumeSlider" Min="0" Max="100" Value="70" Interactable="false">
+                                <UI Type="Slider" ID="PauseMasterVolumeSlider" Min="0" Max="100" Value="70" Interactable="false" Step="1">
                                     <Pivot x="0" y="1"/>
                                     <Anchor Mode="LeftTop"/>
                                     <Position x="40" y="-60" z="0"/>
