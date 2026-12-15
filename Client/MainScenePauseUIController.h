@@ -34,6 +34,8 @@ private:
 	void OnButtonHoverScreen();
 	void ShowSettingContent(PauseUIState state);
 
+	void OnMouseSensitivityValueChanged(float value);
+
 	void SetState(PauseUIState state) {
 		if (_currentState == state) return;
 
