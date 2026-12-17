@@ -1,5 +1,6 @@
 #pragma once
 #include "BaseState.h"
+#include "TPVCamera.h"
 
 class MainScenePauseUIController
 {
@@ -58,6 +59,8 @@ private:
 	shared_ptr<UISlider>	_masterVolumeSlider;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
+
+	shared_ptr<TPVCamera>	_tpvCamera;
 
 	Bulb::Color _btnColorDisabled;
 	Bulb::Color _btnColorHovered;

@@ -13,6 +13,8 @@ TPVCamera::~TPVCamera()
 
 void TPVCamera::Init()
 {
+	GetGameObject()->SetTag("TPVCamera");
+
 	_transform = GetTransform();
 
 	cameraTransform = _transform->GetChild(_cameraTransformName);
