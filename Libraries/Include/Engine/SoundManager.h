@@ -32,7 +32,11 @@ public:
 
 	void AddGroup(const string& name, const string& parentGroup = "");
 
+	float GetMasterVolume();
+
 	void SetMasterVolume(float value);
+
+	float GetVolume(const string& group);
 
 	void SetVolume(float value, const string& group);
 

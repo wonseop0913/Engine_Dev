@@ -126,9 +126,23 @@ void SoundManager::AddGroup(const string& name, const string& parentGroup)
 		_masterGroup->addGroup(channelGroup);
 }
 
+float SoundManager::GetMasterVolume()
+{
+	float volume;
+	_masterGroup->getVolume(&volume);
+	return volume;
+}
+
 void SoundManager::SetMasterVolume(float value)
 {
 	_masterGroup->setVolume(value);
+}
+
+float SoundManager::GetVolume(const string& group)
+{
+	float volume;
+	_channelGroups[group]->getVolume(&volume);
+	return volume;
 }
 
 void SoundManager::SetVolume(float value, const string& group)
