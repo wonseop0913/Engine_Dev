@@ -28,7 +28,7 @@ void UISlider::SetValue(float value)
 		_value = QuantizeValue(value);
 		_isDirty = true;
 
-		onValueChanged.Execute(value);
+		onValueChanged.Execute(_value);
 	}
 }
 
