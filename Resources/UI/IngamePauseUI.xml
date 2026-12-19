@@ -62,6 +62,12 @@
                                     <Size Mode="Absolute" x="400" y="24"/>
                                     <Handle Active="true"/>
                                 </UI>
+                                <UI Type="Text" ID="PauseMouseSensitivityValue" Text="5" Font="KoPubBatang" FontSize="24" Alignment="Left">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="460" y="-60" z="0"/>
+                                    <Size Mode="Absolute" x="100" y="24"/>
+                                </UI>
                             </UIs>
                         </UI>
                         <UI Type="Frame" ID="PauseSettingContentSound">
@@ -79,6 +85,12 @@
                                     <Position x="40" y="-60" z="0"/>
                                     <Size Mode="Absolute" x="400" y="24"/>
                                     <Handle Active="true"/>
+                                </UI>
+                                <UI Type="Text" ID="PauseMasterVolumeValue" Text="70" Font="KoPubBatang" FontSize="24" Alignment="Left">
+                                    <Pivot x="0" y="1"/>
+                                    <Anchor Mode="LeftTop"/>
+                                    <Position x="460" y="-60" z="0"/>
+                                    <Size Mode="Absolute" x="100" y="24"/>
                                 </UI>
                             </UIs>
                         </UI>

@@ -15,7 +15,9 @@ void MainScenePauseUIController::Init()
 	_settingContentSound = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentSound"));
 	_settingContentScreen = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentScreen"));
 	_mouseSensitivitySlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMouseSensitivitySlider"));
+	_mouseSensitivityText = static_pointer_cast<UIText>(UI->GetUI("PauseMouseSensitivityValue"));
 	_masterVolumeSlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMasterVolumeSlider"));
+	_masterVolumeText = static_pointer_cast<UIText>(UI->GetUI("PauseMasterVolumeValue"));
 
 	if (_pauseUI == nullptr || _exitBtn == nullptr ||
 		_settingBtns[(int)PauseUIState::SettingInput] == nullptr ||
@@ -183,9 +185,11 @@ void MainScenePauseUIController::ShowSettingContent(PauseUIState state)
 void MainScenePauseUIController::OnMouseSensitivityValueChanged(float value)
 {
 	_tpvCamera->sensitivity = value;
+	_mouseSensitivityText->SetText(to_string((int)value));
 }
 
 void MainScenePauseUIController::OnMainVolumeValueChanged(float value)
 {
 	SOUND->SetMasterVolume(value / 100.0f);
+	_masterVolumeText->SetText(to_string((int)value));
 }

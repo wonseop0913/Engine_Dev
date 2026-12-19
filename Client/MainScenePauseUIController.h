@@ -57,7 +57,9 @@ private:
 	shared_ptr<UIFrame>		_settingContentSound;
 	shared_ptr<UIFrame>		_settingContentScreen;
 	shared_ptr<UISlider>	_mouseSensitivitySlider;
+	shared_ptr<UIText>		_mouseSensitivityText;
 	shared_ptr<UISlider>	_masterVolumeSlider;
+	shared_ptr<UIText>		_masterVolumeText;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
 
