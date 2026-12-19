@@ -36,6 +36,7 @@ private:
 	void ShowSettingContent(PauseUIState state);
 
 	void OnMouseSensitivityValueChanged(float value);
+	void OnMainVolumeValueChanged(float value);
 
 	void SetState(PauseUIState state) {
 		if (_currentState == state) return;

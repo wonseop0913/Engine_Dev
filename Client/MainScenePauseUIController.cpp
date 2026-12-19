@@ -42,6 +42,7 @@ void MainScenePauseUIController::Init()
 
 	// 마우스 감도 슬라이더
 	_mouseSensitivitySlider->onValueChanged += [this](float value) { this->OnMouseSensitivityValueChanged(value); };
+	_masterVolumeSlider->onValueChanged += [this](float value) { this->OnMainVolumeValueChanged(value); };
 
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseEnterEvent += [this]() { this->OnButtonHoverInput(); };
 	_settingBtns[(int)PauseUIState::SettingInput]->mouseDownEvent += [this]() { this->OnButtonDownInput(); };
@@ -87,9 +88,13 @@ void MainScenePauseUIController::Update()
 
 void MainScenePauseUIController::ActivateUI()
 {
-	if (_tpvCamera == nullptr)
-		_tpvCamera = RENDER->GetObjectWithTag("TPVCamera")->GetComponent<TPVCamera>();
-	_mouseSensitivitySlider->SetValue(_tpvCamera->sensitivity);
+	{
+		if (_tpvCamera == nullptr)
+			_tpvCamera = RENDER->GetObjectWithTag("TPVCamera")->GetComponent<TPVCamera>();
+		_mouseSensitivitySlider->SetValue(_tpvCamera->sensitivity);
+
+		_masterVolumeSlider->SetValue(SOUND->GetMasterVolume() * 100.0f);
+	}
 
 	Managers::Ui.AddUI(_pauseUI);
 }
@@ -178,4 +183,9 @@ void MainScenePauseUIController::ShowSettingContent(PauseUIState state)
 void MainScenePauseUIController::OnMouseSensitivityValueChanged(float value)
 {
 	_tpvCamera->sensitivity = value;
+}
+
+void MainScenePauseUIController::OnMainVolumeValueChanged(float value)
+{
+	SOUND->SetMasterVolume(value / 100.0f);
 }
