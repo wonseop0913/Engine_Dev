@@ -171,7 +171,7 @@ void UITransform::SetSize(const Bulb::Vector2& size)
 {
 	bool hasAbsoluteAxis = _sizeMode != UISizeMode::RelativeBoth;
 	if (!hasAbsoluteAxis) {
-		DEBUG->WarnLog("Transform size is relative on both axes; absolute size values were ignored.");
+		Bulb::DebugManager::WarnLog("Transform size is relative on both axes; absolute size values were ignored.");
 		return;
 	}
 
@@ -187,7 +187,7 @@ void UITransform::SetSizePercentage(const Bulb::Vector2& percentage)
 	_relativeSize = percentage;
 
 	if (_sizeMode == UISizeMode::Absolute) {
-		DEBUG->WarnLog("Transform is not stretch mode but you tried to set percentage values.");
+		Bulb::DebugManager::WarnLog("Transform is not stretch mode but you tried to set percentage values.");
 		return;
 	}
 

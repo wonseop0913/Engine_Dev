@@ -100,7 +100,7 @@ void EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 void EditorManager::Play()
 {
 	if (Camera::GetCurrentCamera() == nullptr) {
-		DEBUG->ErrorLog("Main camera does not exists! Can not start this scene!");
+		Bulb::DebugManager::ErrorLog("Main camera does not exists! Can not start this scene!");
 		return;
 	}
 

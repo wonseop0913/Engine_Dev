@@ -71,7 +71,7 @@ template<typename T>
 shared_ptr<T> UIManager::CreateUI(string name)
 {
 	if (!is_base_of_v<UIElement, T>) {
-		DEBUG->ErrorLog("[UIManager] - Incorrect UI class!");
+		Bulb::DebugManager::ErrorLog("[UIManager] - Incorrect UI class!");
 		return nullptr;
 	}
 

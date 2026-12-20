@@ -483,7 +483,7 @@ JPH::ShapeSettings::ShapeResult Rigidbody::FitOnMesh()
 	auto meshRenderer = GetGameObject()->GetComponent<MeshRenderer>();
 	if (meshRenderer == nullptr)
 	{
-		DEBUG->WarnLog("BoxCollider::FitOnMesh() - MeshRenderer not found.");
+		Bulb::DebugManager::WarnLog("BoxCollider::FitOnMesh() - MeshRenderer not found.");
 		JPH::BoxShapeSettings shapeSettings(JPH::Vec3(1.0f, 1.0f, 1.0f));
 		return shapeSettings.Create();
 	}
@@ -491,7 +491,7 @@ JPH::ShapeSettings::ShapeResult Rigidbody::FitOnMesh()
 	auto mesh = meshRenderer->GetMesh();
 	if (mesh == nullptr)
 	{
-		DEBUG->WarnLog("BoxCollider::FitOnMesh() - Mesh not found.");
+		Bulb::DebugManager::WarnLog("BoxCollider::FitOnMesh() - Mesh not found.");
 		JPH::BoxShapeSettings shapeSettings(JPH::Vec3(1.0f, 1.0f, 1.0f));
 		return shapeSettings.Create();
 	}

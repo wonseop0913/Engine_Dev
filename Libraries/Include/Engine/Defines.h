@@ -5,7 +5,8 @@
 #ifndef ReleaseCom
 #define ReleaseCom(x) { if (x) { x->Release(); x = 0; } }
 #endif
-#define DEBUG		GET_SINGLE(DebugManager)
+
+#define DEBUG		GET_SINGLE(Bulb::DebugManager)
 #define APP			GET_SINGLE(BulbApplication)
 #define GRAPHIC		GET_SINGLE(Graphic)
 #define TIME		GET_SINGLE(GameTimer)

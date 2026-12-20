@@ -24,7 +24,7 @@ void SkinnedMeshRenderer::Init()
 
 	_skeleton = SKELETON->GetSkeleton(_rootBone);
 	if (_skeleton == nullptr)
-		DEBUG->ErrorLog("No Skeleton Exists!");
+		Bulb::DebugManager::ErrorLog("No Skeleton Exists!");
 
 	// PSO가 알파블렌딩을 사용하도록 명시된 경우만 알파블렌딩 사용 PSO로 변경, 그 이외에는 기본
 	string pso = GetGameObject()->GetPSOName();

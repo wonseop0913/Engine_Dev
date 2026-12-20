@@ -61,97 +61,101 @@ public:
 };
 #endif
 
-class BULB_API DebugManager : public JPH::DebugRenderer
-{
-	JPH_OVERRIDE_NEW_DELETE
-	using Super = JPH::DebugRenderer;
+namespace Bulb {
+	class BULB_API DebugManager : public JPH::DebugRenderer
+	{
+		JPH_OVERRIDE_NEW_DELETE
+			using Super = JPH::DebugRenderer;
 
-	friend class BulbApplication;
-	friend class RenderManager;
+		friend class BulbApplication;
+		friend class RenderManager;
 
-private:
-	DebugManager() = default;
-	~DebugManager();
+	private:
+		DebugManager() = default;
+		~DebugManager();
 
-	void Init();
-	void PreUpdate();
-	void Update();
-	void Render(ID3D12GraphicsCommandList* cmdList);
+		void Init();
+		void PreUpdate();
+		void Update();
+		void Render(ID3D12GraphicsCommandList* cmdList);
 
-public:
-	DebugManager(const DebugManager& rhs) = delete;
-	DebugManager& operator=(const DebugManager& rhs) = delete;
+	public:
+		DebugManager(const DebugManager& rhs) = delete;
+		DebugManager& operator=(const DebugManager& rhs) = delete;
 
-	static DebugManager* GetInstance();
-	static Bulb::ProcessResult Delete();
+		static DebugManager* GetInstance();
+		static Bulb::ProcessResult Delete();
 
-	void DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor) override;
-	void DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color color);
+		static void DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color color);
 
-	void DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow = ECastShadow::Off) override;
+		static void DrawTriangle(Bulb::Vector3 v1, Bulb::Vector3 v2, Bulb::Vector3 v3, Bulb::Color color);
 
-	void DrawTriangle(Bulb::Vector3 v1, Bulb::Vector3 v2, Bulb::Vector3 v3, Bulb::Color color);
+		static bool IsPhysicsDebugRenderEnabled() { return _isPhysicsDebugRenderEnabled; }
+		static void SetPhysicsDebugRenderEnabled(bool value) { _isPhysicsDebugRenderEnabled = value; }
 
-	Batch CreateTriangleBatch(const Triangle* inTriangles, int inTriangleCount) override;
+		static void Log(const string& message, std::source_location& loc = std::source_location::current());
+		static void WarnLog(const string& message, std::source_location& loc = std::source_location::current());
+		static void ErrorLog(const string& message, std::source_location& loc = std::source_location::current());
+		static void ClearLogs() { _debugLogs.clear(); }
+		static vector<DebugLog>& GetLogs() { return _debugLogs; }
 
-	Batch CreateTriangleBatch(const Vertex* inVertices, int inVertexCount, const uint32* inIndices, int inIndexCount) override;
-	
-	void DrawGeometry(RMat44Arg inModelMatrix, const AABox& inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef& inGeometry, ECullMode inCullMode = ECullMode::CullBackFace, ECastShadow inCastShadow = ECastShadow::On, EDrawMode inDrawMode = EDrawMode::Solid) override;
+		static void ExportDebugLogs();
 
-	void DrawText3D(RVec3Arg inPosition, const string_view& inString, ColorArg inColor = Color::sWhite, float inHeight = 0.5f) override;
+	private:
+		void DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor) override;
 
-	bool IsPhysicsDebugRenderEnabled() { return _isPhysicsDebugRenderEnabled; }
-	void SetPhysicsDebugRenderEnabled(bool value) { _isPhysicsDebugRenderEnabled = value; }
+		void DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow = ECastShadow::Off) override;
 
-	void Log(const string& message, std::source_location& loc = std::source_location::current());
-	void WarnLog(const string& message, std::source_location& loc = std::source_location::current());
-	void ErrorLog(const string& message, std::source_location& loc = std::source_location::current());
-	void ClearLogs() { _debugLogs.clear(); }
-	vector<DebugLog>& GetLogs() { return _debugLogs; }
+		Batch CreateTriangleBatch(const Triangle* inTriangles, int inTriangleCount) override;
 
-	void ExportDebugLogs();
+		Batch CreateTriangleBatch(const Vertex* inVertices, int inVertexCount, const uint32* inIndices, int inIndexCount) override;
 
-private:
-	DebugLog CreateDebugLogData(const string& message, std::source_location& loc);
+		void DrawGeometry(RMat44Arg inModelMatrix, const AABox& inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef& inGeometry, ECullMode inCullMode = ECullMode::CullBackFace, ECastShadow inCastShadow = ECastShadow::On, EDrawMode inDrawMode = EDrawMode::Solid) override;
 
-private:
-	static DebugManager* s_instance;
+		void DrawText3D(RVec3Arg inPosition, const string_view& inString, ColorArg inColor = JPH::Color::sWhite, float inHeight = 0.5f) override;
 
-	bool _isPhysicsDebugRenderEnabled = false;
+		static DebugLog CreateDebugLogData(const string& message, std::source_location& loc);
 
-	vector<DebugLog> _debugLogs;
+	private:
+		static DebugManager* s_instance;
 
-	vector<VertexPC> _vertices;
-	vector<UINT32> _indices;
+		static bool _isPhysicsDebugRenderEnabled;
 
-	UINT _bufferVertexCount = 0;
-	UINT _bufferIndexCount = 0;
+		static vector<DebugLog> _debugLogs;
 
-	unique_ptr<UploadBuffer<VertexPC>> _vertexUploadBuffer;
-	unique_ptr<UploadBuffer<UINT32>> _indexUploadBuffer;
+		static vector<VertexPC> _vertices;
+		static vector<UINT32> _indices;
 
-	D3D12_VERTEX_BUFFER_VIEW _vertexBufferView;
-	D3D12_INDEX_BUFFER_VIEW _indexBufferView;
+		UINT _bufferVertexCount = 0;
+		UINT _bufferIndexCount = 0;
 
-	Bulb::Color _colliderDebugColor = { 0.0f, 1.0f, 0.0f, 1.0f };
+		unique_ptr<UploadBuffer<VertexPC>> _vertexUploadBuffer;
+		unique_ptr<UploadBuffer<UINT32>> _indexUploadBuffer;
 
-	const UINT32 _boxColliderIndices[24] = {
-				0, 1,
-				1, 2,
-				2, 3,
-				3, 0,
-				0, 4,
-				1, 5,
-				2, 6,
-				3, 7,
-				4, 5,
-				5, 6,
-				6, 7,
-				7, 4
-	};
+		D3D12_VERTEX_BUFFER_VIEW _vertexBufferView;
+		D3D12_INDEX_BUFFER_VIEW _indexBufferView;
+
+		Bulb::Color _colliderDebugColor = { 0.0f, 1.0f, 0.0f, 1.0f };
+
+		const UINT32 _boxColliderIndices[24] = {
+					0, 1,
+					1, 2,
+					2, 3,
+					3, 0,
+					0, 4,
+					1, 5,
+					2, 6,
+					3, 7,
+					4, 5,
+					5, 6,
+					6, 7,
+					7, 4
+		};
 
 #ifdef BULB_EDITOR
-	DebugRenderBodyFilter* _debugRenderBodyFilter;
+		DebugRenderBodyFilter* _debugRenderBodyFilter;
 #endif
-};
+	};
+}
+
 

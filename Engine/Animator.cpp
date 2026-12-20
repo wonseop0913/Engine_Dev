@@ -153,7 +153,7 @@ bool Animator::ShowComponentEditorGUI()
 			if (ImGui::Button("Set Animation")) {
 				auto animation = RESOURCE->LoadAnimation(addAnimPath);
 				if (animation == nullptr) {
-					DEBUG->ErrorLog("Failed to load animation");
+					Bulb::DebugManager::ErrorLog("Failed to load animation");
 					return false;
 				}
 				SetPreviewAnimation(animation);
@@ -181,7 +181,7 @@ bool Animator::ShowComponentEditorGUI()
 			if (ImGui::Button("Add Animation")) {
 				auto animation = RESOURCE->LoadAnimation(addAnimPath);
 				if (animation == nullptr) {
-					DEBUG->ErrorLog("Failed to load animation");
+					Bulb::DebugManager::ErrorLog("Failed to load animation");
 					return false;
 				}
 				AddAnimation(animation);
@@ -431,7 +431,7 @@ void Animator::RefreshEventScript()
 {
 	_animationEventScriptData.clear();
 	LoadAnimationEvents(_animationEventPath);
-	DEBUG->Log("Animation event script hot reloaded");
+	Bulb::DebugManager::Log("Animation event script hot reloaded");
 }
 
 void Animator::SetCurrentAnimation(const string& animationName, float _transitionTime)

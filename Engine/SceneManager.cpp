@@ -71,7 +71,7 @@ void SceneManager::LoadScene()
 
 		string relPath = filesystem::relative(filePath, filesystem::path(RESOURCE_PATH_SCENE)).string();
 		if (relPath.substr(0, 2) == "..") {
-			DEBUG->ErrorLog("Failed make relative path of target scene! Target scene should located in Resources/Scenes folder!");
+			Bulb::DebugManager::ErrorLog("Failed make relative path of target scene! Target scene should located in Resources/Scenes folder!");
 		}
 		else {
 			LoadSceneOnRender(relPath);
@@ -178,7 +178,7 @@ void SceneManager::SaveScene(bool saveAs)
 
 		string relPath = filesystem::relative(filePath, filesystem::path(RESOURCE_PATH_SCENE)).string();
 		if (relPath.substr(0, 2) == "..") {
-			DEBUG->ErrorLog("Failed make relative path of target scene! Target directory should located in Resources/Scenes folder!");
+			Bulb::DebugManager::ErrorLog("Failed make relative path of target scene! Target directory should located in Resources/Scenes folder!");
 		}
 		else {
 			_currentSceneName = Utils::GetFileName(relPath);

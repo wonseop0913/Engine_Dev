@@ -220,7 +220,7 @@ void ParticleEmitter::LoadXML(Bulb::XMLElement compElem)
 			_emitterSetting.TextureIdx = RESOURCE->Get<Texture>(Utils::ToWString(_particleTexture))->GetSRVHeapIndex();
 		}
 		else {
-			DEBUG->ErrorLog("[ParticleEmitter] No texture found from " + _particleTexture);
+			Bulb::DebugManager::ErrorLog("[ParticleEmitter] No texture found from " + _particleTexture);
 		}
 	}
 	else {
@@ -296,7 +296,7 @@ void ParticleEmitter::SetParticleTexture(wstring textureName)
 {
 	shared_ptr<Texture> tex = RESOURCE->Get<Texture>(textureName);
 	if (tex == nullptr) {
-		DEBUG->ErrorLog(Utils::ToString(textureName) + " does not exits!");
+		Bulb::DebugManager::ErrorLog(Utils::ToString(textureName) + " does not exits!");
 		return;
 	}
 

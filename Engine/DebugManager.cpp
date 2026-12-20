@@ -4,15 +4,20 @@
 #ifdef BULB_EDITOR
 bool DebugRenderBodyFilter::ShouldDraw(const Body& inBody) const
 {
-	if (DEBUG->IsPhysicsDebugRenderEnabled()) return true;
+	if (Bulb::DebugManager::IsPhysicsDebugRenderEnabled()) return true;
 
 	return EDITORGUI->GetSelectedGameObject() == reinterpret_cast<GameObject*>(inBody.GetUserData())->shared_from_this();
 }
 #endif
 
-DebugManager* DebugManager::s_instance = nullptr;
+Bulb::DebugManager* Bulb::DebugManager::s_instance = nullptr;
 
-DebugManager::~DebugManager()
+bool Bulb::DebugManager::_isPhysicsDebugRenderEnabled = false;
+std::vector<DebugLog> Bulb::DebugManager::_debugLogs;
+std::vector<VertexPC> Bulb::DebugManager::_vertices;
+std::vector<UINT32> Bulb::DebugManager::_indices;
+
+Bulb::DebugManager::~DebugManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - DebugManager\n";
@@ -22,14 +27,14 @@ DebugManager::~DebugManager()
 	_indexUploadBuffer.reset();
 }
 
-DebugManager* DebugManager::GetInstance()
+Bulb::DebugManager* Bulb::DebugManager::GetInstance()
 {
 	if (s_instance == nullptr)
-		s_instance = new DebugManager();
+		s_instance = new Bulb::DebugManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult DebugManager::Delete()
+Bulb::ProcessResult Bulb::DebugManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -39,7 +44,7 @@ Bulb::ProcessResult DebugManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void DebugManager::Init()
+void Bulb::DebugManager::Init()
 {
 	_vertexBufferView.StrideInBytes = sizeof(VertexPC);
 	_indexBufferView.Format = DXGI_FORMAT_R32_UINT;
@@ -63,7 +68,7 @@ void DebugManager::Init()
 #endif
 }
 
-void DebugManager::PreUpdate()
+void Bulb::DebugManager::PreUpdate()
 {
 #ifdef BULB_EDITOR
 	_vertices.clear();
@@ -71,7 +76,7 @@ void DebugManager::PreUpdate()
 #endif
 }
 
-void DebugManager::Update()
+void Bulb::DebugManager::Update()
 {
 #ifdef BULB_EDITOR
 	JPH::BodyManager::DrawSettings drawSettings;
@@ -84,7 +89,7 @@ void DebugManager::Update()
 #endif
 }
 
-void DebugManager::Render(ID3D12GraphicsCommandList* cmdList)
+void Bulb::DebugManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
 #ifdef BULB_EDITOR
 	cmdList->IASetVertexBuffers(0, 1, &_vertexBufferView);
@@ -95,7 +100,7 @@ void DebugManager::Render(ID3D12GraphicsCommandList* cmdList)
 #endif
 }
 
-void DebugManager::DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor)
+void Bulb::DebugManager::DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor)
 {
 	_indices.push_back(_vertices.size());
 	_indices.push_back(_vertices.size() + 1);
@@ -104,7 +109,7 @@ void DebugManager::DrawLine(RVec3Arg inFrom, RVec3Arg inTo, ColorArg inColor)
 	_vertices.push_back(VertexPC(inTo.GetX(), inTo.GetY(), inTo.GetZ(), inColor.r, inColor.g, inColor.b, inColor.a));
 }
 
-void DebugManager::DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color color)
+void Bulb::DebugManager::DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color color)
 {
 	_indices.push_back(_vertices.size());
 	_indices.push_back(_vertices.size() + 1);
@@ -113,7 +118,7 @@ void DebugManager::DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color co
 	_vertices.push_back(VertexPC(to, color));
 }
 
-void DebugManager::DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow)
+void Bulb::DebugManager::DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, ColorArg inColor, ECastShadow inCastShadow)
 {
 	UINT32 start = _vertices.size();
 	_indices.push_back(start);
@@ -131,7 +136,7 @@ void DebugManager::DrawTriangle(RVec3Arg inV1, RVec3Arg inV2, RVec3Arg inV3, Col
 	//DrawLine(inV3, inV1, inColor);
 }
 
-void DebugManager::DrawTriangle(Bulb::Vector3 v1, Bulb::Vector3 v2, Bulb::Vector3 v3, Bulb::Color color)
+void Bulb::DebugManager::DrawTriangle(Bulb::Vector3 v1, Bulb::Vector3 v2, Bulb::Vector3 v3, Bulb::Color color)
 {
 	UINT32 start = _vertices.size();
 	_indices.push_back(start);
@@ -146,7 +151,7 @@ void DebugManager::DrawTriangle(Bulb::Vector3 v1, Bulb::Vector3 v2, Bulb::Vector
 	_vertices.push_back(VertexPC(v3, color));
 }
 
-JPH::DebugRenderer::Batch DebugManager::CreateTriangleBatch(const Triangle* inTriangles, int inTriangleCount)
+JPH::DebugRenderer::Batch Bulb::DebugManager::CreateTriangleBatch(const Triangle* inTriangles, int inTriangleCount)
 {
 	TriangleBatch* batch = new TriangleBatch;
 	if (inTriangles == nullptr || inTriangleCount == 0)
@@ -156,7 +161,7 @@ JPH::DebugRenderer::Batch DebugManager::CreateTriangleBatch(const Triangle* inTr
 	return batch;
 }
 
-JPH::DebugRenderer::Batch DebugManager::CreateTriangleBatch(const Vertex* inVertices, int inVertexCount, const uint32* inIndices, int inIndexCount)
+JPH::DebugRenderer::Batch Bulb::DebugManager::CreateTriangleBatch(const Vertex* inVertices, int inVertexCount, const uint32* inIndices, int inIndexCount)
 {
 	TriangleBatch* batch = new TriangleBatch;
 
@@ -175,7 +180,7 @@ JPH::DebugRenderer::Batch DebugManager::CreateTriangleBatch(const Vertex* inVert
 	return batch;
 }
 
-void DebugManager::DrawGeometry(RMat44Arg inModelMatrix, const AABox& inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef& inGeometry, ECullMode inCullMode /*= ECullMode::CullBackFace*/, ECastShadow inCastShadow /*= ECastShadow::On*/, EDrawMode inDrawMode /*= EDrawMode::Solid*/)
+void Bulb::DebugManager::DrawGeometry(RMat44Arg inModelMatrix, const AABox& inWorldSpaceBounds, float inLODScaleSq, ColorArg inModelColor, const GeometryRef& inGeometry, ECullMode inCullMode /*= ECullMode::CullBackFace*/, ECastShadow inCastShadow /*= ECastShadow::On*/, EDrawMode inDrawMode /*= EDrawMode::Solid*/)
 {
 	XMMATRIX world = XMLoadFloat4x4((XMFLOAT4X4*)&inModelMatrix);
 
@@ -195,12 +200,12 @@ void DebugManager::DrawGeometry(RMat44Arg inModelMatrix, const AABox& inWorldSpa
 	}
 }
 
-void DebugManager::DrawText3D(RVec3Arg inPosition, const string_view& inString, ColorArg inColor /*= Color::sWhite*/, float inHeight /*= 0.5f*/)
+void Bulb::DebugManager::DrawText3D(RVec3Arg inPosition, const string_view& inString, ColorArg inColor /*= Color::sWhite*/, float inHeight /*= 0.5f*/)
 {
 
 }
 
-void DebugManager::Log(const string& message, std::source_location& loc)
+void Bulb::DebugManager::Log(const string& message, std::source_location& loc)
 {
 	DebugLog logData = CreateDebugLogData(message, loc);
 	logData.logLevel = LOG_INFO;
@@ -208,7 +213,7 @@ void DebugManager::Log(const string& message, std::source_location& loc)
 	_debugLogs.push_back(logData);
 }
 
-void DebugManager::WarnLog(const string& message, std::source_location& loc)
+void Bulb::DebugManager::WarnLog(const string& message, std::source_location& loc)
 {
 	DebugLog logData = CreateDebugLogData(message, loc);
 	logData.logLevel = LOG_WARN;
@@ -216,7 +221,7 @@ void DebugManager::WarnLog(const string& message, std::source_location& loc)
 	_debugLogs.push_back(logData);
 }
 
-void DebugManager::ErrorLog(const string& message, std::source_location& loc)
+void Bulb::DebugManager::ErrorLog(const string& message, std::source_location& loc)
 {
 	DebugLog logData = CreateDebugLogData(message, loc);
 	logData.logLevel = LOG_ERROR;
@@ -224,21 +229,21 @@ void DebugManager::ErrorLog(const string& message, std::source_location& loc)
 	_debugLogs.push_back(logData);
 }
 
-void DebugManager::ExportDebugLogs()
+void Bulb::DebugManager::ExportDebugLogs()
 {
 	tinyxml2::XMLDocument doc;
-	XMLElement* mainElem = doc.NewElement("DebugLogs");
+	tinyxml2::XMLElement* mainElem = doc.NewElement("DebugLogs");
 	doc.InsertFirstChild(mainElem);
 
 	for (DebugLog& log : _debugLogs) {
-		XMLElement* logElem = mainElem->InsertNewChildElement("Log");
+		tinyxml2::XMLElement* logElem = mainElem->InsertNewChildElement("Log");
 		logElem->SetText(log.message.c_str());
 	}
 
 	doc.SaveFile("DebugLog.xml");
 }
 
-DebugLog DebugManager::CreateDebugLogData(const string& message, std::source_location& loc)
+DebugLog Bulb::DebugManager::CreateDebugLogData(const string& message, std::source_location& loc)
 {
 	string origin = loc.function_name();
 	const auto parenPos = origin.find('(');

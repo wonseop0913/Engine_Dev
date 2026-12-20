@@ -181,9 +181,9 @@ void EditorGUIManager::ShowDebugSettings()
 
 	if (ImGui::Begin("Engine Settings", &_guiToggleValues[TOGGLEVALUE_GUI_DEBUGSETTINGS], windowFlags))
 	{
-		bool isPysicsDebugRenderEnabled = DEBUG->IsPhysicsDebugRenderEnabled();
+		bool isPysicsDebugRenderEnabled = Bulb::DebugManager::IsPhysicsDebugRenderEnabled();
 		if (ImGui::Checkbox("Pysics Debug Render", &isPysicsDebugRenderEnabled))
-			DEBUG->SetPhysicsDebugRenderEnabled(isPysicsDebugRenderEnabled);
+			Bulb::DebugManager::SetPhysicsDebugRenderEnabled(isPysicsDebugRenderEnabled);
 	}
 	ImGui::End();
 }
@@ -506,9 +506,9 @@ void EditorGUIManager::ShowView()
 {
 	if (ImGui::BeginMenu("Debug")) {
 		static bool isPysicsDebugRenderEnabled;
-		isPysicsDebugRenderEnabled = DEBUG->IsPhysicsDebugRenderEnabled();
+		isPysicsDebugRenderEnabled = Bulb::DebugManager::IsPhysicsDebugRenderEnabled();
 		if (ImGui::MenuItem("Collider", 0, &isPysicsDebugRenderEnabled)) {
-			DEBUG->SetPhysicsDebugRenderEnabled(isPysicsDebugRenderEnabled);
+			Bulb::DebugManager::SetPhysicsDebugRenderEnabled(isPysicsDebugRenderEnabled);
 		}
 		ImGui::EndMenu();
 	}
@@ -519,9 +519,9 @@ void EditorGUIManager::DrawGizmo()
 	if (_selectedObj != nullptr) {
 		shared_ptr<Transform> transform = _selectedObj->GetTransform();
 		Bulb::Vector3 pos = transform->GetPosition();
-		DEBUG->DrawLine(pos, pos + transform->GetRight().Normalize(), { 1.0f, 0.0f, 0.0f, 1.0f });
-		DEBUG->DrawLine(pos, pos + transform->GetUp().Normalize(), { 0.0f, 1.0f, 0.0f, 1.0f });
-		DEBUG->DrawLine(pos, pos + transform->GetLook().Normalize(), { 0.0f, 0.0f, 1.0f, 1.0f });
+		Bulb::DebugManager::DrawLine(pos, pos + transform->GetRight().Normalize(), { 1.0f, 0.0f, 0.0f, 1.0f });
+		Bulb::DebugManager::DrawLine(pos, pos + transform->GetUp().Normalize(), { 0.0f, 1.0f, 0.0f, 1.0f });
+		Bulb::DebugManager::DrawLine(pos, pos + transform->GetLook().Normalize(), { 0.0f, 0.0f, 1.0f, 1.0f });
 	}
 }
 
@@ -575,7 +575,7 @@ void EditorGUIManager::ShowConsole()
 
 	if (ImGui::Begin("Engine Console", &_guiToggleValues[TOGGLEVALUE_GUI_CONSOLE], windowFlags))
 	{
-		auto& logs = DEBUG->GetLogs();
+		auto& logs = Bulb::DebugManager::GetLogs();
 		for (const auto& log : logs)
 		{
 			ImVec4 textColor;

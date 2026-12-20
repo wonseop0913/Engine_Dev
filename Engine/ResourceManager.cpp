@@ -469,7 +469,7 @@ shared_ptr<Mesh> ResourceManager::LoadMesh(const string& filePath)
 	HANDLE fileHandle = FILEIO->CreateFileHandle<Mesh>(filePath, false);
 	if (fileHandle == INVALID_HANDLE_VALUE)
 	{
-		DEBUG->ErrorLog("Failed to load mesh file: " + filePath);
+		Bulb::DebugManager::ErrorLog("Failed to load mesh file: " + filePath);
 		return nullptr;
 	}
 
@@ -512,7 +512,7 @@ shared_ptr<Animation> ResourceManager::LoadAnimation(const string& filePath)
 	HANDLE fileHandle = FILEIO->CreateFileHandle<Animation>(filePath, false);
 	if (fileHandle == INVALID_HANDLE_VALUE)
 	{
-		DEBUG->ErrorLog("Failed to load animation file: " + filePath);
+		Bulb::DebugManager::ErrorLog("Failed to load animation file: " + filePath);
 		return nullptr;
 	}
 
@@ -560,7 +560,7 @@ map<string, BoneData> ResourceManager::LoadBone(const string& filePath)
 	HANDLE fileHandle = FILEIO->CreateFileHandle<BoneData>(filePath, false);
 	if (fileHandle == INVALID_HANDLE_VALUE)
 	{
-		DEBUG->ErrorLog("Failed to load bone file: " + filePath);
+		Bulb::DebugManager::ErrorLog("Failed to load bone file: " + filePath);
 		return boneData;
 	}
 
@@ -586,7 +586,7 @@ vector<shared_ptr<GameObject>> ResourceManager::LoadPrefab(const string& filePat
 	HANDLE fileHandle = FILEIO->CreateFileHandle<GameObject>(filePath, false);
 	if (fileHandle == INVALID_HANDLE_VALUE)
 	{
-		DEBUG->ErrorLog("Failed to load prefab file: " + filePath);
+		Bulb::DebugManager::ErrorLog("Failed to load prefab file: " + filePath);
 		return {};
 	}
 

@@ -84,7 +84,7 @@ void UIManager::ReadUIData(const string& dataPath)
 	tinyxml2::XMLDocument uiDoc;
 	string uiPath = string(RESOURCE_PATH) + dataPath;
 	if (uiDoc.LoadFile(uiPath.c_str()) != XML_SUCCESS) {
-		DEBUG->ErrorLog("Failed to load UI data: " + uiPath);
+		Bulb::DebugManager::ErrorLog("Failed to load UI data: " + uiPath);
 		return;
 	}
 	UI->ReadUIData(uiDoc.RootElement());
@@ -107,7 +107,7 @@ void UIManager::ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement
 
 	const char* uiType = uiElem->Attribute("Type");
 	if (uiType == nullptr) {
-		DEBUG->ErrorLog("Type attribute is missing from the UI data. Check the original XML data.");
+		Bulb::DebugManager::ErrorLog("Type attribute is missing from the UI data. Check the original XML data.");
 		return;
 	}
 
@@ -125,7 +125,7 @@ void UIManager::ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement
 		ui = CreateUI<UIText>();
 
 	if (ui == nullptr) {
-		DEBUG->ErrorLog("Unknown type of UI");
+		Bulb::DebugManager::ErrorLog("Unknown type of UI");
 		return;
 	}
 
@@ -293,7 +293,7 @@ void UIManager::RegisterUIID(const shared_ptr<UIElement>& ui)
 			_elementsMap[id] = ui;
 		}
 		else if (_elementsMap[id] != ui) {
-			DEBUG->ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
+			Bulb::DebugManager::ErrorLog("The ID value is duplicated. The ID for the recently added UI is not available.");
 		}
 	}
 }
@@ -320,7 +320,7 @@ shared_ptr<UIElement> UIManager::GetUI(const string& id)
 	if (_elementsMap.contains(id))
 		return _elementsMap[id];
 	else {
-		DEBUG->ErrorLog("No UI matching the ID was found.");
+		Bulb::DebugManager::ErrorLog("No UI matching the ID was found.");
 		return nullptr;
 	}
 }

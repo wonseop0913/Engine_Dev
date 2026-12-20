@@ -53,13 +53,13 @@ int BulbApplication::Run()
 	if (!Init())
 		return 0;
 
-	DEBUG->Log("Application Initialized");
+	Bulb::DebugManager::Log("Application Initialized");
 
 	MSG msg = { 0 };
 
 	TIME->Reset();
 
-	DEBUG->Log("Timer Reset");
+	Bulb::DebugManager::Log("Timer Reset");
 
 	while (msg.message != WM_QUIT)
 	{
@@ -113,7 +113,7 @@ bool BulbApplication::Init()
 	INPUTM->Init();
 	Utils::Init();
 
-	DEBUG->Init();
+	Bulb::DebugManager::GetInstance()->Init();
 #ifdef BULB_EDITOR
 	EDITOR->Init();
 #endif
@@ -125,7 +125,7 @@ void BulbApplication::PreUpdate()
 {
 	if (!_appStatus.appPaused) {
 		SCENE->PreUpdate();
-		DEBUG->PreUpdate();
+		Bulb::DebugManager::GetInstance()->PreUpdate();
 		PHYSICS->PreUpdate();
 		RENDER->PreUpdate();
 	}
@@ -145,7 +145,7 @@ void BulbApplication::Update()
 #ifdef BULB_EDITOR
 		EDITORGUI->Update();
 #endif
-		DEBUG->Update();
+		Bulb::DebugManager::GetInstance()->Update();
 
 		GRAPHIC->LateUpdate();
 		PHYSICS->LateUpdate();
@@ -164,7 +164,7 @@ void BulbApplication::ExitApplication()
 #ifdef BULB_EDITOR
 	EDITOR->Delete();
 #endif
-	DEBUG->Delete();
+	Bulb::DebugManager::Delete();
 	SCENE->Delete();
 	FILEIO->Delete();
 	RESOURCE->Delete();

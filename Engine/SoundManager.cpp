@@ -105,7 +105,7 @@ void SoundManager::PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channe
 		return;
 
 	if (!_channelGroups.contains(group)) {
-		DEBUG->ErrorLog("[SoundManager] No group exits named " + group);
+		Bulb::DebugManager::ErrorLog("[SoundManager] No group exits named " + group);
 		return;
 	}
 

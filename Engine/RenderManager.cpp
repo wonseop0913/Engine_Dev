@@ -271,7 +271,7 @@ void RenderManager::Render()
 
 #ifdef BULB_EDITOR
 		_cmdLists[1]->SetPipelineState(_PSOs[PSO_DEBUG_PHYSICS].Get());
-		DEBUG->Render(_cmdLists[1]);
+		Bulb::DebugManager::GetInstance()->Render(_cmdLists[1]);
 #endif
 
 		// Terrain
