@@ -80,7 +80,7 @@ void AssetLoader::ImportAssetFile(wstring file)
 		{
 			for (auto& mesh : _meshes)
 			{
-				RESOURCE->SaveMesh(mesh, assetNameStr + "\\" + mesh->GetName());
+				Bulb::ResourceManager::SaveMesh(mesh, assetNameStr + "\\" + mesh->GetName());
 				cout << "Mesh parsed at " << assetNameStr + "\\" + mesh->GetName() << endl;
 			}
 			cout << _meshes.size() << " meshes parsed" << endl << endl;
@@ -92,7 +92,7 @@ void AssetLoader::ImportAssetFile(wstring file)
 
 			for (auto& animation : _animations)
 			{
-				RESOURCE->SaveAnimation(animation, assetNameStr + "\\" + animation->GetName());
+				Bulb::ResourceManager::SaveAnimation(animation, assetNameStr + "\\" + animation->GetName());
 				cout << "Animation parsed at " << assetNameStr + "\\" + animation->GetName() << endl;
 			}
 			cout << _animations.size() << " animations parsed" << endl << endl;
@@ -102,15 +102,15 @@ void AssetLoader::ImportAssetFile(wstring file)
 
 		if (_bones.size() > 0 && !_isExternalBone)
 		{
-			RESOURCE->SaveBone(_bones, assetNameStr);
+			Bulb::ResourceManager::SaveBone(_bones, assetNameStr);
 			cout << "Bone parsed at " << assetNameStr << endl << endl;
 		}
 
 		if (_loadedObject.size() > 1)
 		{
 			_loadedObject[0]->SetName(Utils::ToString(_assetNameW));
-			// RESOURCE->SavePrefab(_loadedObject[0]);
-			RESOURCE->SavePrefabXML(_loadedObject[0]);
+			// Bulb::ResourceManager::SavePrefab(_loadedObject[0]);
+			Bulb::ResourceManager::SavePrefabXML(_loadedObject[0]);
 			cout << "Prefab parsed" << endl << endl;
 		}
 	}
@@ -169,7 +169,7 @@ void AssetLoader::ProcessMaterials(const aiScene* scene)
 	for (UINT i = 0; i < scene->mNumMaterials; i++)
 	{
 		wstring matName = GetAIMaterialName(scene, i);
-		if (RESOURCE->Get<Material>(matName) != nullptr)
+		if (Bulb::ResourceManager::Get<Material>(matName) != nullptr)
 			continue;
 
 		aiMaterial* aiMat = scene->mMaterials[i];
@@ -194,11 +194,11 @@ void AssetLoader::ProcessMaterials(const aiScene* scene)
 			if (Texture::IsTextureExists(matName + L".dds"))
 			{
 				shared_ptr<Texture> texture = make_shared<Texture>(matName + L".dds");
-				RESOURCE->Add<Texture>(matName, texture);
-				mat->SetDiffuse(RESOURCE->Get<Texture>(matName));
+				Bulb::ResourceManager::Add<Texture>(matName, texture);
+				mat->SetDiffuse(Bulb::ResourceManager::Get<Texture>(matName));
 			}
 		}
-		RESOURCE->Add<Material>(matName, mat);
+		Bulb::ResourceManager::Add<Material>(matName, mat);
 
 		FILEIO->XMLFromMaterial(mat, _assetNameW);
 	}
@@ -230,10 +230,10 @@ void AssetLoader::ProcessNodes(aiNode* node, const aiScene* scene, shared_ptr<No
 		int overlapCount = 0;
 		string meshName = mesh->mName.C_Str();
 
-		shared_ptr<Mesh> m = RESOURCE->Get<Mesh>(Utils::ToWString(meshName));
+		shared_ptr<Mesh> m = Bulb::ResourceManager::Get<Mesh>(Utils::ToWString(meshName));
 		while (m != nullptr) {
 			++overlapCount;
-			m = RESOURCE->Get<Mesh>(Utils::ToWString(meshName + to_string(overlapCount)));
+			m = Bulb::ResourceManager::Get<Mesh>(Utils::ToWString(meshName + to_string(overlapCount)));
 		}
 
 		if (overlapCount > 0) {
@@ -244,7 +244,7 @@ void AssetLoader::ProcessNodes(aiNode* node, const aiScene* scene, shared_ptr<No
 		if (m == nullptr)
 		{
 			m = ProcessMesh(mesh, scene);
- 			RESOURCE->Add<Mesh>(Utils::ToWString(meshName), m);
+			Bulb::ResourceManager::Add<Mesh>(Utils::ToWString(meshName), m);
 		}
 		_meshes.push_back(m);
 
@@ -440,7 +440,7 @@ shared_ptr<Mesh> AssetLoader::ProcessMesh(aiMesh* aimesh, const aiScene* scene)
 
 	shared_ptr<Mesh> mesh = make_shared<Mesh>(geometry);
 	mesh->SetName(Utils::ToWString(aimesh->mName.C_Str()));
-	auto mat = RESOURCE->Get<Material>(GetAIMaterialName(scene, aimesh->mMaterialIndex));
+	auto mat = Bulb::ResourceManager::Get<Material>(GetAIMaterialName(scene, aimesh->mMaterialIndex));
 	mesh->SetMaterial(mat);
 	return mesh;
 }
@@ -523,7 +523,7 @@ void AssetLoader::LoadBones()
 		string bboneName;
 		getline(cin, bboneName);
 		if (bboneName != "") {
-			_bones = RESOURCE->LoadBone(bboneName);
+			_bones = Bulb::ResourceManager::LoadBone(bboneName);
 
 			if (_animations.size() != 0) {
 				for (auto& animation : _animations) {

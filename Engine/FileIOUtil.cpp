@@ -131,7 +131,7 @@ void FileIOUtil::LoadTextures()
 		//auto defaultTex = make_shared<Texture>(UniversalUtils::ToWString(fileName));
 		auto defaultTex = make_shared<Texture>(i->path().c_str());
 		defaultTex->SetName(fileName);
-		RESOURCE->Add<Texture>(Utils::ToWString(defaultTex->GetPath()), defaultTex);
+		Bulb::ResourceManager::Add<Texture>(Utils::ToWString(defaultTex->GetPath()), defaultTex);
 	}
 }
 
@@ -229,11 +229,11 @@ void FileIOUtil::LoadMaterials()
 		if (text) {
 			textureName = string(text);
 
-			shared_ptr<Texture> tex = RESOURCE->Get<Texture>(Utils::ToWString(textureName));
+			shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(textureName));
 			if (tex == nullptr) {
 				tex = make_shared<Texture>(Utils::ToWString(textureName));
 				tex->SetName(textureName);
-				RESOURCE->Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
+				Bulb::ResourceManager::Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
 			}
 			mat->SetDiffuse(tex);
 		}
@@ -243,11 +243,11 @@ void FileIOUtil::LoadMaterials()
 		if (text) {
 			textureName = string(text);
 
-			shared_ptr<Texture> tex = RESOURCE->Get<Texture>(Utils::ToWString(textureName));
+			shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(textureName));
 			if (tex == nullptr) {
 				tex = make_shared<Texture>(Utils::ToWString(textureName));
 				tex->SetName(textureName);
-				RESOURCE->Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
+				Bulb::ResourceManager::Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
 			}
 			mat->SetNormal(tex);
 		}
@@ -258,11 +258,11 @@ void FileIOUtil::LoadMaterials()
 			if (text) {
 				textureName = string(text);
 
-				shared_ptr<Texture> tex = RESOURCE->Get<Texture>(Utils::ToWString(textureName));
+				shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(textureName));
 				if (tex == nullptr) {
 					tex = make_shared<Texture>(Utils::ToWString(textureName));
 					tex->SetName(textureName);
-					RESOURCE->Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
+					Bulb::ResourceManager::Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
 				}
 				mat->SetMetallicMap(tex);
 			}
@@ -274,11 +274,11 @@ void FileIOUtil::LoadMaterials()
 			if (text) {
 				textureName = string(text);
 
-				shared_ptr<Texture> tex = RESOURCE->Get<Texture>(Utils::ToWString(textureName));
+				shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(textureName));
 				if (tex == nullptr) {
 					tex = make_shared<Texture>(Utils::ToWString(textureName));
 					tex->SetName(textureName);
-					RESOURCE->Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
+					Bulb::ResourceManager::Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
 				}
 				mat->SetRoughnessMap(tex);
 			}
@@ -290,20 +290,20 @@ void FileIOUtil::LoadMaterials()
 			if (text) {
 				textureName = string(text);
 
-				shared_ptr<Texture> tex = RESOURCE->Get<Texture>(Utils::ToWString(textureName));
+				shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(textureName));
 				if (tex == nullptr) {
 					tex = make_shared<Texture>(Utils::ToWString(textureName));
 					tex->SetName(textureName);
-					RESOURCE->Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
+					Bulb::ResourceManager::Add<Texture>(Utils::ToWString(tex->GetPath()), tex);
 				}
 				mat->SetSpecularMap(tex);
 			}
 		}
 
-		RESOURCE->Add<Material>(i->path(), mat);
+		Bulb::ResourceManager::Add<Material>(i->path(), mat);
 	}
 
-	auto mats = RESOURCE->GetByType<Material>();
+	auto mats = Bulb::ResourceManager::GetByType<Material>();
 }
 
 HANDLE FileIOUtil::CreateFileHandle(string fileName, string ext)

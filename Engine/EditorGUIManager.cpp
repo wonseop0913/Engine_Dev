@@ -3,13 +3,13 @@
 
 #pragma region static fields
 
-EditorGUIManager* EditorGUIManager::s_instance = nullptr;
+Bulb::EditorGUIManager* Bulb::EditorGUIManager::s_instance = nullptr;
 
-DescriptorHeapAllocator EditorGUIManager::_srvHeapDescAllocator;
+DescriptorHeapAllocator Bulb::EditorGUIManager::_srvHeapDescAllocator;
 
 #pragma endregion
 
-EditorGUIManager::~EditorGUIManager()
+Bulb::EditorGUIManager::~EditorGUIManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - EngineGUIManager\n";
@@ -22,14 +22,14 @@ EditorGUIManager::~EditorGUIManager()
 	//ImGui::DestroyContext();
 }
 
-EditorGUIManager* EditorGUIManager::GetInstance()
+Bulb::EditorGUIManager* Bulb::EditorGUIManager::GetInstance()
 {
 	if (s_instance == nullptr)
-		s_instance = new EditorGUIManager();
+		s_instance = new Bulb::EditorGUIManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult EditorGUIManager::Delete()
+Bulb::ProcessResult Bulb::EditorGUIManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -39,7 +39,7 @@ Bulb::ProcessResult EditorGUIManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void EditorGUIManager::Init()
+void Bulb::EditorGUIManager::Init()
 {
 	_srvHeapDescAllocator.Create(GRAPHIC->GetDevice(), GRAPHIC->GetSRVHeap().Get());
 	_srvHeapDescAllocator.HeapStartCpu = CD3DX12_CPU_DESCRIPTOR_HANDLE(
@@ -64,7 +64,7 @@ void EditorGUIManager::Init()
 	ImGui_ImplDX12_InitInfo init_info = {};
 	init_info.Device = GRAPHIC->GetDevice();
 	init_info.CommandQueue = GRAPHIC->GetCommandQueue();
-	init_info.NumFramesInFlight = RENDER->GetNumFrameResources();
+	init_info.NumFramesInFlight = Bulb::RenderManager::GetNumFrameResources();
 	init_info.RTVFormat = GRAPHIC->GetBackBufferFormat();
 
 	init_info.SrvDescriptorHeap = GRAPHIC->GetSRVHeap().Get();
@@ -93,20 +93,20 @@ void EditorGUIManager::Init()
 	_guiToggleValues[TOGGLEVALUE_GUI_DEBUGSETTINGS] = false; 
 }
 
-void EditorGUIManager::Update()
+void Bulb::EditorGUIManager::Update()
 {
 	ToggleWindows();
 	DrawGizmo();
 }
 
-void EditorGUIManager::Render(ID3D12GraphicsCommandList* cmdList)
+void Bulb::EditorGUIManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
 	{
-		if (EDITOR->IsOnPlay()) {
+		if (Bulb::EditorManager::IsOnPlay()) {
 			ImGui::PushStyleColor(ImGuiCol_WindowBg, { 0, 0.2f, 0, 1 });
 			_isEditorColorChangedOnPlay = true;
 		}
@@ -137,7 +137,7 @@ void EditorGUIManager::Render(ID3D12GraphicsCommandList* cmdList)
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cmdList);
 }
 
-void EditorGUIManager::ShowEngineStatus()
+void Bulb::EditorGUIManager::ShowEngineStatus()
 {
 	ImGuiWindowFlags windowFlags = 
 		ImGuiWindowFlags_NoMove | 
@@ -156,13 +156,13 @@ void EditorGUIManager::ShowEngineStatus()
 
 	if (ImGui::Begin("Engine Status", &_guiToggleValues[TOGGLEVALUE_GUI_ENGINESTATUS], windowFlags))
 	{
-		ImGui::Text("FPS: %s", ENGINESTAT->GetFrameCountString().c_str());
-		ImGui::Text("AVG: %s", ENGINESTAT->GetAverageFrameCountString().c_str());
+		ImGui::Text("FPS: %s", Bulb::EngineStatusManager::GetFrameCountString().c_str());
+		ImGui::Text("AVG: %s", Bulb::EngineStatusManager::GetAverageFrameCountString().c_str());
 	}
 	ImGui::End();
 }
 
-void EditorGUIManager::ShowDebugSettings()
+void Bulb::EditorGUIManager::ShowDebugSettings()
 {
 	ImGuiWindowFlags windowFlags =
 		ImGuiWindowFlags_NoMove |
@@ -188,7 +188,7 @@ void EditorGUIManager::ShowDebugSettings()
 	ImGui::End();
 }
 
-void EditorGUIManager::ShowHierarchyView()
+void Bulb::EditorGUIManager::ShowHierarchyView()
 {
 	ImGuiWindowFlags windowFlags =
 		ImGuiWindowFlags_NoMove |
@@ -227,7 +227,7 @@ void EditorGUIManager::ShowHierarchyView()
 				_selectedObj = GameObject::Instantiate();
 			}
 			if (ImGui::BeginMenu("Instantiate Prefab")) {
-				vector<string> prefabDirectories = EDITOR->GetPrefabList();
+				vector<string> prefabDirectories = Bulb::EditorManager::GetPrefabList();
 				for (string& prefabDir : prefabDirectories) {
 					if (ImGui::MenuItem(prefabDir.c_str())) {
 						GameObject::LoadPrefab(prefabDir);
@@ -241,7 +241,7 @@ void EditorGUIManager::ShowHierarchyView()
 
 		_guiToggleValues[TOGGLEVALUE_GUI_HIERARCHY] = true;
 
-		auto& objects = RENDER->GetObjects();
+		auto& objects = Bulb::RenderManager::GetObjects();
 		for (int i = 0; i < objects.size(); ++i) {
 			if (objects[i]->_tag == "EditorCamera" || objects[i]->GetTransform()->GetDepthLevel() > 0)
 				continue;
@@ -255,7 +255,7 @@ void EditorGUIManager::ShowHierarchyView()
 	ImGui::End();
 }
 
-void EditorGUIManager::ShowInspectorView()
+void Bulb::EditorGUIManager::ShowInspectorView()
 {
 	ImGuiWindowFlags windowFlags =
 		ImGuiWindowFlags_NoMove |
@@ -343,7 +343,7 @@ void EditorGUIManager::ShowInspectorView()
 	ImGui::End();
 }
 
-void EditorGUIManager::ShowResourceDirectory()
+void Bulb::EditorGUIManager::ShowResourceDirectory()
 {
 	ImGuiWindowFlags windowFlags =
 		ImGuiWindowFlags_NoMove |
@@ -379,7 +379,7 @@ void EditorGUIManager::ShowResourceDirectory()
 	ImGui::End();
 }
 
-void EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
+void Bulb::EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
 {
 	shared_ptr<GameObject> obj = transform->GetGameObject();
 	if (obj == nullptr) return;
@@ -408,7 +408,7 @@ void EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
 		}
 		_selectedObj = obj;
 		if (ImGui::IsMouseDoubleClicked(0)) {
-			EDITOR->GetEditorCamera()->MoveToTargetObject(_selectedObj->GetTransform());
+			Bulb::EditorManager::GetEditorCamera()->MoveToTargetObject(_selectedObj->GetTransform());
 		}
 	}
 	// right click
@@ -426,7 +426,7 @@ void EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
 			_selectedObj->SetName(_selectedObj->GetName() + " (copy)");
 		}
 		if (ImGui::Selectable("Save as Prefab ##Object")) {
-			RESOURCE->SavePrefabXML(_selectedObj);
+			Bulb::ResourceManager::SavePrefabXML(_selectedObj);
 		}
 		ImGui::EndPopup();
 	}
@@ -440,7 +440,7 @@ void EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
 	}
 }
 
-void EditorGUIManager::ShowMainMenuBar()
+void Bulb::EditorGUIManager::ShowMainMenuBar()
 {
 	if (ImGui::BeginMainMenuBar()) {
 		if (ImGui::BeginMenu("File")) {
@@ -467,42 +467,42 @@ void EditorGUIManager::ShowMainMenuBar()
 	}
 }
 
-void EditorGUIManager::ShowMenuFile()
+void Bulb::EditorGUIManager::ShowMenuFile()
 {
-	if (ImGui::MenuItem("Load Scene", 0, nullptr, !EDITOR->IsOnPlay())) {
-		SCENE->LoadScene();
+	if (ImGui::MenuItem("Load Scene", 0, nullptr, !Bulb::EditorManager::IsOnPlay())) {
+		Bulb::SceneManager::LoadScene();
 	}
 
-	if (ImGui::MenuItem("Save Scene", 0, nullptr, !EDITOR->IsOnPlay())) {
-		SCENE->SaveScene();
+	if (ImGui::MenuItem("Save Scene", 0, nullptr, !Bulb::EditorManager::IsOnPlay())) {
+		Bulb::SceneManager::SaveScene();
 	}
 
-	if (ImGui::MenuItem("Save As..", 0, nullptr, !EDITOR->IsOnPlay())) {
-		SCENE->SaveScene(true);
+	if (ImGui::MenuItem("Save As..", 0, nullptr, !Bulb::EditorManager::IsOnPlay())) {
+		Bulb::SceneManager::SaveScene(true);
 	}
 }
 
-void EditorGUIManager::ShowMenuEdit()
+void Bulb::EditorGUIManager::ShowMenuEdit()
 {
 	static bool isOnPlay;
-	isOnPlay = EDITOR->IsOnPlay();
+	isOnPlay = Bulb::EditorManager::IsOnPlay();
 	if (ImGui::MenuItem("Play", 0, nullptr, !isOnPlay)) {
-		EDITOR->Play();
+		Bulb::EditorManager::Play();
 	}
 
 	if (ImGui::MenuItem("Stop", 0, nullptr, isOnPlay)) {
-		EDITOR->Stop();
+		Bulb::EditorManager::Stop();
 	}
 }
 
-void EditorGUIManager::ShowPreferences()
+void Bulb::EditorGUIManager::ShowPreferences()
 {
-	if (ImGui::MenuItem("None Mouse Mode", 0, &EDITOR->isNoneMouseMode)) {
+	if (ImGui::MenuItem("None Mouse Mode", 0, &Bulb::EditorManager::GetInstance()->isNoneMouseMode)) {
 		// EditorSetting.ini overwrite
 	}
 }
 
-void EditorGUIManager::ShowView()
+void Bulb::EditorGUIManager::ShowView()
 {
 	if (ImGui::BeginMenu("Debug")) {
 		static bool isPysicsDebugRenderEnabled;
@@ -514,7 +514,7 @@ void EditorGUIManager::ShowView()
 	}
 }
 
-void EditorGUIManager::DrawGizmo()
+void Bulb::EditorGUIManager::DrawGizmo()
 {
 	if (_selectedObj != nullptr) {
 		shared_ptr<Transform> transform = _selectedObj->GetTransform();
@@ -525,39 +525,39 @@ void EditorGUIManager::DrawGizmo()
 	}
 }
 
-void EditorGUIManager::ToggleWindows()
+void Bulb::EditorGUIManager::ToggleWindows()
 {
-	if (INPUTM->IsKeyDown(KeyValue::F1)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F1)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_CONSOLE] = !_guiToggleValues[TOGGLEVALUE_GUI_CONSOLE];
 	}
 
 	// FPS status view
-	if (INPUTM->IsKeyDown(KeyValue::F2)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F2)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_ENGINESTATUS] = !_guiToggleValues[TOGGLEVALUE_GUI_ENGINESTATUS];
 	}
 
-	if (INPUTM->IsKeyDown(KeyValue::F3)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F3)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_DEBUGSETTINGS] = !_guiToggleValues[TOGGLEVALUE_GUI_DEBUGSETTINGS];
 	}
 
-	if (INPUTM->IsKeyDown(KeyValue::F4)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F4)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_HIERARCHY] = !_guiToggleValues[TOGGLEVALUE_GUI_HIERARCHY];
 	}
 	
-	if (INPUTM->IsKeyDown(KeyValue::F5)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F5)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_INSPECTOR] = !_guiToggleValues[TOGGLEVALUE_GUI_INSPECTOR];
 	}
 
-	if (INPUTM->IsKeyDown(KeyValue::F6)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F6)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_RESOURCEDIR] = !_guiToggleValues[TOGGLEVALUE_GUI_RESOURCEDIR];
 	}
 
-	if (INPUTM->IsKeyDown(KeyValue::F11)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::F11)) {
 		_guiToggleValues[TOGGLEVALUE_GUI_DEMOWINDOW] = !_guiToggleValues[TOGGLEVALUE_GUI_DEMOWINDOW];
 	}
 }
 
-void EditorGUIManager::ShowConsole()
+void Bulb::EditorGUIManager::ShowConsole()
 {
 	ImGuiWindowFlags windowFlags =
 		ImGuiWindowFlags_NoResize |

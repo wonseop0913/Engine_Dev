@@ -26,13 +26,13 @@ void MeshRenderer::Render(ID3D12GraphicsCommandList* cmdList, UINT renderState)
 
 	switch (renderState) {
 	case RENDERSTATE_MAIN:
-		if (RENDER->CheckMeshRender(_mesh)) return;
-		RENDER->SetMeshRenderCheckValue(_mesh);
+		if (Bulb::RenderManager::CheckMeshRender(_mesh)) return;
+		Bulb::RenderManager::SetMeshRenderCheckValue(_mesh);
 		break;
 
 	case RENDERSTATE_SHADOWMAP:
-		if (RENDER->CheckMeshShadowRender(_mesh)) return;
-		RENDER->SetMeshShadowRenderCheckValue(_mesh);
+		if (Bulb::RenderManager::CheckMeshShadowRender(_mesh)) return;
+		Bulb::RenderManager::SetMeshShadowRenderCheckValue(_mesh);
 		break;
 	}
 
@@ -40,7 +40,7 @@ void MeshRenderer::Render(ID3D12GraphicsCommandList* cmdList, UINT renderState)
 	cmdList->IASetIndexBuffer(&_mesh->indexBufferView);
 	cmdList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	UINT startIndex = RENDER->GetMeshInstanceStartIndex(_mesh);
+	UINT startIndex = Bulb::RenderManager::GetMeshInstanceStartIndex(_mesh);
 	cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, startIndex, 0);
 	cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, -1, 1);
 	// cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, _meshInstanceIdxOffset, 1);
@@ -55,7 +55,7 @@ void MeshRenderer::OnDestroy()
 #endif
 
 	if (_mesh != nullptr) {
-		if (!RENDER->IsDestructorRunning()) _mesh->DecreaseInstanceCount();
+		if (!Bulb::RenderManager::IsDestructorRunning()) _mesh->DecreaseInstanceCount();
 		_mesh.reset();
 	}
 	if (_material != nullptr)
@@ -74,10 +74,10 @@ void MeshRenderer::SetActive(bool value)
 void MeshRenderer::LoadXML(Bulb::XMLElement compElem)
 {
 	const char* meshPath = compElem.Attribute("Mesh");
-	if (meshPath != 0) SetMesh(RESOURCE->LoadMesh(meshPath));
+	if (meshPath != 0) SetMesh(Bulb::ResourceManager::LoadMesh(meshPath));
 
 	const char* materialName = compElem.Attribute("Material");
-	if (materialName != 0) SetMaterial(RESOURCE->Get<Material>(Utils::ToWString(materialName)));
+	if (materialName != 0) SetMaterial(Bulb::ResourceManager::Get<Material>(Utils::ToWString(materialName)));
 }
 
 void MeshRenderer::SaveXML(Bulb::XMLElement compElem)
@@ -125,7 +125,7 @@ bool MeshRenderer::ShowComponentEditorGUI()
 				ImGui::OpenPopup("mesh_select_popup");
 
 			if (ImGui::BeginPopup("mesh_select_popup")) {
-				auto meshes = RESOURCE->GetByType<Mesh>();
+				auto meshes = Bulb::ResourceManager::GetByType<Mesh>();
 				for (auto& mesh : meshes) {
 					if (ImGui::Selectable(Utils::ToChar(mesh.first))) {
 						SetMesh(static_pointer_cast<Mesh>(mesh.second));
@@ -144,7 +144,7 @@ bool MeshRenderer::ShowComponentEditorGUI()
 				ImGui::OpenPopup("material_select_popup");
 
 			if (ImGui::BeginPopup("material_select_popup")) {
-				auto mats = RESOURCE->GetByType<Material>();
+				auto mats = Bulb::ResourceManager::GetByType<Material>();
 				for (auto& mat : mats) {
 					if (ImGui::Selectable(Utils::ToChar(mat.first))) {
 						SetMaterial(static_pointer_cast<Material>(mat.second));
@@ -174,7 +174,7 @@ void MeshRenderer::SetMesh(shared_ptr<Mesh> mesh)
 	_meshInstanceIdxOffset = _mesh->GetInstanceCount();
 	_mesh->IncreaseInstanceCount();
 	if (_mesh->GetMaterial() != nullptr) _material = _mesh->GetMaterial();
-	else if (_material == nullptr) _material = RESOURCE->Get<Material>(L"Mat_Default");
+	else if (_material == nullptr) _material = Bulb::ResourceManager::Get<Material>(L"Mat_Default");
 
 	_mesh->CreateBuffer();
 
@@ -188,5 +188,5 @@ void MeshRenderer::SetMeshPlain(shared_ptr<Mesh> mesh)
 
 	_mesh = mesh;
 	if (_mesh->GetMaterial() != nullptr) _material = _mesh->GetMaterial();
-	else if (_material == nullptr) _material = RESOURCE->Get<Material>(L"Mat_Default");
+	else if (_material == nullptr) _material = Bulb::ResourceManager::Get<Material>(L"Mat_Default");
 }

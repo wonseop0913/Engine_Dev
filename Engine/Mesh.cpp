@@ -5,10 +5,10 @@ UINT Mesh::_totalMeshCount = 0;
 
 Mesh::Mesh(shared_ptr<Geometry> geometry) : Super(ResourceType::Mesh), _geometry(geometry)
 {
-	_material = RESOURCE->Get<Material>(L"Mat_Default");
+	_material = Bulb::ResourceManager::Get<Material>(L"Mat_Default");
 	_id = _totalMeshCount;
 	++_totalMeshCount;
-	RENDER->AddMeshInfo(_id);
+	Bulb::RenderManager::AddMeshInfo(_id);
 }
 
 Mesh::~Mesh()
@@ -34,13 +34,13 @@ void Mesh::SetWeights(UINT boneId, vector<BoneWeight>& weights)
 void Mesh::IncreaseInstanceCount()
 {
 	_instanceCount++;
-	RENDER->UpdateMeshInstanceStartIndices();
+	Bulb::RenderManager::GetInstance()->UpdateMeshInstanceStartIndices();
 }
 
 void Mesh::DecreaseInstanceCount()
 {
 	_instanceCount--;
-	RENDER->UpdateMeshInstanceStartIndices();
+	Bulb::RenderManager::GetInstance()->UpdateMeshInstanceStartIndices();
 }
 
 void Mesh::CreateBuffer()

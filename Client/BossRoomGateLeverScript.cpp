@@ -12,7 +12,7 @@ BossRoomGateLeverScript::~BossRoomGateLeverScript()
 
 void BossRoomGateLeverScript::Init()
 {
-	_gateObj = RENDER->GetObjectW("Boss Room Block Gate");
+	_gateObj = Bulb::RenderManager::GetObject("Boss Room Block Gate");
 	_stickTransform = GetTransform()->GetChild("Stick");
 	_leverAs = GetGameObject()->GetComponent<AudioSource>();
 
@@ -72,5 +72,5 @@ void BossRoomGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 
 	_leverAs->Play();
 
-	RENDER->GetObjectW("SceneScript")->GetComponent<MainSceneScript>()->SetInfoPanel(L"어딘가의 통로가 개방됐다.");
+	Bulb::RenderManager::GetObject("SceneScript")->GetComponent<MainSceneScript>()->SetInfoPanel(L"어딘가의 통로가 개방됐다.");
 }

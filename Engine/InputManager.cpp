@@ -1,16 +1,16 @@
 #include "pch.h"
 #include "InputManager.h"
 
-InputManager* InputManager::s_instance = nullptr;
+Bulb::InputManager* Bulb::InputManager::s_instance = nullptr;
 
-InputManager* InputManager::GetInstance()
+Bulb::InputManager* Bulb::InputManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new InputManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult InputManager::Delete()
+Bulb::ProcessResult Bulb::InputManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -20,7 +20,7 @@ Bulb::ProcessResult InputManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void InputManager::Init()
+void Bulb::InputManager::Init()
 {
 	auto _keyValues = magic_enum::enum_values<KeyValue>();
 	for (auto& keyValue : _keyValues)
@@ -30,7 +30,7 @@ void InputManager::Init()
 	}
 }
 
-void InputManager::Update()
+void Bulb::InputManager::Update()
 {
 	MouseButtonUpdate();
 
@@ -63,79 +63,79 @@ void InputManager::Update()
 	_isMouseMoving = false;
 }
 
-bool InputManager::IsKeyDown(KeyValue key)
+bool Bulb::InputManager::IsKeyDown(KeyValue key)
 {
 #ifdef BULB_EDITOR
 	if (ImGui::GetIO().WantCaptureKeyboard) return false;
 #endif
 
-	return _keyStates[key] == KeyState::Down;
+	return GetInstance()->_keyStates[key] == KeyState::Down;
 }
 
-bool InputManager::IsKeyPress(KeyValue key)
+bool Bulb::InputManager::IsKeyPress(KeyValue key)
 {
 #ifdef BULB_EDITOR
 	if (ImGui::GetIO().WantCaptureKeyboard) return false;
 #endif
 
-	return _keyStates[key] == KeyState::Press;
+	return GetInstance()->_keyStates[key] == KeyState::Press;
 }
 
-Bulb::Vector2 InputManager::GetMouseDeltaNormalized()
+Bulb::Vector2 Bulb::InputManager::GetMouseDeltaNormalized()
 {
 	auto viewport = GRAPHIC->GetViewport();
-	return { _mouseDelta.x / viewport.Width * 2.0f, _mouseDelta.y / viewport.Height * 2.0f};
+	return { GetInstance()->_mouseDelta.x / viewport.Width * 2.0f, GetInstance()->_mouseDelta.y / viewport.Height * 2.0f};
 }
 
-void InputManager::OnMouseClick(USHORT buttonFlags)
+void Bulb::InputManager::OnMouseClick(USHORT buttonFlags)
 {
 	if (buttonFlags & RI_MOUSE_LEFT_BUTTON_DOWN)
 	{
-		_mouseStates.LeftButton = KeyState::Down;
+		GetInstance()->_mouseStates.LeftButton = KeyState::Down;
 	}
 	else if (buttonFlags & RI_MOUSE_LEFT_BUTTON_UP)
 	{
-		_mouseStates.LeftButton = KeyState::Up;
+		GetInstance()->_mouseStates.LeftButton = KeyState::Up;
 	}
 
 	if (buttonFlags & RI_MOUSE_RIGHT_BUTTON_DOWN)
 	{
-		_mouseStates.RightButton = KeyState::Down;
+		GetInstance()->_mouseStates.RightButton = KeyState::Down;
 	}
 	else if (buttonFlags & RI_MOUSE_RIGHT_BUTTON_UP)
 	{
-		_mouseStates.RightButton = KeyState::Up;
+		GetInstance()->_mouseStates.RightButton = KeyState::Up;
 	}
 }
 
-void InputManager::OnMouseMove(int x, int y)
+void Bulb::InputManager::OnMouseMove(int x, int y)
 {
 #ifdef BULB_EDITOR
 	if (ImGui::GetIO().WantCaptureMouse) return;
 #endif
 
-	_isMouseMoving = true;
-	_mouseDelta = Bulb::Vector2((float)x, (float)y);
+	GetInstance()->_isMouseMoving = true;
+	GetInstance()->_mouseDelta = Bulb::Vector2((float)x, (float)y);
 
 	HWND mainWnd = GRAPHIC->GetMainWnd();
 
-	if (_isMouseCenterFixed) {
+	if (GetInstance()->_isMouseCenterFixed) {
 		static RECT rect;
 		GetClientRect(mainWnd, &rect);
 
 		static POINT center;
 		center = { (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2 };
 		ClientToScreen(mainWnd, &center);
-		_mousePosition = center;
+		GetInstance()->_mousePosition = center;
 		SetCursorPos(center.x, center.y);
 	}
 	else {
-		GetCursorPos(&_mousePosition);
-		ScreenToClient(mainWnd, &_mousePosition);
+		GetCursorPos(&GetInstance()->_mousePosition);
+		ScreenToClient(mainWnd, &GetInstance()->_mousePosition);
 	}
 }
 
-void InputManager::MouseButtonUpdate()
+void Bulb::InputManager::MouseButtonUpdate()
 {
 	if (_mouseStates.LeftButton == KeyState::Down)
 	{

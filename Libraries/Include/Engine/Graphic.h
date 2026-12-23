@@ -7,7 +7,7 @@
 class Graphic
 {
 	friend class BulbApplication;
-	friend class RenderManager;
+	friend class Bulb::RenderManager;
 
 private:
 	Graphic() = default;

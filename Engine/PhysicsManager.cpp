@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "PhysicsManager.h"
 
-PhysicsManager* PhysicsManager::s_instance = nullptr;
+Bulb::PhysicsManager* Bulb::PhysicsManager::s_instance = nullptr;
 
-PhysicsManager::~PhysicsManager()
+Bulb::PhysicsManager::~PhysicsManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - PhysicsManager\n";
@@ -13,14 +13,14 @@ PhysicsManager::~PhysicsManager()
 		rb.reset();
 }
 
-PhysicsManager* PhysicsManager::GetInstance()
+Bulb::PhysicsManager* Bulb::PhysicsManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new PhysicsManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult PhysicsManager::Delete()
+Bulb::ProcessResult Bulb::PhysicsManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -30,7 +30,7 @@ Bulb::ProcessResult PhysicsManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void PhysicsManager::Initialize()
+void Bulb::PhysicsManager::Initialize()
 {
 	while (!_removeBodiesQueue.empty())
 		_removeBodiesQueue.pop();
@@ -39,7 +39,7 @@ void PhysicsManager::Initialize()
 		_collisionExitQueue.pop();
 }
 
-void PhysicsManager::Init()
+void Bulb::PhysicsManager::Init()
 {
 	// 1. 전역 시스템 초기화
 	JPH::RegisterDefaultAllocator();
@@ -70,14 +70,14 @@ void PhysicsManager::Init()
 	_physicsSystem->SetContactListener(this);
 }
 
-void PhysicsManager::PreUpdate()
+void Bulb::PhysicsManager::PreUpdate()
 {
 	for (auto& rigidbody : _rigidbodies) {
 		if (!rigidbody->isInitialized) rigidbody->Init();
 		rigidbody->PreUpdate();
 
 #ifdef BULB_EDITOR
-		if (!EDITOR->IsOnPlay()) continue;
+		if (!Bulb::EditorManager::IsOnPlay()) continue;
 #endif
 
 		BodyID bodyId = rigidbody->GetBodyID();
@@ -101,7 +101,7 @@ void PhysicsManager::PreUpdate()
 	}
 }
 
-void PhysicsManager::Update()
+void Bulb::PhysicsManager::Update()
 {
 	// Remove Body Queue
 	while (!_removeBodiesQueue.empty()) {
@@ -111,7 +111,7 @@ void PhysicsManager::Update()
 	}
 
 #ifdef BULB_EDITOR
-	if (!EDITOR->IsOnPlay()) return;
+	if (!Bulb::EditorManager::IsOnPlay()) return;
 #endif
 
 	_physicsSystem->Update(TIME->DeltaTime(), 1, _tempAlloc, _jobSystem);
@@ -166,14 +166,14 @@ void PhysicsManager::Update()
 	}
 }
 
-void PhysicsManager::LateUpdate()
+void Bulb::PhysicsManager::LateUpdate()
 {
 #ifdef BULB_EDITOR
-	if (!EDITOR->IsOnPlay()) return;
+	if (!Bulb::EditorManager::IsOnPlay()) return;
 #endif
 }
 
-void PhysicsManager::OnContactAdded(const Body& inBody1, const Body& inBody2, const ContactManifold& inManifold, ContactSettings& ioSettings)
+void Bulb::PhysicsManager::OnContactAdded(const Body& inBody1, const Body& inBody2, const ContactManifold& inManifold, ContactSettings& ioSettings)
 {
 	auto obj1 = reinterpret_cast<GameObject*>(inBody1.GetUserData())->shared_from_this();
 	auto obj2 = reinterpret_cast<GameObject*>(inBody2.GetUserData())->shared_from_this();
@@ -182,7 +182,7 @@ void PhysicsManager::OnContactAdded(const Body& inBody1, const Body& inBody2, co
 	obj2->OnCollisionEnter(obj1);
 }
 
-void PhysicsManager::OnContactAdded(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
+void Bulb::PhysicsManager::OnContactAdded(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
 {
 	JPH::BodyLockRead lock(_physicsSystem->GetBodyLockInterface(), inBodyID2);
 
@@ -195,12 +195,12 @@ void PhysicsManager::OnContactAdded(const CharacterVirtual* inCharacter, const B
 	}
 }
 
-void PhysicsManager::OnCharacterContactAdded(const CharacterVirtual* inCharacter, const CharacterVirtual* inOtherCharacter, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
+void Bulb::PhysicsManager::OnCharacterContactAdded(const CharacterVirtual* inCharacter, const CharacterVirtual* inOtherCharacter, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
 {
 	throw std::logic_error("The method or operation is not implemented.");
 }
 
-void PhysicsManager::OnContactPersisted(const Body& inBody1, const Body& inBody2, const ContactManifold& inManifold, ContactSettings& ioSettings)
+void Bulb::PhysicsManager::OnContactPersisted(const Body& inBody1, const Body& inBody2, const ContactManifold& inManifold, ContactSettings& ioSettings)
 {
 	auto obj1 = reinterpret_cast<GameObject*>(inBody1.GetUserData())->shared_from_this();
 	auto obj2 = reinterpret_cast<GameObject*>(inBody2.GetUserData())->shared_from_this();
@@ -209,7 +209,7 @@ void PhysicsManager::OnContactPersisted(const Body& inBody1, const Body& inBody2
 	obj2->OnCollision(obj1);
 }
 
-void PhysicsManager::OnContactPersisted(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
+void Bulb::PhysicsManager::OnContactPersisted(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2, RVec3Arg inContactPosition, Vec3Arg inContactNormal, CharacterContactSettings& ioSettings)
 {
 	JPH::BodyLockRead lock(_physicsSystem->GetBodyLockInterface(), inBodyID2);
 
@@ -222,12 +222,12 @@ void PhysicsManager::OnContactPersisted(const CharacterVirtual* inCharacter, con
 	}
 }
 
-void PhysicsManager::OnContactRemoved(const SubShapeIDPair& inSubShapePair)
+void Bulb::PhysicsManager::OnContactRemoved(const SubShapeIDPair& inSubShapePair)
 {
 	_collisionExitQueue.push({ inSubShapePair.GetBody1ID(), inSubShapePair.GetBody2ID() });
 }
 
-void PhysicsManager::OnContactRemoved(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2)
+void Bulb::PhysicsManager::OnContactRemoved(const CharacterVirtual* inCharacter, const BodyID& inBodyID2, const SubShapeID& inSubShapeID2)
 {
 	JPH::BodyLockRead lock(_physicsSystem->GetBodyLockInterface(), inBodyID2);
 
@@ -240,19 +240,19 @@ void PhysicsManager::OnContactRemoved(const CharacterVirtual* inCharacter, const
 	}
 }
 
-void PhysicsManager::DeleteRigidbody(shared_ptr<Rigidbody> rbd)
+void Bulb::PhysicsManager::DeleteRigidbody(shared_ptr<Rigidbody> rbd)
 {
-	for (int i = 0; i < _rigidbodies.size(); i++)
+	for (int i = 0; i < GetInstance()->_rigidbodies.size(); i++)
 	{
-		if (_rigidbodies[i] == rbd)
+		if (GetInstance()->_rigidbodies[i] == rbd)
 		{
-			_rigidbodies.erase(_rigidbodies.begin() + i);
+			GetInstance()->_rigidbodies.erase(GetInstance()->_rigidbodies.begin() + i);
 			break;
 		}
 	}
 }
 
-vector<shared_ptr<GameObject>> PhysicsManager::OverlapSphere(Bulb::Vector3 position, float radius, string tag)
+vector<shared_ptr<GameObject>> Bulb::PhysicsManager::OverlapSphere(Bulb::Vector3 position, float radius, string tag)
 {
 	vector<shared_ptr<GameObject>> results;
 
@@ -264,7 +264,7 @@ vector<shared_ptr<GameObject>> PhysicsManager::OverlapSphere(Bulb::Vector3 posit
 
 	JPH::AllHitCollisionCollector<JPH::CollideShapeCollector> collector;
 
-	_physicsSystem->GetNarrowPhaseQuery().CollideShape(
+	GetInstance()->_physicsSystem->GetNarrowPhaseQuery().CollideShape(
 		&sphere,
 		JPH::Vec3::sReplicate(1.0f),
 		JPH::Mat44::sTranslation(spherePos),
@@ -274,7 +274,7 @@ vector<shared_ptr<GameObject>> PhysicsManager::OverlapSphere(Bulb::Vector3 posit
 	);
 
 	for (const JPH::CollideShapeResult& hit : collector.mHits) {
-		JPH::BodyLockRead lock(_physicsSystem->GetBodyLockInterface(), hit.mBodyID2);
+		JPH::BodyLockRead lock(GetInstance()->_physicsSystem->GetBodyLockInterface(), hit.mBodyID2);
 		
 		if (lock.Succeeded()) {
 			shared_ptr<GameObject> go = reinterpret_cast<GameObject*>(lock.GetBody().GetUserData())->shared_from_this();
@@ -287,7 +287,7 @@ vector<shared_ptr<GameObject>> PhysicsManager::OverlapSphere(Bulb::Vector3 posit
 	return results;
 }
 
-Bulb::RayCastResult PhysicsManager::RayCast(Bulb::Vector3 origin, Bulb::Vector3 direction, float distance /*= 1.0f*/)
+Bulb::RayCastResult Bulb::PhysicsManager::RayCast(Bulb::Vector3 origin, Bulb::Vector3 direction, float distance /*= 1.0f*/)
 {
 	// ray with negative length => get lost
 	if (distance <= 0.0f) return Bulb::RayCastResult(false);
@@ -299,7 +299,7 @@ Bulb::RayCastResult PhysicsManager::RayCast(Bulb::Vector3 origin, Bulb::Vector3 
 	ray.mDirection = JPH::Vec3(finalDirVec.x, finalDirVec.y, finalDirVec.z);
 
 	JPH::RayCastResult result;
-	bool isHit = _physicsSystem->GetNarrowPhaseQuery().CastRay(
+	bool isHit = GetInstance()->_physicsSystem->GetNarrowPhaseQuery().CastRay(
 		ray,
 		result,
 		{},

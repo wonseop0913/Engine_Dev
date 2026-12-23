@@ -19,14 +19,14 @@ void UIRenderable::SetTexture(shared_ptr<Texture> texture)
 
 void UIRenderable::SetTexture(wstring textureName)
 {
-	auto texture = RESOURCE->Get<Texture>(textureName);
+	auto texture = Bulb::ResourceManager::Get<Texture>(textureName);
 	if (texture == nullptr) {
 		if (filesystem::exists(textureName)) {
 			texture = make_shared<Texture>(textureName);
-			RESOURCE->Add(textureName, texture);
+			Bulb::ResourceManager::Add(textureName, texture);
 		}
 		else
-			texture = RESOURCE->Get<Texture>(L"Tex_Default");
+			texture = Bulb::ResourceManager::Get<Texture>(L"Tex_Default");
 	}
 
 	_textureSrvHeapIndex = texture->GetSRVHeapIndex();

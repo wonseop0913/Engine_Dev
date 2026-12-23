@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "ThreadManager.h"
 
-ThreadManager* ThreadManager::s_instance = nullptr;
+Bulb::ThreadManager* Bulb::ThreadManager::s_instance = nullptr;
 
-ThreadManager::~ThreadManager()
+Bulb::ThreadManager::~ThreadManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - ThreadManager\n";
@@ -22,14 +22,14 @@ ThreadManager::~ThreadManager()
 	}
 }
 
-ThreadManager* ThreadManager::GetInstance()
+Bulb::ThreadManager* Bulb::ThreadManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new ThreadManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult ThreadManager::Delete()
+Bulb::ProcessResult Bulb::ThreadManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -39,7 +39,7 @@ Bulb::ProcessResult ThreadManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void ThreadManager::Init()
+void Bulb::ThreadManager::Init()
 {
 	// 싱글 스레드 환경에서도 해당 기능이 정상작동 하는지 확인이 안된 상황임.
 	// 스레드 개수에 따라 성능이 어떻게 달라지는지 확인해 볼 필요가 있기는 함.

@@ -32,7 +32,7 @@ struct BULB_API AnimationEventScriptData {
 
 class BULB_API Animator : public Component
 {
-	friend class AnimationManager;
+	friend class Bulb::AnimationManager;
 public:
 	Animator();
 	virtual ~Animator();

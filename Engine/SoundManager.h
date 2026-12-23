@@ -1,11 +1,13 @@
 #pragma once
 #include "AudioClip.h"
 
+namespace Bulb {
 class BULB_API SoundManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	SoundManager() = default;
 	~SoundManager();
 
@@ -14,31 +16,30 @@ public:
 	SoundManager& operator=(const SoundManager& rhs) = delete;
 
 	static SoundManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
 	void Init();
 
 	void Update(); 
 
-	void StopAllSounds();
+	static void StopAllSounds();
 
-	void StopSoundGroup(const string& group);
+	static void StopSoundGroup(const string& group);
 
-	shared_ptr<AudioClip> LoadSound(const string& path, bool loop);
+	static shared_ptr<AudioClip> LoadSound(const string& path, bool loop);
 
-	void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel = nullptr);
+	static void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel = nullptr);
 
-	void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel, const string& group);
+	static void PlaySound(shared_ptr<AudioClip> sound, FMOD::Channel** channel, const string& group);
 
-	void AddGroup(const string& name, const string& parentGroup = "");
+	static void AddGroup(const string& name, const string& parentGroup = "");
 
-	float GetMasterVolume();
+	static float GetMasterVolume();
 
-	void SetMasterVolume(float value);
+	static void SetMasterVolume(float value);
 
-	float GetVolume(const string& group);
+	static float GetVolume(const string& group);
 
-	void SetVolume(float value, const string& group);
+	static void SetVolume(float value, const string& group);
 
 private:
 	static SoundManager* s_instance;
@@ -49,3 +50,5 @@ private:
 
 	unordered_map<string, FMOD::ChannelGroup*> _channelGroups;
 };
+
+}

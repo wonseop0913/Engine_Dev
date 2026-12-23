@@ -54,7 +54,7 @@ void PlayerScript::Init()
 
 	// UI
 	{
-		_hpBar = UI->CreateUI<UISlider>();
+		_hpBar = Bulb::UIManager::CreateUI<UISlider>();
 		_hpBar->SetHandleActive(false);
 		_hpBar->SetInteractable(false);
 		_hpBar->GetTransform()->SetPivot({ 0.0f, 1.0f });
@@ -65,7 +65,7 @@ void PlayerScript::Init()
 		_hpBar->SetValueMaxLimit(100.0f);
 		_hpBar->SetValue(100.0f);
 
-		_steminaBar = UI->CreateUI<UISlider>();
+		_steminaBar = Bulb::UIManager::CreateUI<UISlider>();
 		_steminaBar->SetHandleActive(false);
 		_steminaBar->SetInteractable(false);
 		_steminaBar->GetTransform()->SetPivot({ 0.0f, 1.0f });
@@ -76,14 +76,14 @@ void PlayerScript::Init()
 		_steminaBar->SetValueMaxLimit(_steminaMax);
 		_steminaBar->SetValue(_stemina);
 
-		_interactInfoPanel = UI->CreateUI<UIPanel>();
+		_interactInfoPanel = Bulb::UIManager::CreateUI<UIPanel>();
 		_interactInfoPanel->GetTransform()->SetPivot({ 0.5f, 0.0f });
 		_interactInfoPanel->GetTransform()->SetPosition({ 0.0f, -400.0f, 0.0f });
 		_interactInfoPanel->GetTransform()->SetSize({ 500.0f, 50.0f });
 		_interactInfoPanel->SetColor({ 0.0f, 0.0f, 0.0f, 0.1f });
 		_interactInfoPanel->SetActive(false);
 
-		_interactInfoText = UI->CreateUI<UIText>();
+		_interactInfoText = Bulb::UIManager::CreateUI<UIText>();
 		_interactInfoText->GetTransform()->SetSize({ 500.0f, 50.0f });
 		_interactInfoText->SetFont(L"KoPubBatang");
 		_interactInfoText->SetText(L"E키를 눌러 상호작용");
@@ -92,7 +92,7 @@ void PlayerScript::Init()
 		_interactInfoText->GetTransform()->SetParent(_interactInfoPanel->GetTransform());
 	}
 
-	tpvCameraScript = RENDER->GetObject("TPVCamera")->GetComponent<TPVCamera>();
+	tpvCameraScript = Bulb::RenderManager::GetObject("TPVCamera")->GetComponent<TPVCamera>();
 
 	_states.push_back(new IdleState());
 	_states.push_back(new WalkState());
@@ -110,18 +110,18 @@ void PlayerScript::Init()
 
 	SetState(PlayerState::IDLE, true);
 
-	_playerFootstepSounds[0] = SOUND->LoadSound("Sounds/PlayerStep1.wav", false);
-	_playerFootstepSounds[1] = SOUND->LoadSound("Sounds/PlayerStep2.wav", false);
-	_playerFootstepSounds[2] = SOUND->LoadSound("Sounds/PlayerStep3.wav", false);
-	_playerFootstepSounds[3] = SOUND->LoadSound("Sounds/PlayerStep4.wav", false);
-	_playerFootstepSounds[4] = SOUND->LoadSound("Sounds/PlayerStep5.wav", false);
+	_playerFootstepSounds[0] = Bulb::SoundManager::LoadSound("Sounds/PlayerStep1.wav", false);
+	_playerFootstepSounds[1] = Bulb::SoundManager::LoadSound("Sounds/PlayerStep2.wav", false);
+	_playerFootstepSounds[2] = Bulb::SoundManager::LoadSound("Sounds/PlayerStep3.wav", false);
+	_playerFootstepSounds[3] = Bulb::SoundManager::LoadSound("Sounds/PlayerStep4.wav", false);
+	_playerFootstepSounds[4] = Bulb::SoundManager::LoadSound("Sounds/PlayerStep5.wav", false);
 
-	_playerGetHitSound[0] = SOUND->LoadSound("Sounds/PlayerGetHit1.wav", false);
-	_playerGetHitSound[1] = SOUND->LoadSound("Sounds/PlayerGetHit2.wav", false);
+	_playerGetHitSound[0] = Bulb::SoundManager::LoadSound("Sounds/PlayerGetHit1.wav", false);
+	_playerGetHitSound[1] = Bulb::SoundManager::LoadSound("Sounds/PlayerGetHit2.wav", false);
 
-	_playerGetHitMassiveSound = SOUND->LoadSound("Sounds/PlayerGetHitMassive1.wav", false);
+	_playerGetHitMassiveSound = Bulb::SoundManager::LoadSound("Sounds/PlayerGetHitMassive1.wav", false);
 
-	_hitSound = SOUND->LoadSound("Sounds/AxeHit.wav", false);
+	_hitSound = Bulb::SoundManager::LoadSound("Sounds/AxeHit.wav", false);
 
 	_playerFootAs = _gameObject->GetComponent<AudioSource>();
 	_hitAs = _transform->GetChild("mixamorig:Hips")->GetGameObject()->GetComponent<AudioSource>();
@@ -140,7 +140,7 @@ void PlayerScript::Update()
 	else
 		_targetDistance = FLT_MAX;
 
-	if (INPUTM->IsKeyDown(KeyValue::Q))
+	if (Bulb::InputManager::IsKeyDown(KeyValue::Q))
 		LockOn();
 
 	RecoveryStemina();
@@ -237,7 +237,7 @@ bool PlayerScript::Roll()
 {
 	if (Managers::Ui.IsAnyUIActive()) return false;
 
-	if (INPUTM->IsKeyDown(KeyValue::SPACE)) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::SPACE)) {
 		SetState(PlayerState::ROLL);
 		return true;
 	}
@@ -249,7 +249,7 @@ bool PlayerScript::Attack()
 {
 	if (Managers::Ui.IsAnyUIActive()) return false;
 
-	if (INPUTM->IsMouseLeftButtonDown() &&
+	if (Bulb::InputManager::IsMouseLeftButtonDown() &&
 		_stemina >= _attackSteminaValue) {
 		SetState(PlayerState::ATTACKCOMBO1);
 		return true;
@@ -269,7 +269,7 @@ bool PlayerScript::Move()
 
 	Bulb::Vector3 interpolatedDir = MathHelper::InterpolateVector(_transform->GetBack(), _movingDirection, _rotationSpeed);
 
-	if ((INPUTM->IsKeyDown(KeyValue::SHIFT) || _playerMovementState == PlayerState::RUN) &&
+	if ((Bulb::InputManager::IsKeyDown(KeyValue::SHIFT) || _playerMovementState == PlayerState::RUN) &&
 		_stemina > 0.0f) {
 		_movingDirection = interpolatedDir;
 		SetState(PlayerState::RUN);
@@ -307,7 +307,7 @@ void PlayerScript::LockOn()
 		return;
 	}
 
-	vector<shared_ptr<GameObject>> enemies = PHYSICS->OverlapSphere(_transform->GetPosition(), 20.0f, "Enemy"); float minDistance = FLT_MAX;
+	vector<shared_ptr<GameObject>> enemies = Bulb::PhysicsManager::OverlapSphere(_transform->GetPosition(), 20.0f, "Enemy"); float minDistance = FLT_MAX;
 	shared_ptr<GameObject> bestTarget = nullptr;
 
 	Vector3 camPos = Camera::GetCurrentCamera()->GetTransform()->GetPosition();
@@ -323,7 +323,7 @@ void PlayerScript::LockOn()
 		if (dot < 0.5f) continue; // 실제 사용중인 pov값 받아오도록 바꿔야함.
 
 		// 레이캐스트 장애물 체크
-		Bulb::RayCastResult hitResult = PHYSICS->RayCast(camPos, dirToEnemy, distance);
+		Bulb::RayCastResult hitResult = Bulb::PhysicsManager::RayCast(camPos, dirToEnemy, distance);
 		if (hitResult.HitFlag)
 			continue;
 
@@ -340,7 +340,7 @@ void PlayerScript::LockOn()
 		_isLockOn = true;
 
 		if (tpvCameraScript == nullptr)
-			DEBUG->ErrorLog("Can't Find TPVCamera Component!");
+			Bulb::DebugManager::ErrorLog("Can't Find TPVCamera Component!");
 		else {
 			tpvCameraScript->isLockOn = true;
 			shared_ptr<Script> enemyScript = _lockOnTarget->GetComponent<Script>();
@@ -358,7 +358,7 @@ void PlayerScript::LockRelease()
 	_lockOnTarget = nullptr;
 
 	if (tpvCameraScript == nullptr)
-		DEBUG->ErrorLog("Can't Find TPVCamera Component!");
+		Bulb::DebugManager::ErrorLog("Can't Find TPVCamera Component!");
 	else {
 		tpvCameraScript->isLockOn = false;
 		tpvCameraScript->lockOnTargetTransform = nullptr;
@@ -379,8 +379,8 @@ void PlayerScript::UpdateMoveDir()
 		return;
 	}
 
-	int moveZ = (INPUTM->IsKeyPress(KeyValue::W) ? 1 : 0) - (INPUTM->IsKeyPress(KeyValue::S) ? 1 : 0);
-	int moveX = (INPUTM->IsKeyPress(KeyValue::D) ? 1 : 0) - (INPUTM->IsKeyPress(KeyValue::A) ? 1 : 0);
+	int moveZ = (Bulb::InputManager::IsKeyPress(KeyValue::W) ? 1 : 0) - (Bulb::InputManager::IsKeyPress(KeyValue::S) ? 1 : 0);
+	int moveX = (Bulb::InputManager::IsKeyPress(KeyValue::D) ? 1 : 0) - (Bulb::InputManager::IsKeyPress(KeyValue::A) ? 1 : 0);
 
 	if (moveX == 1)
 		_playerMoveDirection = PlayerMoveDir::RIGHT;
@@ -415,7 +415,7 @@ void PlayerScript::Interact()
 	if (_interactableScripts.size() > 0 && !Managers::Ui.IsAnyUIActive()) {
 		if (!_interactInfoPanel->IsActive())
 			_interactInfoPanel->SetActive(true);
-		if (INPUTM->IsKeyDown(KeyValue::E) &&
+		if (Bulb::InputManager::IsKeyDown(KeyValue::E) &&
 			!_animator->IsTransitionBlocked()) {
 			_interactableScripts[0]->Interact(_gameObject);
 		}
@@ -581,7 +581,7 @@ void PlayerScript::AttackCombo1State::StateUpdate(PlayerScript* owner)
 	if (!owner->_animator->IsTransitionBlocked()) {
 		if (owner->Roll()) return;
 
-		if (INPUTM->IsMouseLeftButtonDown() &&
+		if (Bulb::InputManager::IsMouseLeftButtonDown() &&
 			owner->_stemina >= owner->_attackSteminaValue) {
 			owner->SetState(PlayerState::ATTACKCOMBO2);
 			return;
@@ -608,7 +608,7 @@ void PlayerScript::AttackCombo2State::StateUpdate(PlayerScript* owner)
 	if (!owner->_animator->IsTransitionBlocked()) {
 		if (owner->Roll()) return;
 
-		if (INPUTM->IsMouseLeftButtonDown() &&
+		if (Bulb::InputManager::IsMouseLeftButtonDown() &&
 			owner->_stemina >= owner->_attackSteminaValue) {
 			owner->SetState(PlayerState::ATTACKCOMBO3);
 			return;
@@ -811,6 +811,6 @@ void PlayerScript::EnterVeilState::StateUpdate(PlayerScript* owner)
 		owner->SetState(PlayerState::IDLE);
 		owner->_controller->SetGravity(true);
 		owner->_controller->SetPhysicsActive(true);
-		RENDER->GetObjectW("SceneScript")->GetComponent<MainSceneScript>()->SetState(MainSceneState::BossFight);
+		Bulb::RenderManager::GetObject("SceneScript")->GetComponent<MainSceneScript>()->SetState(MainSceneState::BossFight);
 	}
 }

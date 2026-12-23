@@ -17,7 +17,7 @@ void StartMenuSceneScript::Init()
 	_states.push_back(new MenuFadeOut());
 	SetState(StartMenuSceneState::MenuFadeIn);
 
-	_startButton = UI->CreateUI<UIButton>();
+	_startButton = Bulb::UIManager::CreateUI<UIButton>();
 	_startButton->GetTransform()->SetPosition({ 0.0f, -100.0f, 0.0f });
 	_startButton->background->SetTexture(L"..\\Resources\\Textures\\UI\\ButtonHovered.png");
 	_startButton->background->GetTransform()->SetSize({ 300.0f, 75.0f });
@@ -26,7 +26,7 @@ void StartMenuSceneScript::Init()
 	_startButton->mouseEnterEvent += [this]() { OnMouseEnterButton(); };
 	_startButton->mouseDownEvent += [this]() { OnClickedStartButton(); };
 
-	_settingButton = UI->CreateUI<UIButton>();
+	_settingButton = Bulb::UIManager::CreateUI<UIButton>();
 	_settingButton->GetTransform()->SetPosition({ 0.0f, -175.0f, 0.0f });
 	_settingButton->background->SetTexture(L"..\\Resources\\Textures\\UI\\ButtonHovered.png");
 	_settingButton->background->GetTransform()->SetSize({ 300.0f, 75.0f });
@@ -35,7 +35,7 @@ void StartMenuSceneScript::Init()
 	_settingButton->mouseEnterEvent += [this]() { OnMouseEnterButton(); };
 	_settingButton->mouseDownEvent += [this]() { OnClickedSettingsButton(); };
 
-	_exitButton = UI->CreateUI<UIButton>();
+	_exitButton = Bulb::UIManager::CreateUI<UIButton>();
 	_exitButton->GetTransform()->SetPosition({ 0.0f, -250.0f, 0.0f });
 	_exitButton->background->SetTexture(L"..\\Resources\\Textures\\UI\\ButtonHovered.png");
 	_exitButton->background->GetTransform()->SetSize({ 300.0f, 75.0f });
@@ -44,21 +44,21 @@ void StartMenuSceneScript::Init()
 	_exitButton->mouseEnterEvent += [this]() { OnMouseEnterButton(); };
 	_exitButton->mouseDownEvent += [this]() { OnClickedExitButton(); };
 
-	shared_ptr<UIPanel> mainTitlePanel = UI->CreateUI<UIPanel>();
+	shared_ptr<UIPanel> mainTitlePanel = Bulb::UIManager::CreateUI<UIPanel>();
 	mainTitlePanel->SetTexture(L"..\\Resources\\Textures\\Logos\\MainTitle.png");
 	mainTitlePanel->GetTransform()->SetSize({ 1500.0f, 468.75f });
 	mainTitlePanel->GetTransform()->SetPosition({ 0.0f, 150.0f, 0.0f });
 
-	_sndMainTheme = SOUND->LoadSound("Sounds/BGM/MainMenu.mp3", true);
-	_sndBtnHover = SOUND->LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
-	_sndGameStart = SOUND->LoadSound("Sounds/UI/StartGameButton.mp3", false);
+	_sndMainTheme = Bulb::SoundManager::LoadSound("Sounds/BGM/MainMenu.mp3", true);
+	_sndBtnHover = Bulb::SoundManager::LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
+	_sndGameStart = Bulb::SoundManager::LoadSound("Sounds/UI/StartGameButton.mp3", false);
 
 	_asMainTheme = GetGameObject()->GetComponent<AudioSource>();
 	_asMainTheme->SetSound(_sndMainTheme);
 
-	SOUND->SetMasterVolume(0.6f);
+	Bulb::SoundManager::SetMasterVolume(0.6f);
 
-	SOUND->AddGroup("BGM");
+	Bulb::SoundManager::AddGroup("BGM");
 }
 
 void StartMenuSceneScript::Update()
@@ -112,23 +112,23 @@ void StartMenuSceneScript::RestoreSnapshot(ComponentSnapshot snapshot)
 
 void StartMenuSceneScript::OnMouseEnterButton()
 {
-	SOUND->PlaySound(_sndBtnHover);
+	Bulb::SoundManager::PlaySound(_sndBtnHover);
 }
 
 void StartMenuSceneScript::OnClickedStartButton()
 {
-	SOUND->PlaySound(_sndGameStart);
+	Bulb::SoundManager::PlaySound(_sndGameStart);
 	SetState(StartMenuSceneState::MenuFadeOut);
 }
 
 void StartMenuSceneScript::OnClickedSettingsButton()
 {
-	SOUND->PlaySound(_sndBtnHover);
+	Bulb::SoundManager::PlaySound(_sndBtnHover);
 }
 
 void StartMenuSceneScript::OnClickedExitButton()
 {
-	SOUND->PlaySound(_sndBtnHover);
+	Bulb::SoundManager::PlaySound(_sndBtnHover);
 	APP->QuitApplication();
 }
 
@@ -166,7 +166,7 @@ void StartMenuSceneScript::MenuFadeOut::StateUpdate(StartMenuSceneScript* owner)
 	if (_elapsedTime >= owner->_soundFadeOutTime) {
 		// SOUND->StopSoundGroup("BGM");
 		owner->_asMainTheme->Stop();
-		SCENE->LoadSceneOnRender("MainScene.xml");
+		Bulb::SceneManager::LoadSceneOnRender("MainScene.xml");
 	}
 	else {
 		// SOUND->SetVolume(1.0f - _elapsedTime / owner->_soundFadeOutTime, "BGM");

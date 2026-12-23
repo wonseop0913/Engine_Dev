@@ -14,7 +14,7 @@ MainSceneScript::~MainSceneScript()
 void MainSceneScript::Init()
 {
 #ifndef BULB_EDITOR
-	INPUTM->SetMouseCenterFixMode(true);
+	Bulb::InputManager::SetMouseCenterFixMode(true);
 	ShowCursor(FALSE);
 #endif
 
@@ -26,14 +26,14 @@ void MainSceneScript::Init()
 
 	// info popup
 	{
-		_infoPanel = UI->CreateUI<UIPanel>();
+		_infoPanel = Bulb::UIManager::CreateUI<UIPanel>();
 		_infoPanel->GetTransform()->SetPivot({ 0.5f, 0.5f });
 		_infoPanel->GetTransform()->SetPosition({ 0.0f, -200.0f, 0.0f });
 		_infoPanel->GetTransform()->SetSize({ 800.0f, 250.0f });
 		_infoPanel->SetColor({ 0.0f, 0.0f, 0.0f, 0.3f });
 		_infoPanel->SetActive(false);
 
-		_infoText = UI->CreateUI<UIText>();
+		_infoText = Bulb::UIManager::CreateUI<UIText>();
 		_infoText->GetTransform()->SetSize({ 480.0f, 280.0f });
 		_infoText->SetFont(L"KoPubBatang");
 		_infoText->SetFontSize(32);
@@ -43,14 +43,14 @@ void MainSceneScript::Init()
 
 	// Boss info ui(hp bar, boss name text)
 	{
-		_bossInfoPanel = UI->CreateUI<UIPanel>();
+		_bossInfoPanel = Bulb::UIManager::CreateUI<UIPanel>();
 		_bossInfoPanel->SetColor({ 0.0f, 0.0f, 0.0f, 0.0f });
 		_bossInfoPanel->GetTransform()->SetPivot({ 0.5f, 0.0f });
 		_bossInfoPanel->GetTransform()->SetPosition({ 0.0f, -400.0f, 0.0f });
 		_bossInfoPanel->GetTransform()->SetSize({ 800.0f, 40.0f });
 		_bossInfoPanel->SetActive(false);
 
-		_bossHpBar = UI->CreateUI<UISlider>();
+		_bossHpBar = Bulb::UIManager::CreateUI<UISlider>();
 		_bossHpBar->SetHandleActive(false);
 		_bossHpBar->SetInteractable(false);
 		_bossHpBar->GetTransform()->SetParent(_bossInfoPanel->GetTransform());
@@ -62,7 +62,7 @@ void MainSceneScript::Init()
 		_bossHpBar->SetValue(100.0f);
 		_bossHpBar->SetActive(false);
 
-		_bossNameText = UI->CreateUI<UIText>();
+		_bossNameText = Bulb::UIManager::CreateUI<UIText>();
 		_bossNameText->GetTransform()->SetParent(_bossInfoPanel->GetTransform());
 		_bossNameText->GetTransform()->SetPivot({ 0.0f, 1.0f });
 		_bossNameText->GetTransform()->SetLocalPosition({ -400.0f, 20.0f, 0.0f });
@@ -74,8 +74,8 @@ void MainSceneScript::Init()
 		_bossNameText->SetActive(false);
 	}
 
-	_sndBoss = SOUND->LoadSound("Sounds/Boss.mp3", false);
-	_sndBossLoop = SOUND->LoadSound("Sounds/BossLoop.mp3", true);
+	_sndBoss = Bulb::SoundManager::LoadSound("Sounds/Boss.mp3", false);
+	_sndBossLoop = Bulb::SoundManager::LoadSound("Sounds/BossLoop.mp3", true);
 
 	_mainAs = GetGameObject()->GetComponent<AudioSource>();
 
@@ -96,7 +96,7 @@ void MainSceneScript::Update()
 
 	_states[static_cast<int>(_currentState)]->StateUpdate(this);
 
-	if (INPUTM->IsKeyDown(KeyValue::E) && _isInfoPanelActive) {
+	if (Bulb::InputManager::IsKeyDown(KeyValue::E) && _isInfoPanelActive) {
 		_infoPanel->SetActive(false);
 		_isInfoPanelActive = false;
 	}
@@ -184,7 +184,7 @@ void MainSceneScript::FadeOut::StateUpdate(MainSceneScript* owner)
 
 void MainSceneScript::BossFight::StateStart(MainSceneScript* owner)
 {
-	_boss = RENDER->GetObjectW("Brute")->GetComponent<BossScript>();
+	_boss = Bulb::RenderManager::GetObject("Brute")->GetComponent<BossScript>();
 	_boss->blockExecute = false;
 	owner->_bossHpBar->SetValueMaxLimit(_boss->GetCurrentHealth());
 	owner->_bossInfoPanel->SetActive(true);

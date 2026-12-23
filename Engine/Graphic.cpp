@@ -39,7 +39,7 @@ bool Graphic::Init()
 
 void Graphic::Update()
 {
-	INPUTM->OnMouseMove(cursorMovePendingX, cursorMovePendingY);
+	Bulb::InputManager::OnMouseMove(cursorMovePendingX, cursorMovePendingY);
 	cursorMovePendingX = 0;
 	cursorMovePendingY = 0;
 }
@@ -114,8 +114,8 @@ void Graphic::OnResize()
 	BuildMSAARTV();
 
 #ifdef BULB_EDITOR
-	if (EDITOR->_isInitialized)
-		EDITOR->BuildResource();
+	if (Bulb::EditorManager::GetInstance()->_isInitialized)
+		Bulb::EditorManager::GetInstance()->BuildResource();
 #endif
 
 	D3D12_RESOURCE_DESC depthStencilDesc;
@@ -174,8 +174,8 @@ void Graphic::OnResize()
 	_scissorRect = { 0, 0, _appDesc.clientWidth, _appDesc.clientHeight };
 	_center = { _appDesc.clientWidth / 2.0f, _appDesc.clientHeight / 2.0f };
 
-	ENGINESTAT->ResetValues();
-	UI->OnResolutionUpdate();
+	Bulb::EngineStatusManager::ResetValues();
+	Bulb::UIManager::GetInstance()->OnResolutionUpdate();
 }
 
 
@@ -301,7 +301,7 @@ LRESULT Graphic::MsgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				//	INPUTM->OnMouseMove(raw->data.mouse.lLastX, raw->data.mouse.lLastY);
 
 				if (raw->data.mouse.usButtonFlags != 0)
-					INPUTM->OnMouseClick(raw->data.mouse.usButtonFlags);
+					Bulb::InputManager::OnMouseClick(raw->data.mouse.usButtonFlags);
 			}
 
 			return 0;

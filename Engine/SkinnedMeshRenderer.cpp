@@ -22,7 +22,7 @@ void SkinnedMeshRenderer::Init()
 		SetRootBone(GetTransform()->GetParent()->GetChild(_rootBoneName));
 	}
 
-	_skeleton = SKELETON->GetSkeleton(_rootBone);
+	_skeleton = Bulb::SkeletonManager::GetSkeleton(_rootBone);
 	if (_skeleton == nullptr)
 		Bulb::DebugManager::ErrorLog("No Skeleton Exists!");
 
@@ -48,7 +48,7 @@ void SkinnedMeshRenderer::Render(ID3D12GraphicsCommandList* cmdList, UINT render
 	cmdList->IASetIndexBuffer(&_mesh->indexBufferView);
 	cmdList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	UINT startIndex = RENDER->GetMeshInstanceStartIndex(_mesh);
+	UINT startIndex = Bulb::RenderManager::GetMeshInstanceStartIndex(_mesh);
 	cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, startIndex, 0);
 	cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, -1, 1);
 	// cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, _meshInstanceIdxOffset, 1);
@@ -94,10 +94,10 @@ void SkinnedMeshRenderer::OnDestroy()
 void SkinnedMeshRenderer::LoadXML(Bulb::XMLElement compElem)
 {
 	const char* meshPath = compElem.Attribute("Mesh");
-	if (meshPath != 0) SetMesh(RESOURCE->LoadMesh(meshPath));
+	if (meshPath != 0) SetMesh(Bulb::ResourceManager::LoadMesh(meshPath));
 
 	const char* materialName = compElem.Attribute("Material");
-	if (materialName != 0) SetMaterial(RESOURCE->Get<Material>(Utils::ToWString(materialName)));
+	if (materialName != 0) SetMaterial(Bulb::ResourceManager::Get<Material>(Utils::ToWString(materialName)));
 
 	const char* rootBoneName = compElem.Attribute("RootBoneName");
 	if (rootBoneName != 0) _rootBoneName = rootBoneName;

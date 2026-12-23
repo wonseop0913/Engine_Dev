@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "RenderManager.h"
 
-RenderManager* RenderManager::s_instance = nullptr;
+Bulb::RenderManager* Bulb::RenderManager::s_instance = nullptr;
 
-RenderManager::~RenderManager()
+Bulb::RenderManager::~RenderManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - RenderManager\n";
@@ -39,14 +39,14 @@ RenderManager::~RenderManager()
 	_skyboxTexture.reset();
 }
 
-RenderManager* RenderManager::GetInstance()
+Bulb::RenderManager* Bulb::RenderManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new RenderManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult RenderManager::Delete()
+Bulb::ProcessResult Bulb::RenderManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -56,7 +56,7 @@ Bulb::ProcessResult RenderManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void RenderManager::Init()
+void Bulb::RenderManager::Init()
 {
 	for (int i = 0; i < 3; i++) {
 		ThrowIfFailed(GRAPHIC->GetDevice()->CreateCommandAllocator(
@@ -79,14 +79,14 @@ void RenderManager::Init()
 
 
 #ifdef BULB_EDITOR
-	EDITORGUI->Init();
+	Bulb::EditorGUIManager::GetInstance()->Init();
 #endif
-	RESOURCE->Init();
+	Bulb::ResourceManager::GetInstance()->Init();
 
 	BuildPSOs();
 
 	if (_skyboxTexSrvHeapIndex == -1)
-		SetSkyboxTexture(RESOURCE->Get<Texture>(L"Tex_DefaultSkybox"));
+		SetSkyboxTexture(Bulb::ResourceManager::Get<Texture>(L"Tex_DefaultSkybox"));
 	
 	_shadowMap = make_unique<ShadowMap>(2048, 2048);
 	_shadowMap->BuildDescriptors();
@@ -94,21 +94,21 @@ void RenderManager::Init()
 	_skyboxObject = make_shared<GameObject>();
 	shared_ptr<MeshRenderer> skyboxRenderer = make_shared<MeshRenderer>();
 	_skyboxObject->AddComponent(skyboxRenderer);
-	skyboxRenderer->SetMesh(RESOURCE->Get<Mesh>(DEFAULT_MESH_SKYBOX));
+	skyboxRenderer->SetMesh(Bulb::ResourceManager::Get<Mesh>(DEFAULT_MESH_SKYBOX));
 
 	_iblBRDFlutTexture = make_shared<Texture>(TEX_PATH_IBLBRDFLUT);
 	_iblBRDFlutTextureIdx = _iblBRDFlutTexture->GetSRVHeapIndex();
-	RESOURCE->Add(TEX_PATH_IBLBRDFLUT, _iblBRDFlutTexture);
+	Bulb::ResourceManager::Add(TEX_PATH_IBLBRDFLUT, _iblBRDFlutTexture);
 
 	for (auto& o : _objects)
 		o->Init();
 }
 
-void RenderManager::PreUpdate()
+void Bulb::RenderManager::PreUpdate()
 {
 	if (_iblBRDFlutTexture == nullptr) {
 
-		_iblBRDFlutTexture = RESOURCE->Get<Texture>(L"..\\Resources\\Textures\\EngineDefault\\ibl_brdf_lut.png");
+		_iblBRDFlutTexture = Bulb::ResourceManager::Get<Texture>(L"..\\Resources\\Textures\\EngineDefault\\ibl_brdf_lut.png");
 		_iblBRDFlutTextureIdx = _iblBRDFlutTexture->GetSRVHeapIndex();
 	}
 
@@ -124,7 +124,7 @@ void RenderManager::PreUpdate()
 	}
 }
 
-void RenderManager::Update()
+void Bulb::RenderManager::Update()
 {
 	// Frame Resource Update
 	_currFrameResource = _frameResources[_currFrameResourceIndex].get();
@@ -145,7 +145,7 @@ void RenderManager::Update()
 	_currFrameResource->Update();
 }
 
-void RenderManager::Render()
+void Bulb::RenderManager::Render()
 {
 	{
 		ThrowIfFailed(_currFrameResource->cmdListAlloc[0]->Reset());
@@ -164,7 +164,7 @@ void RenderManager::Render()
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = isMsaaEnabled ? GRAPHIC->GetMSAARTVHandle() : GRAPHIC->GetMainRTVHandle();
 
 	// ShadowMap Pass
-	_futures[0] = THREAD->EnqueueJob([this] {
+	_futures[0] = Bulb::ThreadManager::EnqueueJob([this] {
 		int renderState;
 		renderState = SetStateDefault(_cmdLists[0]);
 
@@ -216,7 +216,7 @@ void RenderManager::Render()
 	});
 
 	// Main Pass
-	_futures[1] = THREAD->EnqueueJob([this, renderTarget, rtvHandle] {
+	_futures[1] = Bulb::ThreadManager::EnqueueJob([this, renderTarget, rtvHandle] {
 		int renderState;
 		renderState = SetStateDefault(_cmdLists[1]);
 
@@ -288,7 +288,7 @@ void RenderManager::Render()
 		if (renderState != RENDERSTATE_DEFAULT)
 			SetStateDefault(_cmdLists[1]);
 
-		EDITOR->Render(_cmdLists[1]);
+		Bulb::EditorManager::GetInstance()->Render(_cmdLists[1]);
 #endif
 
 		ThrowIfFailed(_cmdLists[1]->Close());
@@ -299,7 +299,7 @@ void RenderManager::Render()
 		int renderState;
 		renderState = SetStateParticle(_cmdLists[2]);
 
-		PARTICLE->Update(_cmdLists[2]);
+		Bulb::ParticleManager::GetInstance()->Update(_cmdLists[2]);
 
 		_cmdLists[2]->RSSetViewports(1, &GRAPHIC->GetViewport());
 		_cmdLists[2]->RSSetScissorRects(1, &GRAPHIC->GetScissorRect());
@@ -309,7 +309,7 @@ void RenderManager::Render()
 		_cmdLists[2]->SetPipelineState(_PSOs[PSO_PARTICLE_RENDER].Get());
 		_cmdLists[2]->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_POINTLIST);
 
-		PARTICLE->Render(_cmdLists[2], RENDERSTATE_SUB);
+		Bulb::ParticleManager::GetInstance()->Render(_cmdLists[2], RENDERSTATE_SUB);
 
 		// MSAA가 꺼진 경우: 그냥 MainRenderTarget을 사용
 		// MSAA가 켜진 경우: MSAA->Main으로 복사 후 Main->Back복사
@@ -336,10 +336,10 @@ void RenderManager::Render()
 
 		_cmdLists[2]->SetGraphicsRootDescriptorTable(ROOT_PARAM_MAINPASS_SR, GRAPHIC->GetMainSRVHandle());
 #ifdef BULB_EDITOR
-		_cmdLists[2]->SetGraphicsRootDescriptorTable(ROOT_PARAM_OUTLINEPASS_SR, EDITOR->GetSRV());
+		_cmdLists[2]->SetGraphicsRootDescriptorTable(ROOT_PARAM_OUTLINEPASS_SR, Bulb::EditorManager::GetSRV());
 #endif
 
-		auto quad = RESOURCE->Get<Mesh>(DEFAULT_MESH_QUAD);
+		auto quad = Bulb::ResourceManager::Get<Mesh>(DEFAULT_MESH_QUAD);
 		_cmdLists[2]->IASetVertexBuffers(0, 1, &quad->vertexBufferView);
 		_cmdLists[2]->IASetIndexBuffer(&quad->indexBufferView);
 		_cmdLists[2]->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -351,10 +351,10 @@ void RenderManager::Render()
 
 		_cmdLists[2]->SetPipelineState(_PSOs[PSO_UI].Get());
 		_cmdLists[2]->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		UI->Render(_cmdLists[2]);
+		Bulb::UIManager::GetInstance()->Render(_cmdLists[2]);
 
 #ifdef BULB_EDITOR
-		EDITORGUI->Render(_cmdLists[2]);
+		Bulb::EditorGUIManager::GetInstance()->Render(_cmdLists[2]);
 #endif
 
 		_cmdLists[2]->ResourceBarrier(1, &CD3DX12_RESOURCE_BARRIER::Transition(backBuffer,
@@ -378,7 +378,7 @@ void RenderManager::Render()
 	_currFrameResourceIndex = (_currFrameResourceIndex + 1) % _numFrameResources;
 }
 
-void RenderManager::InitializeOnRuntime()
+void Bulb::RenderManager::InitializeOnRuntime()
 {
 #ifdef BULB_EDITOR
 	shared_ptr<GameObject> editorCameraObj;
@@ -407,9 +407,9 @@ void RenderManager::InitializeOnRuntime()
 #endif
 }
 
-shared_ptr<GameObject> RenderManager::GetObject(string objName)
+shared_ptr<GameObject> Bulb::RenderManager::GetObject(string objName)
 {
-	for (auto& go : _objects) {
+	for (auto& go : GetInstance()->_objects) {
 		if (go->GetName() == objName)
 			return go;
 	}
@@ -417,9 +417,9 @@ shared_ptr<GameObject> RenderManager::GetObject(string objName)
 	return nullptr;
 }
 
-shared_ptr<GameObject> RenderManager::GetObjectWithTag(string tag)
+shared_ptr<GameObject> Bulb::RenderManager::GetObjectWithTag(string tag)
 {
-	for (auto& go : _objects) {
+	for (auto& go : GetInstance()->_objects) {
 		if (go->GetTag() == tag)
 			return go;
 	}
@@ -427,7 +427,7 @@ shared_ptr<GameObject> RenderManager::GetObjectWithTag(string tag)
 	return nullptr;
 }
 
-D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(vector<D3D12_INPUT_ELEMENT_DESC>& inputLayout, ID3D12RootSignature* rootSignature, wstring vsName, wstring psName, wstring dsName, wstring hsName, wstring gsName)
+D3D12_GRAPHICS_PIPELINE_STATE_DESC Bulb::RenderManager::CreatePSODesc(vector<D3D12_INPUT_ELEMENT_DESC>& inputLayout, ID3D12RootSignature* rootSignature, wstring vsName, wstring psName, wstring dsName, wstring hsName, wstring gsName)
 {
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = CreatePSODesc(rootSignature, vsName, psName, dsName, hsName, gsName);
 	psoDesc.InputLayout = { inputLayout.data(), (UINT)inputLayout.size() };
@@ -435,7 +435,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(vector<D3D12_INP
 	return psoDesc;
 }
 
-D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignature* rootSignature, wstring vsName, wstring psName, wstring dsName, wstring hsName, wstring gsName)
+D3D12_GRAPHICS_PIPELINE_STATE_DESC Bulb::RenderManager::CreatePSODesc(ID3D12RootSignature* rootSignature, wstring vsName, wstring psName, wstring dsName, wstring hsName, wstring gsName)
 {
 	AppDesc appDesc = GRAPHIC->GetAppDesc();
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc;
@@ -445,7 +445,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 
 	if (!vsName.empty())
 	{
-		auto vertexShader = RESOURCE->Get<Shader>(vsName)->GetBlob();
+		auto vertexShader = Bulb::ResourceManager::Get<Shader>(vsName)->GetBlob();
 		psoDesc.VS =
 		{
 			reinterpret_cast<BYTE*>(vertexShader->GetBufferPointer()),
@@ -455,7 +455,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 
 	if (!psName.empty())
 	{
-		auto pixelShader = RESOURCE->Get<Shader>(psName)->GetBlob();
+		auto pixelShader = Bulb::ResourceManager::Get<Shader>(psName)->GetBlob();
 		psoDesc.PS =
 		{
 			reinterpret_cast<BYTE*>(pixelShader->GetBufferPointer()),
@@ -465,7 +465,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 
 	if (!dsName.empty())
 	{
-		auto domainShader = RESOURCE->Get<Shader>(dsName)->GetBlob();
+		auto domainShader = Bulb::ResourceManager::Get<Shader>(dsName)->GetBlob();
 		psoDesc.DS =
 		{
 			reinterpret_cast<BYTE*>(domainShader->GetBufferPointer()),
@@ -475,7 +475,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 
 	if (!hsName.empty())
 	{
-		auto hullShader = RESOURCE->Get<Shader>(hsName)->GetBlob();
+		auto hullShader = Bulb::ResourceManager::Get<Shader>(hsName)->GetBlob();
 		psoDesc.HS =
 		{
 			reinterpret_cast<BYTE*>(hullShader->GetBufferPointer()),
@@ -485,7 +485,7 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 
 	if (!gsName.empty())
 	{
-		auto geoShader = RESOURCE->Get<Shader>(gsName)->GetBlob();
+		auto geoShader = Bulb::ResourceManager::Get<Shader>(gsName)->GetBlob();
 		psoDesc.GS =
 		{
 			reinterpret_cast<BYTE*>(geoShader->GetBufferPointer()),
@@ -509,11 +509,11 @@ D3D12_GRAPHICS_PIPELINE_STATE_DESC RenderManager::CreatePSODesc(ID3D12RootSignat
 	return psoDesc;
 }
 
-D3D12_COMPUTE_PIPELINE_STATE_DESC RenderManager::CreateCSPSODesc(ID3D12RootSignature* rootSignature, wstring csName)
+D3D12_COMPUTE_PIPELINE_STATE_DESC Bulb::RenderManager::CreateCSPSODesc(ID3D12RootSignature* rootSignature, wstring csName)
 {
 	D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc = {};
 	psoDesc.pRootSignature = rootSignature;
-	auto computeShader = RESOURCE->Get<Shader>(csName)->GetBlob();
+	auto computeShader = Bulb::ResourceManager::Get<Shader>(csName)->GetBlob();
 	psoDesc.CS =
 	{
 		reinterpret_cast<BYTE*>(computeShader->GetBufferPointer()),
@@ -526,36 +526,36 @@ D3D12_COMPUTE_PIPELINE_STATE_DESC RenderManager::CreateCSPSODesc(ID3D12RootSigna
 
 #pragma region Setters
 
-void RenderManager::SetCurrPSO(string name)
+void Bulb::RenderManager::SetCurrPSO(string name)
 {
-	_currPSO = _PSOs[name];
-	_isPSOFixed = true;
+	GetInstance()->_currPSO = GetInstance()->_PSOs[name];
+	GetInstance()->_isPSOFixed = true;
 }
 
-void RenderManager::SetDefaultPSO()
+void Bulb::RenderManager::SetDefaultPSO()
 {
-	_currPSO = _PSOs[PSO_OPAQUE_SOLID];
-	_isPSOFixed = false;
+	GetInstance()->_currPSO = GetInstance()->_PSOs[PSO_OPAQUE_SOLID];
+	GetInstance()->_isPSOFixed = false;
 }
 
 #pragma endregion
 
-void RenderManager::UpdateObjectPSO(shared_ptr<GameObject> obj, string targetPSO)
+void Bulb::RenderManager::UpdateObjectPSO(shared_ptr<GameObject> obj, string targetPSO)
 {
 	int objPsoIdx = GetPSOIndex(obj->GetPSOName());
 	int targetPsoIdx = GetPSOIndex(targetPSO);
-	for (int i = 0; i < _objectsSortedPSO[objPsoIdx].size(); i++)
+	for (int i = 0; i < GetInstance()->_objectsSortedPSO[objPsoIdx].size(); i++)
 	{
-		if (_objectsSortedPSO[objPsoIdx][i] == obj)
+		if (GetInstance()->_objectsSortedPSO[objPsoIdx][i] == obj)
 		{
-			_objectsSortedPSO[objPsoIdx].erase(_objectsSortedPSO[objPsoIdx].begin() + i);
-			_objectsSortedPSO[targetPsoIdx].push_back(obj);
+			GetInstance()->_objectsSortedPSO[objPsoIdx].erase(GetInstance()->_objectsSortedPSO[objPsoIdx].begin() + i);
+			GetInstance()->_objectsSortedPSO[targetPsoIdx].push_back(obj);
 			break;
 		}
 	}
 }
 
-UINT RenderManager::GetPSOIndex(string name)
+UINT Bulb::RenderManager::GetPSOIndex(string name)
 {
 	if (name == PSO_OPAQUE_SOLID)		return PSO_IDX_OPAQUE_SOLID;
 	if (name == PSO_OPAQUE_SKINNED)		return PSO_IDX_OPAQUE_SKINNED;
@@ -578,28 +578,28 @@ UINT RenderManager::GetPSOIndex(string name)
 	if (name == PSO_POSTPROCESSING)		return PSO_IDX_POSTPROCESSING;
 }
 
-void RenderManager::BuildFrameResources()
+void Bulb::RenderManager::BuildFrameResources()
 {
 	for (int i = 0; i < _numFrameResources; ++i)
 		_frameResources.push_back(make_unique<FrameResource>());
 }
 
-shared_ptr<GameObject> RenderManager::AddGameObject(shared_ptr<GameObject> obj)
+shared_ptr<GameObject> Bulb::RenderManager::AddGameObject(shared_ptr<GameObject> obj)
 {
-	for (auto& o : _objects)
+	for (auto& o : GetInstance()->_objects)
 	{
 		if (obj == o)
 			return nullptr;
 	}
 	obj->primitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
-	_objectsSortedPSO[GetPSOIndex(obj->GetPSOName())].push_back(obj);
-	_objects.push_back(move(obj));
-	return _objects[_objects.size() - 1];
+	GetInstance()->_objectsSortedPSO[GetPSOIndex(obj->GetPSOName())].push_back(obj);
+	GetInstance()->_objects.push_back(move(obj));
+	return GetInstance()->_objects[GetInstance()->_objects.size() - 1];
 }
 
 
-void RenderManager::DeleteGameobject(shared_ptr<GameObject> obj)
+void Bulb::RenderManager::DeleteGameobject(shared_ptr<GameObject> obj)
 {
 	vector<shared_ptr<GameObject>> deleteObjs;
 	deleteObjs.push_back(obj);
@@ -611,46 +611,46 @@ void RenderManager::DeleteGameobject(shared_ptr<GameObject> obj)
 	obj->OnDestroy();
 
 	for (auto& o : deleteObjs) {
-		for (int i = 0; i < _objects.size(); i++) {
-			if (o == _objects[i]) {
-				_objects[i].reset();
+		for (int i = 0; i < GetInstance()->_objects.size(); i++) {
+			if (o == GetInstance()->_objects[i]) {
+				GetInstance()->_objects[i].reset();
 				// _objects.erase(_objects.begin() + i);
 				break;
 			}
 		}
 
 		int objPsoIdx = GetPSOIndex(o->GetPSOName());
-		for (int i = 0; i < _objectsSortedPSO[objPsoIdx].size(); i++) {
-			if (o == _objectsSortedPSO[objPsoIdx][i]) {
-				_objectsSortedPSO[objPsoIdx].erase(_objectsSortedPSO[objPsoIdx].begin() + i);
+		for (int i = 0; i < GetInstance()->_objectsSortedPSO[objPsoIdx].size(); i++) {
+			if (o == GetInstance()->_objectsSortedPSO[objPsoIdx][i]) {
+				GetInstance()->_objectsSortedPSO[objPsoIdx].erase(GetInstance()->_objectsSortedPSO[objPsoIdx].begin() + i);
 				break;
 			}
 		}
 	}
 }
 
-void RenderManager::DeleteLight(shared_ptr<Light> light)
+void Bulb::RenderManager::DeleteLight(shared_ptr<Light> light)
 {
-	for (int i = 0; i < _lights.size(); ++i) {
-		if (_lights[i] == light) {
-			_lights.erase(_lights.begin() + i);
+	for (int i = 0; i < GetInstance()->_lights.size(); ++i) {
+		if (GetInstance()->_lights[i] == light) {
+			GetInstance()->_lights.erase(GetInstance()->_lights.begin() + i);
 		}
 	}
 }
 
-void RenderManager::DeleteTerrain(shared_ptr<Terrain> terrain)
+void Bulb::RenderManager::DeleteTerrain(shared_ptr<Terrain> terrain)
 {
-	for (int i = 0; i < _terrains.size(); ++i) {
-		if (_terrains[i] == terrain) {
-			_terrains.erase(_terrains.begin() + i);
+	for (int i = 0; i < GetInstance()->_terrains.size(); ++i) {
+		if (GetInstance()->_terrains[i] == terrain) {
+			GetInstance()->_terrains.erase(GetInstance()->_terrains.begin() + i);
 		}
 	}
 }
 
-void RenderManager::UpdateMeshInstanceStartIndices()
+void Bulb::RenderManager::UpdateMeshInstanceStartIndices()
 {
 	int indexStack = 0;
-	auto meshes = RESOURCE->GetByType<Mesh>();
+	auto meshes = Bulb::ResourceManager::GetByType<Mesh>();
 	_meshInstanceStartIndex.clear();
 	_meshInstanceStartIndex.resize(meshes.size(), 0);
 	for (auto& meshPair : meshes) {
@@ -670,33 +670,33 @@ void RenderManager::UpdateMeshInstanceStartIndices()
 }
 
 // �̻�� �޽� ������ Ȯ�ο� �޼ҵ�
-void RenderManager::RefreshMeshRenderCheckMap()
+void Bulb::RenderManager::RefreshMeshRenderCheckMap()
 {
-	int meshCount = _meshRenderCheckMap.size();
-	_meshRenderCheckMap.clear();
-	_meshRenderCheckMap.resize(meshCount, false);
+	int meshCount = GetInstance()->_meshRenderCheckMap.size();
+	GetInstance()->_meshRenderCheckMap.clear();
+	GetInstance()->_meshRenderCheckMap.resize(meshCount, false);
 }
 
-void RenderManager::RefreshMeshShadowRenderCheckMap()
+void Bulb::RenderManager::RefreshMeshShadowRenderCheckMap()
 {
-	int meshCount = _meshShadowRenderCheckMap.size();
-	_meshShadowRenderCheckMap.clear();
-	_meshShadowRenderCheckMap.resize(meshCount, false);
+	int meshCount = GetInstance()->_meshShadowRenderCheckMap.size();
+	GetInstance()->_meshShadowRenderCheckMap.clear();
+	GetInstance()->_meshShadowRenderCheckMap.resize(meshCount, false);
 }
 
 #pragma region Build_Render_Components
 
-void RenderManager::BuildPSO(string name, D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc)
+void Bulb::RenderManager::BuildPSO(string name, D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc)
 {
 	ThrowIfFailed(GRAPHIC->GetDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(_PSOs[name].GetAddressOf())));
 }
 
-void RenderManager::BuildPSO(string name, D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc)
+void Bulb::RenderManager::BuildPSO(string name, D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc)
 {
 	ThrowIfFailed(GRAPHIC->GetDevice()->CreateComputePipelineState(&psoDesc, IID_PPV_ARGS(_PSOs[name].GetAddressOf())));
 }
 
-void RenderManager::BuildRootSignature()
+void Bulb::RenderManager::BuildRootSignature()
 {
 	// Common
 	CD3DX12_DESCRIPTOR_RANGE matTable;
@@ -921,7 +921,7 @@ void RenderManager::BuildRootSignature()
 	}
 }
 
-void RenderManager::BuildInputLayout()
+void Bulb::RenderManager::BuildInputLayout()
 {
 	_solidInputLayout =
 	{
@@ -948,7 +948,7 @@ void RenderManager::BuildInputLayout()
 	};
 }
 
-void RenderManager::BuildPSOs()
+void Bulb::RenderManager::BuildPSOs()
 {
 	// Default Layout
 	auto opaqueSolid = CreatePSODesc(_solidInputLayout, _rootSignatureDefault.Get(), SHADER_VERTEX_DEFAULT, SHADER_PIXEL_DEFAULT);
@@ -1142,7 +1142,7 @@ void RenderManager::BuildPSOs()
 	SetDefaultPSO();
 }
 
-void RenderManager::SetStateCommon(ID3D12GraphicsCommandList* cmdList)
+void Bulb::RenderManager::SetStateCommon(ID3D12GraphicsCommandList* cmdList)
 {
 	auto srvHeap = GRAPHIC->GetSRVHeap();
 	UINT srvDescSize = GRAPHIC->GetCBVSRVDescriptorSize();
@@ -1177,7 +1177,7 @@ void RenderManager::SetStateCommon(ID3D12GraphicsCommandList* cmdList)
 	cmdList->SetGraphicsRootConstantBufferView(ROOT_PARAM_CAMERA_CB, _currFrameResource->cameraCB->GetResource()->GetGPUVirtualAddress());
 }
 
-int RenderManager::SetStateDefault(ID3D12GraphicsCommandList* cmdList)
+int Bulb::RenderManager::SetStateDefault(ID3D12GraphicsCommandList* cmdList)
 {
 	cmdList->SetGraphicsRootSignature(_rootSignatureDefault.Get());
 
@@ -1193,7 +1193,7 @@ int RenderManager::SetStateDefault(ID3D12GraphicsCommandList* cmdList)
 	return RENDERSTATE_DEFAULT;
 }
 
-int RenderManager::SetStateTerrain(ID3D12GraphicsCommandList* cmdList)
+int Bulb::RenderManager::SetStateTerrain(ID3D12GraphicsCommandList* cmdList)
 {
 	cmdList->SetGraphicsRootSignature(_rootSignatureTerrain.Get());
 
@@ -1205,7 +1205,7 @@ int RenderManager::SetStateTerrain(ID3D12GraphicsCommandList* cmdList)
 	return RENDERSTATE_TERRAIN;
 }
 
-int RenderManager::SetStateParticle(ID3D12GraphicsCommandList* cmdList)
+int Bulb::RenderManager::SetStateParticle(ID3D12GraphicsCommandList* cmdList)
 {
 	cmdList->SetGraphicsRootSignature(_rootSignatureParticle.Get());
 	cmdList->SetComputeRootSignature(_rootSignatureParticle.Get());
@@ -1219,14 +1219,14 @@ int RenderManager::SetStateParticle(ID3D12GraphicsCommandList* cmdList)
 	return RENDERSTATE_PARTICLE;
 }
 
-int RenderManager::SetStateUI(ID3D12GraphicsCommandList* cmdList)
+int Bulb::RenderManager::SetStateUI(ID3D12GraphicsCommandList* cmdList)
 {
 	cmdList->SetGraphicsRootSignature(_rootSignatureUI.Get());
 
 	SetStateCommon(cmdList);
 
 	CD3DX12_GPU_DESCRIPTOR_HANDLE uiInstances(GRAPHIC->GetSRVHeap()->GetGPUDescriptorHandleForHeapStart());
-	uiInstances.Offset(UI->GetUIBufferSRVIndex(), GRAPHIC->GetCBVSRVDescriptorSize());
+	uiInstances.Offset(Bulb::UIManager::GetUIBufferSRVIndex(), GRAPHIC->GetCBVSRVDescriptorSize());
 	cmdList->SetGraphicsRootDescriptorTable(ROOT_PARAM_UI_SB, uiInstances);
 
 	return RENDERSTATE_UI;
@@ -1235,7 +1235,7 @@ int RenderManager::SetStateUI(ID3D12GraphicsCommandList* cmdList)
 #pragma endregion
 
 
-std::array<const CD3DX12_STATIC_SAMPLER_DESC, STATIC_SAMPLER_COUNT> RenderManager::GetStaticSamplers()
+std::array<const CD3DX12_STATIC_SAMPLER_DESC, STATIC_SAMPLER_COUNT> Bulb::RenderManager::GetStaticSamplers()
 {
 	// Applications usually only need a handful of samplers.  So just define them all up front
 	// and keep them available as part of the root signature.  

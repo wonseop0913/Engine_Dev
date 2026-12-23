@@ -3,7 +3,7 @@
 
 class BULB_API UIPanel :  public UIRenderable
 {
-	friend class UIManager;
+	friend class Bulb::UIManager;
 public:
 	UIPanel();
 	virtual ~UIPanel();

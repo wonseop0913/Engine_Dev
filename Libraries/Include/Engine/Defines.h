@@ -1,33 +1,38 @@
 #pragma once
 
+class BulbApplication;
+class Graphic;
+
+namespace Bulb {
+	class ResourceManager;
+	class RenderManager;
+	class InputManager;
+	class EngineStatusManager;
+	class PhysicsManager;
+	class ParticleManager;
+	class SkeletonManager;
+	class ThreadManager;
+	class AnimationManager;
+	class UIManager;
+	class SceneManager;
+	class SoundManager;
+	class EditorManager;
+	class EditorGUIManager;
+}
+
 #define GET_SINGLE(classname)		classname::GetInstance()
 
 #ifndef ReleaseCom
 #define ReleaseCom(x) { if (x) { x->Release(); x = 0; } }
 #endif
 
-#define DEBUG		GET_SINGLE(Bulb::DebugManager)
 #define APP			GET_SINGLE(BulbApplication)
 #define GRAPHIC		GET_SINGLE(Graphic)
 #define TIME		GET_SINGLE(GameTimer)
-#define RESOURCE	GET_SINGLE(ResourceManager)
-#define RENDER		GET_SINGLE(RenderManager)
-#define INPUTM		GET_SINGLE(InputManager)
-#define ENGINESTAT	GET_SINGLE(EngineStatusManager)
-#define PHYSICS		GET_SINGLE(PhysicsManager)
-#define PARTICLE	GET_SINGLE(ParticleManager)
-#define SKELETON	GET_SINGLE(SkeletonManager)
-#define THREAD		GET_SINGLE(ThreadManager)
-#define ANIMATION	GET_SINGLE(AnimationManager)
-#define UI			GET_SINGLE(UIManager)
-#define SCENE		GET_SINGLE(SceneManager)
-#define SOUND		GET_SINGLE(SoundManager)
 
 #define FILEIO		GET_SINGLE(FileIOUtil)
 
 #ifdef BULB_EDITOR
-#define EDITOR		GET_SINGLE(EditorManager)
-#define EDITORGUI	GET_SINGLE(EditorGUIManager)
 #endif
 
 

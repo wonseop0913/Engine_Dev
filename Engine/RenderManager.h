@@ -130,11 +130,13 @@
 
 #define		TEX_PATH_IBLBRDFLUT		L"..\\Resources\\Textures\\EngineDefault\\ibl_brdf_lut.png"
 
+namespace Bulb {
 class BULB_API RenderManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	RenderManager() = default;
 	~RenderManager();
 
@@ -148,86 +150,85 @@ public:
 	RenderManager& operator=(const RenderManager& rhs) = delete;
 
 	static RenderManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
 	void InitializeOnRuntime();
 
-	const ComPtr<ID3D12PipelineState>& GetCurrPSO() { return _currPSO; }
+	static const ComPtr<ID3D12PipelineState>& GetCurrPSO() { return GetInstance()->_currPSO; }
 
 	// Create PSO Descriptor
-	D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePSODesc(vector<D3D12_INPUT_ELEMENT_DESC>& inputLayout, ID3D12RootSignature* rootSignature, wstring vsName = L"", wstring psName = L"", wstring dsName = L"", wstring hsName = L"", wstring gsName = L"");
+	static D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePSODesc(vector<D3D12_INPUT_ELEMENT_DESC>& inputLayout, ID3D12RootSignature* rootSignature, wstring vsName = L"", wstring psName = L"", wstring dsName = L"", wstring hsName = L"", wstring gsName = L"");
 	
 	// Create PSO Descriptor without InputLayout
-	D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePSODesc(ID3D12RootSignature* rootSignature, wstring vsName = L"", wstring psName = L"", wstring dsName = L"", wstring hsName = L"", wstring gsName = L"");
+	static D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePSODesc(ID3D12RootSignature* rootSignature, wstring vsName = L"", wstring psName = L"", wstring dsName = L"", wstring hsName = L"", wstring gsName = L"");
 	
 	// Create PSO Descriptor for Compute Shader
-	D3D12_COMPUTE_PIPELINE_STATE_DESC CreateCSPSODesc(ID3D12RootSignature* rootSignature, wstring csName);
+	static D3D12_COMPUTE_PIPELINE_STATE_DESC CreateCSPSODesc(ID3D12RootSignature* rootSignature, wstring csName);
 	
 	// GetPSO with PSO name string. Refactoring on plan
-	const ComPtr<ID3D12PipelineState>& GetPSO(string name) { return _PSOs[name]; }
+	static const ComPtr<ID3D12PipelineState>& GetPSO(string name) { return GetInstance()->_PSOs[name]; }
 	
-	void SetCurrPSO(string name);
-	void SetDefaultPSO();
-	void UpdateObjectPSO(shared_ptr<GameObject> obj, string targetPSO);
-	UINT GetPSOIndex(string name);
+	static void SetCurrPSO(string name);
+	static void SetDefaultPSO();
+	static void UpdateObjectPSO(shared_ptr<GameObject> obj, string targetPSO);
+	static UINT GetPSOIndex(string name);
 
 	void BuildFrameResources();
-	int GetNumFrameResources() { return _numFrameResources; }
+	static int GetNumFrameResources() { return _numFrameResources; }
 
-	shared_ptr<GameObject> AddGameObject(shared_ptr<GameObject> obj);
+	static shared_ptr<GameObject> AddGameObject(shared_ptr<GameObject> obj);
 
-	void DeleteGameobject(shared_ptr<GameObject> obj);
+	static void DeleteGameobject(shared_ptr<GameObject> obj);
 
-	const vector<shared_ptr<GameObject>>& GetObjects() { return _objects; }
+	static const vector<shared_ptr<GameObject>>& GetObjects() { return GetInstance()->_objects; }
 
 	// Returns the object that matches the name for the first
-	shared_ptr<GameObject> GetObject(string objName);
+	static shared_ptr<GameObject> GetObject(string objName);
 
 	// Returns the object that matches the tag for the first
-	shared_ptr<GameObject> GetObjectWithTag(string tag);
+	static shared_ptr<GameObject> GetObjectWithTag(string tag);
 
-	vector<shared_ptr<Light>>& GetLights() { return _lights; }
-	void AddLight(shared_ptr<Light> light) { _lights.push_back(light); }
-	void DeleteLight(shared_ptr<Light> light);
+	static vector<shared_ptr<Light>>& GetLights() { return GetInstance()->_lights; }
+	static void AddLight(shared_ptr<Light> light) { GetInstance()->_lights.push_back(light); }
+	static void DeleteLight(shared_ptr<Light> light);
 
-	void AddTerrain(shared_ptr<Terrain> terrain) { _terrains.push_back(terrain); }
-	void DeleteTerrain(shared_ptr<Terrain> terrain);
+	static void AddTerrain(shared_ptr<Terrain> terrain) { GetInstance()->_terrains.push_back(terrain); }
+	static void DeleteTerrain(shared_ptr<Terrain> terrain);
 
-	int GetSkyboxTexSRVHeapIndex() { return _skyboxTexSrvHeapIndex; }
-	void SetSkyboxTexture(shared_ptr<Texture> tex) {
-		_skyboxTexture = tex;
-		_skyboxTexSrvHeapIndex = _skyboxTexture != nullptr ? _skyboxTexture->GetSRVHeapIndex() : -1;
+	static int GetSkyboxTexSRVHeapIndex() { return GetInstance()->_skyboxTexSrvHeapIndex; }
+	static void SetSkyboxTexture(shared_ptr<Texture> tex) {
+		GetInstance()->_skyboxTexture = tex;
+		GetInstance()->_skyboxTexSrvHeapIndex = GetInstance()->_skyboxTexture != nullptr ? GetInstance()->_skyboxTexture->GetSRVHeapIndex() : -1;
 	}
-	shared_ptr<Texture> GetSkyboxTexture() { return _skyboxTexture; }
+	static shared_ptr<Texture> GetSkyboxTexture() { return GetInstance()->_skyboxTexture; }
 
-	const ShadowMap* GetShadowMap() { return _shadowMap.get(); }
+	static const ShadowMap* GetShadowMap() { return GetInstance()->_shadowMap.get(); }
 
-	void AddMeshInfo(int id) {
-		while (_meshInstanceStartIndex.size() <= id)
-			_meshInstanceStartIndex.push_back(0);
-		while (_meshRenderCheckMap.size() <= id) {
-			_meshRenderCheckMap.push_back(false);
-			_meshShadowRenderCheckMap.push_back(false);
+	static void AddMeshInfo(int id) {
+		while (GetInstance()->_meshInstanceStartIndex.size() <= id)
+			GetInstance()->_meshInstanceStartIndex.push_back(0);
+		while (GetInstance()->_meshRenderCheckMap.size() <= id) {
+			GetInstance()->_meshRenderCheckMap.push_back(false);
+			GetInstance()->_meshShadowRenderCheckMap.push_back(false);
 		}
 	}
 
 	void UpdateMeshInstanceStartIndices();
-	UINT GetMeshInstanceStartIndex(const shared_ptr<Mesh>& mesh) { return _meshInstanceStartIndex[mesh->GetID()]; }
+	static UINT GetMeshInstanceStartIndex(const shared_ptr<Mesh>& mesh) { return GetInstance()->_meshInstanceStartIndex[mesh->GetID()]; }
 
-	void RefreshMeshRenderCheckMap();
-	void RefreshMeshShadowRenderCheckMap();
+	static void RefreshMeshRenderCheckMap();
+	static void RefreshMeshShadowRenderCheckMap();
 
 	// Returns whether mesh rendered or not
-	bool CheckMeshRender(const shared_ptr<Mesh>& mesh) { return _meshRenderCheckMap[mesh->GetID()]; }
-	bool CheckMeshShadowRender(const shared_ptr<Mesh>& mesh) { return _meshShadowRenderCheckMap[mesh->GetID()]; }
+	static bool CheckMeshRender(const shared_ptr<Mesh>& mesh) { return GetInstance()->_meshRenderCheckMap[mesh->GetID()]; }
+	static bool CheckMeshShadowRender(const shared_ptr<Mesh>& mesh) { return GetInstance()->_meshShadowRenderCheckMap[mesh->GetID()]; }
 
-	void SetMeshRenderCheckValue(const shared_ptr<Mesh>& mesh) { _meshRenderCheckMap[mesh->GetID()] = true; }
-	void SetMeshShadowRenderCheckValue(const shared_ptr<Mesh>& mesh) { _meshShadowRenderCheckMap[mesh->GetID()] = true; }
+	static void SetMeshRenderCheckValue(const shared_ptr<Mesh>& mesh) { GetInstance()->_meshRenderCheckMap[mesh->GetID()] = true; }
+	static void SetMeshShadowRenderCheckValue(const shared_ptr<Mesh>& mesh) { GetInstance()->_meshShadowRenderCheckMap[mesh->GetID()] = true; }
 
-	bool IsDestructorRunning() { return _isDestructorRunning; }
+	static bool IsDestructorRunning() { return GetInstance()->_isDestructorRunning; }
 
-	float GetIBLFactor() { return _iblFactor; }
-	void SetIBLFactor(float value) { _iblFactor = value; }
+	static float GetIBLFactor() { return GetInstance()->_iblFactor; }
+	static void SetIBLFactor(float value) { GetInstance()->_iblFactor = value; }
 
 private:
 	void BuildPSO(string name, D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc);
@@ -298,3 +299,5 @@ private:
 	bool _isDestructorRunning = false;
 };
 
+
+}

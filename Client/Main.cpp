@@ -18,7 +18,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	string startSceneName = FILEIO->ReadINI("Common", "StartScene", "./ClientSetting.ini");
 	//string startSceneName = "none";
 	if (startSceneName != "none") {
-		SCENE->LoadScene(startSceneName);
+		Bulb::SceneManager::LoadScene(startSceneName);
 
 		APP->SetAppInst(hInstance, desc);
 

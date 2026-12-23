@@ -1,10 +1,12 @@
 #pragma once
 
+namespace Bulb {
 class BULB_API SceneManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	SceneManager() = default;
 	~SceneManager();
 
@@ -13,22 +15,21 @@ private:
 
 	void InitializeScene();
 
-	void ReadGameObjectData(XMLElement* objsElem, shared_ptr<GameObject> parent);
-	void WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObject> go);
+	void ReadGameObjectData(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> parent);
+	void WriteGameObjectData(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> go);
 
 public:
 	SceneManager(const SceneManager& rhs) = delete;
 	SceneManager& operator=(const SceneManager& rhs) = delete;
 
 	static SceneManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	void LoadScene();
-	void LoadScene(string sceneName, bool isFullPath = false);
-	void LoadSceneOnRender(string scenePath);
+	static void LoadScene();
+	static void LoadScene(string sceneName, bool isFullPath = false);
+	static void LoadSceneOnRender(string scenePath);
 
-	void SaveScene(bool saveAs = false);
-	void SaveScene(string scenePath, bool isFullPath = false);
+	static void SaveScene(bool saveAs = false);
+	static void SaveScene(string scenePath, bool isFullPath = false);
 
 private:
 	static SceneManager* s_instance;
@@ -41,3 +42,5 @@ private:
 	string _queuedScenePath = "";
 };
 
+
+}

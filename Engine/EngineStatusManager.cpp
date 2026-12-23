@@ -1,16 +1,16 @@
 #include "pch.h"
 #include "EngineStatusManager.h"
 
-EngineStatusManager* EngineStatusManager::s_instance = nullptr;
+Bulb::EngineStatusManager* Bulb::EngineStatusManager::s_instance = nullptr;
 
-EngineStatusManager* EngineStatusManager::GetInstance()
+Bulb::EngineStatusManager* Bulb::EngineStatusManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new EngineStatusManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult EngineStatusManager::Delete()
+Bulb::ProcessResult Bulb::EngineStatusManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -20,7 +20,7 @@ Bulb::ProcessResult EngineStatusManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void EngineStatusManager::Update()
+void Bulb::EngineStatusManager::Update()
 {
 	_frameCount += 1;
 	if (TIME->TotalTime() - _timeElapsed >= 1.0f)
@@ -42,31 +42,31 @@ void EngineStatusManager::Update()
 	}
 }
 
-string EngineStatusManager::GetFrameCountString()
+string Bulb::EngineStatusManager::GetFrameCountString()
 {
-	return to_string(_currentFrameCount);
+	return to_string(GetInstance()->_currentFrameCount);
 }
 
-string EngineStatusManager::GetMaxFrameCountString()
+string Bulb::EngineStatusManager::GetMaxFrameCountString()
 {
 	stringstream ss;
-	ss << fixed << setprecision(1) << _maxFrameCount;
+	ss << fixed << setprecision(1) << GetInstance()->_maxFrameCount;
 
 	return ss.str();
 }
 
-string EngineStatusManager::GetMinFrameCountString()
+string Bulb::EngineStatusManager::GetMinFrameCountString()
 {
 	stringstream ss;
-	ss << fixed << setprecision(1) << _minFrameCount;
+	ss << fixed << setprecision(1) << GetInstance()->_minFrameCount;
 
 	return ss.str();
 }
 
-string EngineStatusManager::GetAverageFrameCountString()
+string Bulb::EngineStatusManager::GetAverageFrameCountString()
 {
 	stringstream ss;
-	float value = round(_averageFrameCount * 10.0f) * 0.1f;
+	float value = round(GetInstance()->_averageFrameCount * 10.0f) * 0.1f;
 	ss << fixed << setprecision(1) << value;
 
 	return ss.str();

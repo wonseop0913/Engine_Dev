@@ -1,13 +1,12 @@
 #pragma once
 
+namespace Bulb {
 class BULB_API EditorManager
 {
-	friend class BulbApplication;
-	friend class Graphic;
+	friend class ::BulbApplication;
+	friend class ::Graphic;
 
 public:
-	EditorManager() = default;
-	~EditorManager();
 
 	void Init();
 	void Render(ID3D12GraphicsCommandList* cmdList);
@@ -17,29 +16,32 @@ public:
 	EditorManager& operator=(const EditorManager& rhs) = delete;
 
 	static EditorManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	void Play();
-	void Stop();
+	static void Play();
+	static void Stop();
 
-	bool IsOnPlay() { return _isOnPlay; }
+	static bool IsOnPlay() { return GetInstance()->_isOnPlay; }
 
-	void SetEditorWindowText(string text);
+	static void SetEditorWindowText(string text);
 
-	void LoadMeshes();
-	void LoadPrefabs();
+	static void LoadMeshes();
+	static void LoadPrefabs();
 
-	shared_ptr<EditorCamera> GetEditorCamera() { return _editorCamera; }
+	static shared_ptr<EditorCamera> GetEditorCamera() { return GetInstance()->_editorCamera; }
 
-	const vector<string>& GetPrefabList() { return _prefabDirectories; }
+	static const vector<string>& GetPrefabList() { return GetInstance()->_prefabDirectories; }
 
-	ID3D12Resource* GetOutlineRenderTarget() { return _outlineRenderTarget.Get(); }
+	static ID3D12Resource* GetOutlineRenderTarget() { return GetInstance()->_outlineRenderTarget.Get(); }
 
-	D3D12_CPU_DESCRIPTOR_HANDLE GetRTV() const { return _rtvHandle; }
-	D3D12_GPU_DESCRIPTOR_HANDLE GetSRV() const { return _srvHandle; }
-	UINT GetSRVIndex() const { return _srvHeapIndex; }
+	static D3D12_CPU_DESCRIPTOR_HANDLE GetRTV()  { return GetInstance()->_rtvHandle; }
+	static D3D12_GPU_DESCRIPTOR_HANDLE GetSRV()  { return GetInstance()->_srvHandle; }
+	static UINT GetSRVIndex()  { return GetInstance()->_srvHeapIndex; }
 
 private:
+	EditorManager() = default;
+	~EditorManager();
+
+	static Bulb::ProcessResult Delete();
 	void BuildSRV();
 	void BuildResource();
 	void RestoreObjectComponents(shared_ptr<GameObject> go, GameObjectSnapshot objectSnapshot);
@@ -68,3 +70,5 @@ private:
 	UINT _srvHeapIndex = 0;
 };
 
+
+}

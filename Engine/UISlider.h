@@ -3,7 +3,7 @@
 
 class BULB_API UISlider : public UIElement
 {
-	friend class UIManager;
+	friend class Bulb::UIManager;
 public:
 	UISlider();
 	~UISlider();

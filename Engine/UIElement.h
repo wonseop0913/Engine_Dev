@@ -2,7 +2,7 @@
 
 class BULB_API UIElement : public enable_shared_from_this<UIElement>
 {
-	friend class UIManager;
+	friend class Bulb::UIManager;
 protected:
 	UIElement(UIType type);
 	UIElement(UINT type);

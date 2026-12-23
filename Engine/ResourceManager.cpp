@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "ResourceManager.h"
 
-ResourceManager* ResourceManager::s_instance = nullptr;
+Bulb::ResourceManager* Bulb::ResourceManager::s_instance = nullptr;
 
-ResourceManager::~ResourceManager()
+Bulb::ResourceManager::~ResourceManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - ResourceManager\n";
@@ -16,14 +16,14 @@ ResourceManager::~ResourceManager()
 	}
 }
 
-ResourceManager* ResourceManager::GetInstance()
+Bulb::ResourceManager* Bulb::ResourceManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new ResourceManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult ResourceManager::Delete()
+Bulb::ProcessResult Bulb::ResourceManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -33,7 +33,7 @@ Bulb::ProcessResult ResourceManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void ResourceManager::Init()
+void Bulb::ResourceManager::Init()
 {
 	//==========Shader==========
 	D3D_SHADER_MACRO skinnedDefines[] =
@@ -143,12 +143,12 @@ void ResourceManager::Init()
 	Add<Mesh>(DEFAULT_MESH_SKYBOX, skyboxSphereMesh);
 }
 
-bool ResourceManager::CheckResourceExists(const string& filePath)
+bool Bulb::ResourceManager::CheckResourceExists(const string& filePath)
 {
-	return _resourcePaths.find(filePath) != _resourcePaths.end();
+	return GetInstance()->_resourcePaths.find(filePath) != GetInstance()->_resourcePaths.end();
 }
 
-void ResourceManager::SaveMesh(shared_ptr<Mesh> mesh, const string& filePath)
+void Bulb::ResourceManager::SaveMesh(shared_ptr<Mesh> mesh, const string& filePath)
 {
 	string finalPath = filePath == "" ? mesh->GetName() : filePath;
 	mesh->SetPath(RESOURCE_PATH_MESH + finalPath + BULB_EXT_MESH);
@@ -178,7 +178,7 @@ void ResourceManager::SaveMesh(shared_ptr<Mesh> mesh, const string& filePath)
 	CloseHandle(fileHandle);
 }
 
-void ResourceManager::SaveAnimation(shared_ptr<Animation> animation, const string& filePath)
+void Bulb::ResourceManager::SaveAnimation(shared_ptr<Animation> animation, const string& filePath)
 {
 	string finalPath = filePath == "" ? animation->GetName() : filePath;
 	animation->SetPath(RESOURCE_PATH_ANIMATION + finalPath + BULB_EXT_ANIMATION);
@@ -208,7 +208,7 @@ void ResourceManager::SaveAnimation(shared_ptr<Animation> animation, const strin
 	CloseHandle(fileHandle);
 }
 
-void ResourceManager::SaveBone(map<string, BoneData> bones, const string& boneName, const string& filePath)
+void Bulb::ResourceManager::SaveBone(map<string, BoneData> bones, const string& boneName, const string& filePath)
 {
 	string finalPath = filePath == "" ? boneName : filePath;
 	HANDLE fileHandle = FILEIO->CreateFileHandle<BoneData>(finalPath);
@@ -227,7 +227,7 @@ void ResourceManager::SaveBone(map<string, BoneData> bones, const string& boneNa
 	CloseHandle(fileHandle);
 }
 
-void ResourceManager::SavePrefab(shared_ptr<GameObject> prefabObject, const string& filePath)
+void Bulb::ResourceManager::SavePrefab(shared_ptr<GameObject> prefabObject, const string& filePath)
 {
 	vector<shared_ptr<Transform>> allObjects;
 	allObjects.push_back(prefabObject->GetTransform());
@@ -240,11 +240,11 @@ void ResourceManager::SavePrefab(shared_ptr<GameObject> prefabObject, const stri
 	HANDLE fileHandle = FILEIO->CreateFileHandle<GameObject>(prefabObject->GetName());
 	
 	FILEIO->WriteToFile(fileHandle, (UINT32)allObjects.size());
-	SavePrefabRecursive(fileHandle, prefabObject, -1, prefabObject->GetName());
+	GetInstance()->SavePrefabRecursive(fileHandle, prefabObject, -1, prefabObject->GetName());
 	CloseHandle(fileHandle);
 }
 
-void ResourceManager::SavePrefabRecursive(HANDLE fileHandle, shared_ptr<GameObject> object, int parentIdx, const string& prefabName)
+void Bulb::ResourceManager::SavePrefabRecursive(HANDLE fileHandle, shared_ptr<GameObject> object, int parentIdx, const string& prefabName)
 {
 	static int objectIdx = 0;
 	if (parentIdx == -1)
@@ -342,23 +342,23 @@ void ResourceManager::SavePrefabRecursive(HANDLE fileHandle, shared_ptr<GameObje
 	}
 }
 
-void ResourceManager::SavePrefabXML(shared_ptr<GameObject> prefabObject, const string& filePath)
+void Bulb::ResourceManager::SavePrefabXML(shared_ptr<GameObject> prefabObject, const string& filePath)
 {
 	filesystem::path savePath(filePath + prefabObject->GetName() + ".xml");
 
 	tinyxml2::XMLDocument doc;
-	XMLElement* prefabElem = doc.NewElement("Prefab");
+	tinyxml2::XMLElement* prefabElem = doc.NewElement("Prefab");
 	doc.InsertFirstChild(prefabElem);
 
 	prefabElem->SetAttribute("Name", prefabObject->GetName().c_str());
 	prefabElem->SetAttribute("PSO", prefabObject->GetPSOName().c_str());
 	prefabElem->SetAttribute("Tag", prefabObject->GetTag().c_str());
 
-	XMLElement* compsElem = prefabElem->InsertNewChildElement("Components");
+	tinyxml2::XMLElement* compsElem = prefabElem->InsertNewChildElement("Components");
 	auto& componentsArr = prefabObject->GetAllComponents();
 	for (auto& componentsVec : componentsArr) {
 		for (auto& component : componentsVec) {
-			XMLElement* compElem = compsElem->InsertNewChildElement("Component");
+			tinyxml2::XMLElement* compElem = compsElem->InsertNewChildElement("Component");
 			component->SaveXML(compElem);
 		}
 	}
@@ -366,28 +366,28 @@ void ResourceManager::SavePrefabXML(shared_ptr<GameObject> prefabObject, const s
 	shared_ptr<Transform> transform = prefabObject->GetTransform();
 	auto& childs = transform->GetChilds();
 	if (childs.size() > 0) {
-		XMLElement* childsElem = prefabElem->InsertNewChildElement("GameObjects");
+		tinyxml2::XMLElement* childsElem = prefabElem->InsertNewChildElement("GameObjects");
 		for (int i = 0; i < childs.size(); ++i) {
-			SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject());
+			GetInstance()->SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject());
 		}
 	}
 
 	doc.SaveFile(savePath.string().c_str());
 }
 
-void ResourceManager::SavePrefabXMLRecursive(XMLElement* objsElem, shared_ptr<GameObject> object)
+void Bulb::ResourceManager::SavePrefabXMLRecursive(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> object)
 {
-	XMLElement* objElem = objsElem->InsertNewChildElement("GameObject");
+	tinyxml2::XMLElement* objElem = objsElem->InsertNewChildElement("GameObject");
 
 	objElem->SetAttribute("Name", object->GetName().c_str());
 	objElem->SetAttribute("PSO", object->GetPSOName().c_str());
 	objElem->SetAttribute("Tag", object->GetTag().c_str());
 
-	XMLElement* compsElem = objElem->InsertNewChildElement("Components");
+	tinyxml2::XMLElement* compsElem = objElem->InsertNewChildElement("Components");
 	auto& componentsArr = object->GetAllComponents();
 	for (auto& componentsVec : componentsArr) {
 		for (auto& component : componentsVec) {
-			XMLElement* compElem = compsElem->InsertNewChildElement("Component");
+			tinyxml2::XMLElement* compElem = compsElem->InsertNewChildElement("Component");
 			component->SaveXML(compElem);
 		}
 	}
@@ -395,16 +395,16 @@ void ResourceManager::SavePrefabXMLRecursive(XMLElement* objsElem, shared_ptr<Ga
 	shared_ptr<Transform> transform = object->GetTransform();
 	auto& childs = transform->GetChilds();
 	if (childs.size() > 0) {
-		XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
+		tinyxml2::XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
 		for (int i = 0; i < childs.size(); ++i) {
 			SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject());
 		}
 	}
 }
 
-void ResourceManager::LoadPrefabXMLRecursive(XMLElement* objsElem, shared_ptr<GameObject> parent)
+void Bulb::ResourceManager::LoadPrefabXMLRecursive(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> parent)
 {
-	XMLElement* objElem = objsElem->FirstChildElement("GameObject");
+	tinyxml2::XMLElement* objElem = objsElem->FirstChildElement("GameObject");
 
 	while (objElem) {
 		shared_ptr<GameObject> go;
@@ -427,9 +427,9 @@ void ResourceManager::LoadPrefabXMLRecursive(XMLElement* objsElem, shared_ptr<Ga
 		if (tag != 0) go->SetTag(tag);
 
 		// Component
-		XMLElement* componentsElem = objElem->FirstChildElement("Components");
+		tinyxml2::XMLElement* componentsElem = objElem->FirstChildElement("Components");
 		if (componentsElem != nullptr) {
-			XMLElement* compElem = componentsElem->FirstChildElement("Component");
+			tinyxml2::XMLElement* compElem = componentsElem->FirstChildElement("Component");
 
 			while (compElem) {
 				string componentType = compElem->Attribute("ComponentType");
@@ -443,7 +443,7 @@ void ResourceManager::LoadPrefabXMLRecursive(XMLElement* objsElem, shared_ptr<Ga
 		}
 
 		// Child Objects
-		XMLElement* childsElem = objElem->FirstChildElement("GameObjects");
+		tinyxml2::XMLElement* childsElem = objElem->FirstChildElement("GameObjects");
 		if (childsElem != nullptr) {
 			LoadPrefabXMLRecursive(childsElem, go);
 		}
@@ -456,14 +456,14 @@ void ResourceManager::LoadPrefabXMLRecursive(XMLElement* objsElem, shared_ptr<Ga
 	}
 }
 
-shared_ptr<Mesh> ResourceManager::LoadMesh(const string& filePath)
+shared_ptr<Mesh> Bulb::ResourceManager::LoadMesh(const string& filePath)
 {
 	string meshName = filePath.substr(filePath.find_last_of("\\") + 1, filePath.length());
 	meshName = meshName.substr(0, meshName.find_last_of('.'));
 
 	// 좀 더 개선할 수 있을 것 같음. 나머지 리소스들도 다.
-	if (RESOURCE->CheckResourceExists(filePath)) {
-		return RESOURCE->Get<Mesh>(Utils::ToWString(filePath));
+	if (Bulb::ResourceManager::CheckResourceExists(filePath)) {
+		return Bulb::ResourceManager::Get<Mesh>(Utils::ToWString(filePath));
 	}
 
 	HANDLE fileHandle = FILEIO->CreateFileHandle<Mesh>(filePath, false);
@@ -492,21 +492,21 @@ shared_ptr<Mesh> ResourceManager::LoadMesh(const string& filePath)
 	shared_ptr<Mesh> loadedMesh = make_shared<Mesh>(geometry);
 	loadedMesh->SetName(meshName);
 	loadedMesh->SetPath(filePath);
-	loadedMesh->SetMaterial(RESOURCE->Get<Material>(Utils::ToWString(matPath)));
+	loadedMesh->SetMaterial(Bulb::ResourceManager::Get<Material>(Utils::ToWString(matPath)));
 
 	Add<Mesh>(loadedMesh->GetPathW(), loadedMesh);
 
 	return loadedMesh;
 }
 
-shared_ptr<Animation> ResourceManager::LoadAnimation(const string& filePath)
+shared_ptr<Animation> Bulb::ResourceManager::LoadAnimation(const string& filePath)
 {
 	string animName;
 	animName = filePath.substr(filePath.find_last_of("\\") + 1, filePath.length());
 	animName = animName.substr(0, animName.find_last_of('.'));
 
-	if (RESOURCE->CheckResourceExists(filePath)) {
-		return RESOURCE->Get<Animation>(Utils::ToWString(animName));
+	if (Bulb::ResourceManager::CheckResourceExists(filePath)) {
+		return Bulb::ResourceManager::Get<Animation>(Utils::ToWString(animName));
 	}
 
 	HANDLE fileHandle = FILEIO->CreateFileHandle<Animation>(filePath, false);
@@ -553,7 +553,7 @@ shared_ptr<Animation> ResourceManager::LoadAnimation(const string& filePath)
 	return loadedAnimation;
 }
 
-map<string, BoneData> ResourceManager::LoadBone(const string& filePath)
+map<string, BoneData> Bulb::ResourceManager::LoadBone(const string& filePath)
 {
 	map<string, BoneData> boneData;
 
@@ -581,7 +581,7 @@ map<string, BoneData> ResourceManager::LoadBone(const string& filePath)
 	return boneData;
 }
 
-vector<shared_ptr<GameObject>> ResourceManager::LoadPrefab(const string& filePath, bool isLegacyComponent)
+vector<shared_ptr<GameObject>> Bulb::ResourceManager::LoadPrefab(const string& filePath, bool isLegacyComponent)
 {
 	HANDLE fileHandle = FILEIO->CreateFileHandle<GameObject>(filePath, false);
 	if (fileHandle == INVALID_HANDLE_VALUE)
@@ -638,7 +638,7 @@ vector<shared_ptr<GameObject>> ResourceManager::LoadPrefab(const string& filePat
 
 					string matName;
 					FILEIO->ReadFileData(fileHandle, matName);
-					meshRenderer->SetMaterial(RESOURCE->Get<Material>(Utils::ToWString(matName)));
+					meshRenderer->SetMaterial(Bulb::ResourceManager::Get<Material>(Utils::ToWString(matName)));
 
 					break;
 				}
@@ -654,7 +654,7 @@ vector<shared_ptr<GameObject>> ResourceManager::LoadPrefab(const string& filePat
 
 					string matName;
 					FILEIO->ReadFileData(fileHandle, matName);
-					meshRenderer->SetMaterial(RESOURCE->Get<Material>(Utils::ToWString(matName)));
+					meshRenderer->SetMaterial(Bulb::ResourceManager::Get<Material>(Utils::ToWString(matName)));
 
 					break;
 				}
@@ -732,14 +732,14 @@ vector<shared_ptr<GameObject>> ResourceManager::LoadPrefab(const string& filePat
 	return loadedObjects;
 }
 
-shared_ptr<GameObject> ResourceManager::LoadPrefabXML(const string& filePath)
+shared_ptr<GameObject> Bulb::ResourceManager::LoadPrefabXML(const string& filePath)
 {
 	tinyxml2::XMLDocument doc;
-	XMLError e = doc.LoadFile(filePath.c_str());
+	tinyxml2::XMLError e = doc.LoadFile(filePath.c_str());
 	if (e != XML_SUCCESS) return nullptr;
 
 	shared_ptr<GameObject> rootObj = GameObject::Instantiate();
-	XMLElement* rootElem = doc.FirstChildElement();
+	tinyxml2::XMLElement* rootElem = doc.FirstChildElement();
 
 	const char* name = rootElem->Attribute("Name");
 	if (name != 0) rootObj->SetName(name);
@@ -751,9 +751,9 @@ shared_ptr<GameObject> ResourceManager::LoadPrefabXML(const string& filePath)
 	if (tag != 0) rootObj->SetTag(tag);
 
 	// Component
-	XMLElement* componentsElem = rootElem->FirstChildElement("Components");
+	tinyxml2::XMLElement* componentsElem = rootElem->FirstChildElement("Components");
 	if (componentsElem != nullptr) {
-		XMLElement* compElem = componentsElem->FirstChildElement("Component");
+		tinyxml2::XMLElement* compElem = componentsElem->FirstChildElement("Component");
 
 		while (compElem) {
 			string componentType = compElem->Attribute("ComponentType");
@@ -769,14 +769,14 @@ shared_ptr<GameObject> ResourceManager::LoadPrefabXML(const string& filePath)
 		}
 	}
 
-	XMLElement* objsElem = rootElem->FirstChildElement("GameObjects");
+	tinyxml2::XMLElement* objsElem = rootElem->FirstChildElement("GameObjects");
 	if (objsElem != nullptr)
-		LoadPrefabXMLRecursive(objsElem, rootObj);
+		GetInstance()->LoadPrefabXMLRecursive(objsElem, rootObj);
 
 	return rootObj;
 }
 
-ComponentType ResourceManager::MapLegacyComponentType(UINT32 legacyType)
+ComponentType Bulb::ResourceManager::MapLegacyComponentType(UINT32 legacyType)
 {
 	return static_cast<ComponentType>(legacyType);
 

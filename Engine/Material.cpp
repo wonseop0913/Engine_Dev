@@ -9,7 +9,7 @@ Material::Material() : Super(ResourceType::Material)
 
 	diffuseSrvHeapIndex = 0;
 	normalSrvHeapIndex = 0;
-	numFramesDirty = RENDER->GetNumFrameResources();
+	numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 
 	ambient = { 1.0f, 1.0f, 1.0f, 1.0f };
 	diffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -30,7 +30,7 @@ Material::Material(string name, wstring textureName) : Super(ResourceType::Mater
 {
 	matSBIndex = _count++;
 	normalSrvHeapIndex = 0;
-	numFramesDirty = RENDER->GetNumFrameResources();
+	numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 	SetName(name);
 
 	ambient = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -42,7 +42,7 @@ Material::Material(string name, wstring textureName) : Super(ResourceType::Mater
 	roughness = 1.0f;
 	matTransform = MathHelper::Identity4x4();
 
-	SetDiffuse(RESOURCE->Get<Texture>(textureName));
+	SetDiffuse(Bulb::ResourceManager::Get<Texture>(textureName));
 }
 
 Material::~Material()

@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "SkeletonManager.h"
 
-SkeletonManager* SkeletonManager::s_instance = nullptr;
+Bulb::SkeletonManager* Bulb::SkeletonManager::s_instance = nullptr;
 
-SkeletonManager::~SkeletonManager()
+Bulb::SkeletonManager::~SkeletonManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - SkeletonManager\n";
@@ -13,14 +13,14 @@ SkeletonManager::~SkeletonManager()
 		s.reset();
 }
 
-SkeletonManager* SkeletonManager::GetInstance()
+Bulb::SkeletonManager* Bulb::SkeletonManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new SkeletonManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult SkeletonManager::Delete()
+Bulb::ProcessResult Bulb::SkeletonManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -30,18 +30,18 @@ Bulb::ProcessResult SkeletonManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-shared_ptr<Skeleton> SkeletonManager::LoadSkeleton(string fileName, shared_ptr<Transform> rootTransform)
+shared_ptr<Skeleton> Bulb::SkeletonManager::LoadSkeleton(string fileName, shared_ptr<Transform> rootTransform)
 {
 	shared_ptr<Skeleton> skeleton = make_shared<Skeleton>();
-	skeleton->SetBone(RESOURCE->LoadBone(fileName));
+	skeleton->SetBone(Bulb::ResourceManager::LoadBone(fileName));
 	skeleton->MapTransform(rootTransform);
-	_instancedSkeletons.push_back(skeleton);
+	GetInstance()->_instancedSkeletons.push_back(skeleton);
 	return skeleton;
 }
 
-shared_ptr<Skeleton> SkeletonManager::GetSkeleton(shared_ptr<Transform> rootTransform)
+shared_ptr<Skeleton> Bulb::SkeletonManager::GetSkeleton(shared_ptr<Transform> rootTransform)
 {
-	for (auto& skeleton : _instancedSkeletons) {
+	for (auto& skeleton : GetInstance()->_instancedSkeletons) {
 		if (skeleton->instancedTransforms[0] == nullptr)
 			continue;
 

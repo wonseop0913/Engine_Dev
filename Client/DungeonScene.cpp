@@ -21,11 +21,11 @@ void DungeonScene::Init()
 		auto skybox = make_shared<GameObject>();
 		skybox->SetName("skybox");
 		skybox->AddComponent(make_shared<MeshRenderer>());
-		skybox->GetComponent<MeshRenderer>()->SetMesh(RESOURCE->Get<Mesh>(L"Mesh_SkyboxSphere"));
-		skybox->GetComponent<MeshRenderer>()->SetMaterial(RESOURCE->Get<Material>(L"Mat_DefaultSkybox"));
+		skybox->GetComponent<MeshRenderer>()->SetMesh(Bulb::ResourceManager::Get<Mesh>(L"Mesh_SkyboxSphere"));
+		skybox->GetComponent<MeshRenderer>()->SetMaterial(Bulb::ResourceManager::Get<Material>(L"Mat_DefaultSkybox"));
 		skybox->SetPSOName(PSO_SKYBOX);
 		gameObjects.push_back(skybox);
-		RENDER->SetSkyboxTexture(RESOURCE->Get<Texture>(L"Tex_DefaultSkybox"));
+		Bulb::RenderManager::SetSkyboxTexture(Bulb::ResourceManager::Get<Texture>(L"Tex_DefaultSkybox"));
 	}
 
 	{
@@ -47,7 +47,7 @@ void DungeonScene::Init()
 	}
 
 	{
-		auto loadedObjects = RESOURCE->LoadPrefab("Paladin WProp J Nordstrom");
+		auto loadedObjects = Bulb::ResourceManager::LoadPrefab("Paladin WProp J Nordstrom");
 		player = loadedObjects[0];
 		player->GetComponent<Animator>()->SetBone("Paladin WProp J Nordstrom");
 		gameObjects.insert(gameObjects.end(), loadedObjects.begin(), loadedObjects.end());
@@ -56,7 +56,7 @@ void DungeonScene::Init()
 	}
 
 	{
-		auto brute = RESOURCE->LoadPrefab("Brute");
+		auto brute = Bulb::ResourceManager::LoadPrefab("Brute");
 		brute[0]->GetComponent<Animator>()->SetBone("Brute");
 		shared_ptr<EnemyScript> enemyScript = static_pointer_cast<EnemyScript>(ComponentFactory::Create("EnemyScript"));
 		enemyScript->target = player;
@@ -84,14 +84,14 @@ void DungeonScene::Init()
 	}
 
 	{
-		RESOURCE->LoadMesh("Dungeon assets\\Tiles4x4");
+		Bulb::ResourceManager::LoadMesh("Dungeon assets\\Tiles4x4");
 		for (int z = -2; z <= 2; z++) {
 			for (int x = -2; x <= 2; x++) {
 				auto floorTile = make_shared<GameObject>();
 				floorTile->SetName("FloorTiles");
 				floorTile->AddComponent(make_shared<MeshRenderer>());
-				floorTile->GetComponent<MeshRenderer>()->SetMesh(RESOURCE->Get<Mesh>(L"Tiles4x4"));
-				floorTile->GetComponent<MeshRenderer>()->SetMaterial(RESOURCE->Get<Material>(L"Stone wall"));
+				floorTile->GetComponent<MeshRenderer>()->SetMesh(Bulb::ResourceManager::Get<Mesh>(L"Tiles4x4"));
+				floorTile->GetComponent<MeshRenderer>()->SetMaterial(Bulb::ResourceManager::Get<Material>(L"Stone wall"));
 				floorTile->AddComponent(make_shared<Rigidbody>());
 				floorTile->GetComponent<Rigidbody>()->SetStatic(true);
 				floorTile->GetComponent<Rigidbody>()->SetGravity(false);
@@ -105,7 +105,7 @@ void DungeonScene::Init()
 
 	while (gameObjects.size() > 0)
 	{
-		RENDER->AddGameObject(gameObjects[0]);
+		Bulb::RenderManager::AddGameObject(gameObjects[0]);
 		for (auto& t : gameObjects[0]->GetTransform()->GetChilds())
 		{
 			gameObjects.push_back(t->GetGameObject());
@@ -120,19 +120,19 @@ void DungeonScene::Init()
 	gameObjects.clear();
 
 
-	INPUTM->SetMouseCenterFixMode(!INPUTM->IsMouseCenterFixed());
-	ShowCursor(INPUTM->IsMouseCenterFixed() ? FALSE : TRUE);
+	Bulb::InputManager::SetMouseCenterFixMode(!Bulb::InputManager::IsMouseCenterFixed());
+	ShowCursor(Bulb::InputManager::IsMouseCenterFixed() ? FALSE : TRUE);
 }
 
 void DungeonScene::Update()
 {
-	if (INPUTM->IsKeyDown(V)) {
+	if (Bulb::InputManager::IsKeyDown(V)) {
 		shared_ptr<GameObject> go = make_shared<GameObject>();
 		shared_ptr<MeshRenderer> mr = make_shared<MeshRenderer>();
 		go->AddComponent(mr);
-		mr->SetMesh(RESOURCE->Get<Mesh>(DEFAULT_MESH_SPHERE));
-		mr->SetMaterial(RESOURCE->Get<Material>(L"Mat_Default"));
+		mr->SetMesh(Bulb::ResourceManager::Get<Mesh>(DEFAULT_MESH_SPHERE));
+		mr->SetMaterial(Bulb::ResourceManager::Get<Material>(L"Mat_Default"));
 		go->GetTransform()->SetPosition({ 0.0f, 0.0f, 5.0f });
-		RENDER->AddGameObject(go);
+		Bulb::RenderManager::AddGameObject(go);
 	}
 }

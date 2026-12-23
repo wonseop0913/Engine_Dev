@@ -95,11 +95,13 @@ public:
 	}
 };
 
+namespace Bulb {
 class BULB_API PhysicsManager : public JPH::ContactListener, public JPH::CharacterContactListener
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	PhysicsManager() = default;
 	~PhysicsManager();
 
@@ -131,25 +133,24 @@ public:
 	PhysicsManager& operator=(const PhysicsManager& rhs) = delete;
 
 	static PhysicsManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
 	// Init과는 다른 역할. 런타임중 씬 이동과 같은 경우 이전에 사용하던 리소스를 비워줘야할 때 사용.
 	// 나중에 리팩토링할 때 UIManager의 같은 함수도 이름 변경하는 것 고려.
 	void Initialize();
 
-	JPH::PhysicsSystem* GetPhysicsSystem() { return _physicsSystem; }
-	JPH::TempAllocator* GetTempAllocator() { return _tempAlloc; }
+	static JPH::PhysicsSystem* GetPhysicsSystem() { return GetInstance()->_physicsSystem; }
+	static JPH::TempAllocator* GetTempAllocator() { return GetInstance()->_tempAlloc; }
 
-	void AddRigidbody(shared_ptr<Rigidbody> rbd) { _rigidbodies.push_back(rbd); }
-	void DeleteRigidbody(shared_ptr<Rigidbody> rbd);
+	static void AddRigidbody(shared_ptr<Rigidbody> rbd) { GetInstance()->_rigidbodies.push_back(rbd); }
+	static void DeleteRigidbody(shared_ptr<Rigidbody> rbd);
 	
 	// Regist on queue, remove at LateUpdate
-	void RemoveBody(JPH::BodyID _bodyID) { _removeBodiesQueue.push(_bodyID); }
+	static void RemoveBody(JPH::BodyID _bodyID) { GetInstance()->_removeBodiesQueue.push(_bodyID); }
 
-	vector<shared_ptr<GameObject>> OverlapSphere(Bulb::Vector3 position, float radius, string tag = "");
+	static vector<shared_ptr<GameObject>> OverlapSphere(Bulb::Vector3 position, float radius, string tag = "");
 
 	// Returns position of collision point.
-	Bulb::RayCastResult RayCast(Bulb::Vector3 origin, Bulb::Vector3 direction, float distance = 1.0f);
+	static Bulb::RayCastResult RayCast(Bulb::Vector3 origin, Bulb::Vector3 direction, float distance = 1.0f);
 
 private:
 	static PhysicsManager* s_instance;
@@ -168,3 +169,5 @@ private:
 	queue<pair<JPH::BodyID, JPH::BodyID>> _collisionExitQueue;
 };
 
+
+}

@@ -3,12 +3,12 @@
 
 Light::Light() : Component(ComponentType::Light)
 {
-	_numFramesDirty = RENDER->GetNumFrameResources();
+	_numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 }
 
 Light::Light(XMFLOAT4 diffuse) : Component(ComponentType::Light), diffuse(diffuse)
 {
-	_numFramesDirty = RENDER->GetNumFrameResources();
+	_numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 }
 
 Light::~Light()
@@ -18,6 +18,6 @@ Light::~Light()
 
 void Light::SetFramesDirty()
 {
-	_numFramesDirty = RENDER->GetNumFrameResources();
+	_numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 }
 

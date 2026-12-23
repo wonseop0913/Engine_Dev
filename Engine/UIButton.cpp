@@ -5,8 +5,8 @@ UIButton::UIButton() : UIElement(UIType::Button)
 {
 	_name = "UIButton";
 
-	background = UI->CreateUI<UIPanel>();
-	text = UI->CreateUI<UIText>();
+	background = Bulb::UIManager::CreateUI<UIPanel>();
+	text = Bulb::UIManager::CreateUI<UIText>();
 }
 
 UIButton::~UIButton()

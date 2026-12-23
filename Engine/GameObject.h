@@ -14,13 +14,19 @@ class ParticleEmitter;
 class CharacterController;
 class DirectionalLight;
 class AudioSource;
+
+namespace Bulb {
+	class EditorGUIManager;
+}
 #pragma endregion
 
 
 class BULB_API GameObject : public enable_shared_from_this<GameObject>
 {
 	friend class GameObject;
-	friend class EditorGUIManager;
+#ifdef BULB_EDITOR
+	friend class Bulb::EditorGUIManager;
+#endif
 
 public:
 	GameObject();

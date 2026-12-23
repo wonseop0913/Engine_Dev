@@ -2,11 +2,13 @@
 
 class Animator;
 
-class AnimationManager
+namespace Bulb {
+class BULB_API AnimationManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	AnimationManager() = default;
 	~AnimationManager();
 
@@ -17,10 +19,9 @@ public:
 	AnimationManager& operator=(const AnimationManager& rhs) = delete;
 
 	static AnimationManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	void AddAnimator(shared_ptr<Animator> animator) { _animators.push_back(animator); }
-	void DeleteAnimator(shared_ptr<Animator> animator);
+	static void AddAnimator(shared_ptr<Animator> animator) { GetInstance()->_animators.push_back(animator); }
+	static void DeleteAnimator(shared_ptr<Animator> animator);
 
 	void InitializeOnRuntime();
 
@@ -33,3 +34,5 @@ private:
 	vector<future<void>> _futures;
 };
 
+
+}

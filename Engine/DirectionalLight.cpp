@@ -31,7 +31,7 @@ void DirectionalLight::Init()
 	_transform = GetTransform();
 	direction = _transform->GetLook();
 
-	RENDER->AddLight(static_pointer_cast<Light>(shared_from_this()));
+	Bulb::RenderManager::AddLight(static_pointer_cast<Light>(shared_from_this()));
 }
 
 void DirectionalLight::Update()
@@ -101,7 +101,7 @@ void DirectionalLight::OnDestroy()
 	cout << "OnDestroy - DirectionalLight:" << _id << "\n";
 #endif
 
-	RENDER->DeleteLight(static_pointer_cast<Light>(shared_from_this()));
+	Bulb::RenderManager::DeleteLight(static_pointer_cast<Light>(shared_from_this()));
 
 	_transform.reset();
 }
@@ -111,7 +111,7 @@ void DirectionalLight::SetActive(bool value)
 	shared_ptr<Light> l = static_pointer_cast<Light>(shared_from_this());
 
 	if (_isActive != value)
-		value ? RENDER->AddLight(l) : RENDER->DeleteLight(l);
+		value ? Bulb::RenderManager::AddLight(l) : Bulb::RenderManager::DeleteLight(l);
 	else return;
 
 	_isActive = value;

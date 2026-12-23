@@ -1,10 +1,12 @@
 #pragma once
 
+namespace Bulb {
 class BULB_API EngineStatusManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	EngineStatusManager() = default;
 	~EngineStatusManager() = default;
 
@@ -15,27 +17,26 @@ public:
 	EngineStatusManager& operator=(const EngineStatusManager& rhs) = delete;
 
 	static EngineStatusManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	void ResetValues() {
-		_frameCount = 0.0f;
-		_maxFrameCount = 0.0f;
-		_minFrameCount = -1.0f;
-		_timeElapsed = 0.0f;
-		_averageFrameCount = 0.0f;
+	static void ResetValues() {
+		GetInstance()->_frameCount = 0.0f;
+		GetInstance()->_maxFrameCount = 0.0f;
+		GetInstance()->_minFrameCount = -1.0f;
+		GetInstance()->_timeElapsed = 0.0f;
+		GetInstance()->_averageFrameCount = 0.0f;
 	}
 
-	float GetFrameCount() { return _frameCount; }
-	string GetFrameCountString();
+	static float GetFrameCount() { return GetInstance()->_frameCount; }
+	static string GetFrameCountString();
 
-	float GetMaxFrameCount() { return _maxFrameCount; }
-	string GetMaxFrameCountString();
+	static float GetMaxFrameCount() { return GetInstance()->_maxFrameCount; }
+	static string GetMaxFrameCountString();
 
-	float GetMinFrameCount() { return _minFrameCount; }
-	string GetMinFrameCountString();
+	static float GetMinFrameCount() { return GetInstance()->_minFrameCount; }
+	static string GetMinFrameCountString();
 
-	float GetAverageFrameCount() { return _averageFrameCount; }
-	string GetAverageFrameCountString();
+	static float GetAverageFrameCount() { return GetInstance()->_averageFrameCount; }
+	static string GetAverageFrameCountString();
 
 private:
 	static EngineStatusManager* s_instance;
@@ -48,3 +49,5 @@ private:
 	float _timeElapsed = 0.0f;
 };
 
+
+}

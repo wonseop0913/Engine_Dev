@@ -25,7 +25,7 @@ GameObject::GameObject()
 	_psoName = PSO_OPAQUE_SOLID;
 	_tag = "Default";
 
-	_numFramesDirty = RENDER->GetNumFrameResources();
+	_numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 	_isInitialized = false;
 }
 
@@ -64,7 +64,7 @@ void GameObject::PreUpdate()
 		_deleteTime -= TIME->DeltaTime();
 		if (_deleteTime <= 0.0f) {
 			auto& childs = GetTransform()->GetChilds();
-			RENDER->DeleteGameobject(shared_from_this());
+			Bulb::RenderManager::DeleteGameobject(shared_from_this());
 			return;
 		}
 	}
@@ -82,7 +82,7 @@ void GameObject::PreUpdate()
 			}
 
 #ifdef BULB_EDITOR
-			if (!EDITOR->IsOnPlay() && _tag != "EditorCamera") continue;
+			if (!Bulb::EditorManager::IsOnPlay() && _tag != "EditorCamera") continue;
 #endif
 
 			if ((UINT32)c->type & _preUpdateBypassFlag)
@@ -96,7 +96,7 @@ void GameObject::PreUpdate()
 void GameObject::Update()
 {
 #ifdef BULB_EDITOR
-	if (!EDITOR->IsOnPlay() && _tag != "EditorCamera") return;
+	if (!Bulb::EditorManager::IsOnPlay() && _tag != "EditorCamera") return;
 #endif
 
 	if (!_isActive || _parentInactiveStack > 0) return;
@@ -211,14 +211,14 @@ void GameObject::OnDestroy()
 shared_ptr<GameObject> GameObject::Instantiate()
 {
 	shared_ptr<GameObject> go = make_shared<GameObject>();
-	RENDER->AddGameObject(go);
+	Bulb::RenderManager::AddGameObject(go);
 	return go;
 }
 
 shared_ptr<GameObject> GameObject::LoadPrefab(string filePath)
 {
 	// shared_ptr<GameObject> go = RESOURCE->LoadPrefab(filePath)[0];
-	shared_ptr<GameObject> go = RESOURCE->LoadPrefabXML(filePath);
+	shared_ptr<GameObject> go = Bulb::ResourceManager::LoadPrefabXML(filePath);
 
 	if (go != nullptr) {
 		go->_isPrefab = true;
@@ -293,7 +293,7 @@ int GameObject::GetComponentTypeIndex(ComponentType type)
 
 void GameObject::SetPSOName(const string& name)
 {
-	RENDER->UpdateObjectPSO(shared_from_this(), name);
+	Bulb::RenderManager::UpdateObjectPSO(shared_from_this(), name);
 	_psoName = name;
 }
 
@@ -301,7 +301,7 @@ void GameObject::SetFramesDirty()
 {
 	// 컴포넌트 인스턴스 생성 후 아직 오브젝트 인스턴스에 추가하기 전 호출
 	if (this != nullptr)
-		_numFramesDirty = RENDER->GetNumFrameResources();
+		_numFramesDirty = Bulb::RenderManager::GetNumFrameResources();
 }
 
 void GameObject::SetActive(bool flag)

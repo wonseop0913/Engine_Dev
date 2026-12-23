@@ -1,10 +1,12 @@
 #pragma once
 
+namespace Bulb {
 class BULB_API ThreadManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	ThreadManager() = default;
 	~ThreadManager();
 
@@ -15,12 +17,11 @@ public:
 	ThreadManager& operator=(const ThreadManager& rhs) = delete;
 
 	static ThreadManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
 	template<class F, class... Args>
-	auto EnqueueJob(F&& f, Args&&... args) -> future<typename invoke_result<F, Args...>::type>;
+	static auto EnqueueJob(F&& f, Args&&... args) -> future<typename invoke_result<F, Args...>::type>;
 
-	const vector<bool>& GetThreadActivations() { return _threadActivations; }
+	static const vector<bool>& GetThreadActivations() { return GetInstance()->_threadActivations; }
 
 private:
 	static ThreadManager* s_instance;
@@ -48,13 +49,15 @@ auto ThreadManager::EnqueueJob(F&& f, Args&&... args) -> future<typename invoke_
 
 	future<return_type> res = task->get_future();
 	{
-		unique_lock<mutex> lock(_queueMutex);
-		if (_stop)
+		unique_lock<mutex> lock(GetInstance()->_queueMutex);
+		if (GetInstance()->_stop)
 			return future<return_type>(); // Ȥ�� ���� ó��
 
-		_jobs.emplace([task]() { (*task)(); });
+		GetInstance()->_jobs.emplace([task]() { (*task)(); });
 	}
-	_condition.notify_one();
+	GetInstance()->_condition.notify_one();
 	return res;
 }
 
+
+}

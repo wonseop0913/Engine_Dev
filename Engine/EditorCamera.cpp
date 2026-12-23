@@ -17,22 +17,22 @@ void EditorCamera::Init()
 
 void EditorCamera::Update()
 {
-	if (EDITOR->IsOnPlay()) return;
+	if (Bulb::EditorManager::IsOnPlay()) return;
 
-	if (EDITOR->isNoneMouseMode) {
-		float cameraSpeed = INPUTM->IsKeyPress(KeyValue::SHIFT) ? shiftSpeed : 1.0f;
+	if (Bulb::EditorManager::GetInstance()->isNoneMouseMode) {
+		float cameraSpeed = Bulb::InputManager::IsKeyPress(KeyValue::SHIFT) ? shiftSpeed : 1.0f;
 
 		// Mouse Delta를 사용하지 않고 키보드 화살표로 각도조절할 수 있도록
-		if (INPUTM->IsKeyPress(KeyValue::UP)) {
+		if (Bulb::InputManager::IsKeyPress(KeyValue::UP)) {
 			pitch -= TIME->DeltaTime() * cameraSpeed;
 		}
-		if (INPUTM->IsKeyPress(KeyValue::DOWN)) {
+		if (Bulb::InputManager::IsKeyPress(KeyValue::DOWN)) {
 			pitch += TIME->DeltaTime() * cameraSpeed;
 		}
-		if (INPUTM->IsKeyPress(KeyValue::RIGHT)) {
+		if (Bulb::InputManager::IsKeyPress(KeyValue::RIGHT)) {
 			yaw += TIME->DeltaTime() * cameraSpeed;
 		}
-		if (INPUTM->IsKeyPress(KeyValue::LEFT)) {
+		if (Bulb::InputManager::IsKeyPress(KeyValue::LEFT)) {
 			yaw -= TIME->DeltaTime() * cameraSpeed;
 		}
 
@@ -43,22 +43,22 @@ void EditorCamera::Update()
 
 		transform->SetQuaternion(quatFinal);
 
-		if (INPUTM->IsKeyPress(KeyValue::W))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::W))
 			transform->Translate(transform->GetLook() * TIME->DeltaTime() * 5.0f);
-		if (INPUTM->IsKeyPress(KeyValue::S))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::S))
 			transform->Translate(transform->GetLook() * TIME->DeltaTime() * -5.0f);
-		if (INPUTM->IsKeyPress(KeyValue::D))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::D))
 			transform->Translate(transform->GetRight() * TIME->DeltaTime() * 5.0f);
-		if (INPUTM->IsKeyPress(KeyValue::A))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::A))
 			transform->Translate(transform->GetRight() * TIME->DeltaTime() * -5.0f);
-		if (INPUTM->IsKeyPress(KeyValue::E))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::E))
 			transform->Translate(transform->GetUp() * TIME->DeltaTime() * 5.0f);
-		if (INPUTM->IsKeyPress(KeyValue::Q))
+		if (Bulb::InputManager::IsKeyPress(KeyValue::Q))
 			transform->Translate(transform->GetUp() * TIME->DeltaTime() * -5.0f);
 	}
 	else {
-		if (INPUTM->IsMouseRightButtonPress()) {
-			Bulb::Vector2 mouseDelta = INPUTM->GetMouseDelta();
+		if (Bulb::InputManager::IsMouseRightButtonPress()) {
+			Bulb::Vector2 mouseDelta = Bulb::InputManager::GetMouseDelta();
 
 			yaw += mouseDelta.x * TIME->DeltaTime();
 			pitch += mouseDelta.y * TIME->DeltaTime();
@@ -70,17 +70,17 @@ void EditorCamera::Update()
 
 			transform->SetQuaternion(quatFinal);
 
-			if (INPUTM->IsKeyPress(KeyValue::W))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::W))
 				transform->Translate(transform->GetLook() * TIME->DeltaTime() * 5.0f);
-			if (INPUTM->IsKeyPress(KeyValue::S))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::S))
 				transform->Translate(transform->GetLook() * TIME->DeltaTime() * -5.0f);
-			if (INPUTM->IsKeyPress(KeyValue::D))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::D))
 				transform->Translate(transform->GetRight() * TIME->DeltaTime() * 5.0f);
-			if (INPUTM->IsKeyPress(KeyValue::A))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::A))
 				transform->Translate(transform->GetRight() * TIME->DeltaTime() * -5.0f);
-			if (INPUTM->IsKeyPress(KeyValue::E))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::E))
 				transform->Translate(transform->GetUp() * TIME->DeltaTime() * 5.0f);
-			if (INPUTM->IsKeyPress(KeyValue::Q))
+			if (Bulb::InputManager::IsKeyPress(KeyValue::Q))
 				transform->Translate(transform->GetUp() * TIME->DeltaTime() * -5.0f);
 		}
 	}

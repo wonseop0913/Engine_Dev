@@ -165,7 +165,7 @@ void Camera::RestoreSnapshot(ComponentSnapshot snapshot)
 shared_ptr<Camera> Camera::GetCurrentCamera()
 {
 #ifdef BULB_EDITOR
-	return EDITOR->IsOnPlay() ? _currentCamera : _editorCamera;
+	return Bulb::EditorManager::IsOnPlay() ? _currentCamera : _editorCamera;
 #else
 	return _currentCamera;
 #endif
@@ -174,7 +174,7 @@ shared_ptr<Camera> Camera::GetCurrentCamera()
 XMFLOAT3 Camera::GetEyePos()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->GetTransform()->GetPosition();
 	else
 		return _editorCamera->GetTransform()->GetPosition();
@@ -185,7 +185,7 @@ XMFLOAT3 Camera::GetEyePos()
 XMFLOAT4X4 Camera::GetViewMatrix()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->_matView;
 	else
 		return _editorCamera->_matView;
@@ -196,7 +196,7 @@ XMFLOAT4X4 Camera::GetViewMatrix()
 XMFLOAT4X4 Camera::GetProjMatrix()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->_matProj;
 	else
 		return _editorCamera->_matProj;
@@ -207,7 +207,7 @@ XMFLOAT4X4 Camera::GetProjMatrix()
 XMFLOAT4X4 Camera::GetViewProjMatrix()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->_matViewProj;
 	else
 		return _editorCamera->_matViewProj;
@@ -218,7 +218,7 @@ XMFLOAT4X4 Camera::GetViewProjMatrix()
 XMFLOAT4X4 Camera::GetOrthoMatrix()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->_matOrtho;
 	else
 		return _editorCamera->_matOrtho;
@@ -229,7 +229,7 @@ XMFLOAT4X4 Camera::GetOrthoMatrix()
 int Camera::GetFramesDirty()
 {
 #ifdef BULB_EDITOR
-	if (EDITOR->IsOnPlay())
+	if (Bulb::EditorManager::IsOnPlay())
 		return _currentCamera->GetGameObject()->GetFramesDirty();
 	else
 		return _editorCamera->GetGameObject()->GetFramesDirty();

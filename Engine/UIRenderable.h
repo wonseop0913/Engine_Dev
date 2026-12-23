@@ -3,7 +3,7 @@
 
 class BULB_API UIRenderable : public UIElement
 {
-	friend class UIManager;
+	friend class Bulb::UIManager;
 protected:
 	UIRenderable(UIType uiType);
 

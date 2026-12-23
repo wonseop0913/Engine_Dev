@@ -31,7 +31,7 @@ void Animator::Init()
 		SetBone(_boneFileName);
 	}
 
-	ANIMATION->AddAnimator(static_pointer_cast<Animator>(shared_from_this()));
+	Bulb::AnimationManager::AddAnimator(static_pointer_cast<Animator>(shared_from_this()));
 
 	// 애니메이터 초기화 직후 멈춘 경우 첫 프레임 작동하지 않는 문제 방지용 강제 업데이트
 	Update();
@@ -67,7 +67,7 @@ void Animator::Update()
 		_skeleton->UpdateUploadBuffer();
 
 #ifdef BULB_EDITOR
-		if (!EDITOR->IsOnPlay()) {
+		if (!Bulb::EditorManager::IsOnPlay()) {
 			_currentTick = 0.0f;
 			return;
 		}
@@ -151,7 +151,7 @@ bool Animator::ShowComponentEditorGUI()
 
 			ImGui::InputText("##PreviewAnimationName", &addAnimPath);
 			if (ImGui::Button("Set Animation")) {
-				auto animation = RESOURCE->LoadAnimation(addAnimPath);
+				auto animation = Bulb::ResourceManager::LoadAnimation(addAnimPath);
 				if (animation == nullptr) {
 					Bulb::DebugManager::ErrorLog("Failed to load animation");
 					return false;
@@ -179,7 +179,7 @@ bool Animator::ShowComponentEditorGUI()
 			ImGui::SeparatorText("Animation List");
 			ImGui::InputText("##AddAnimationName", &addAnimPath);
 			if (ImGui::Button("Add Animation")) {
-				auto animation = RESOURCE->LoadAnimation(addAnimPath);
+				auto animation = Bulb::ResourceManager::LoadAnimation(addAnimPath);
 				if (animation == nullptr) {
 					Bulb::DebugManager::ErrorLog("Failed to load animation");
 					return false;
@@ -224,7 +224,7 @@ void Animator::OnDestroy()
 	if (_previewAnimation != nullptr)
 		_previewAnimation.reset();
 
-	ANIMATION->DeleteAnimator(static_pointer_cast<Animator>(shared_from_this()));
+	Bulb::AnimationManager::DeleteAnimator(static_pointer_cast<Animator>(shared_from_this()));
 }
 
 void Animator::LoadXML(Bulb::XMLElement compElem)
@@ -237,7 +237,7 @@ void Animator::LoadXML(Bulb::XMLElement compElem)
 	Bulb::XMLElement animElem = animsElem.FirstChildElement("Animation");
 	while (!animElem.IsNullPtr()) {
 		const char* path = animElem.Attribute("Path");
-		if (path != 0) AddAnimation(RESOURCE->LoadAnimation(path));
+		if (path != 0) AddAnimation(Bulb::ResourceManager::LoadAnimation(path));
 		animElem = animElem.NextSiblingElement();
 	}
 }
@@ -676,9 +676,9 @@ void Animator::SetBone(string boneFileName)
 
 	UpdateBoneInstances();
 
-	_skeleton = SKELETON->GetSkeleton(_rootBone);
+	_skeleton = Bulb::SkeletonManager::GetSkeleton(_rootBone);
 	if (_skeleton == nullptr)
-		_skeleton = SKELETON->LoadSkeleton(_boneFileName, _rootBone);
+		_skeleton = Bulb::SkeletonManager::LoadSkeleton(_boneFileName, _rootBone);
 
 	_lastKeyframeIndex.clear();
 	_lastKeyframeIndex.resize(_skeleton->instancedTransforms.size(), 0);
@@ -686,7 +686,7 @@ void Animator::SetBone(string boneFileName)
 
 void Animator::UpdateBoneInstances()
 {
-	auto bones = RESOURCE->LoadBone(_boneFileName);
+	auto bones = Bulb::ResourceManager::LoadBone(_boneFileName);
 	string rootBoneName = "";
 	for (auto& bone : bones) {
 		if (bone.second.id == 0) {

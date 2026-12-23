@@ -1,23 +1,23 @@
 #include "pch.h"
 #include "SceneManager.h"
 
-SceneManager* SceneManager::s_instance = nullptr;
+Bulb::SceneManager* Bulb::SceneManager::s_instance = nullptr;
 
-SceneManager::~SceneManager()
+Bulb::SceneManager::~SceneManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - SceneManager\n";
 #endif
 }
 
-SceneManager* SceneManager::GetInstance()
+Bulb::SceneManager* Bulb::SceneManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new SceneManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult SceneManager::Delete()
+Bulb::ProcessResult Bulb::SceneManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -27,7 +27,7 @@ Bulb::ProcessResult SceneManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void SceneManager::Init()
+void Bulb::SceneManager::Init()
 {
 	_isInitialized = true;
 
@@ -37,7 +37,7 @@ void SceneManager::Init()
 	}
 }
 
-void SceneManager::PreUpdate()
+void Bulb::SceneManager::PreUpdate()
 {
 	if (_queuedScenePath != "") {
 		LoadScene(_queuedScenePath);
@@ -45,7 +45,7 @@ void SceneManager::PreUpdate()
 	}
 }
 
-void SceneManager::LoadScene()
+void Bulb::SceneManager::LoadScene()
 {
 	CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 
@@ -82,10 +82,10 @@ void SceneManager::LoadScene()
 	CoUninitialize();
 }
 
-void SceneManager::LoadScene(string sceneName, bool isFullPath)
+void Bulb::SceneManager::LoadScene(string sceneName, bool isFullPath)
 {
-	if (!_isInitialized) {
-		_queuedScenePath = sceneName;
+	if (!GetInstance()->_isInitialized) {
+		GetInstance()->_queuedScenePath = sceneName;
 		return;
 	}
 
@@ -94,56 +94,56 @@ void SceneManager::LoadScene(string sceneName, bool isFullPath)
 	if (!filesystem::exists(path))
 		return;
 
-	if (_currentScenePath != "") {
-		InitializeScene();
+	if (GetInstance()->_currentScenePath != "") {
+		GetInstance()->InitializeScene();
 	}
 
-	_currentSceneName = Utils::GetFileName(sceneName);
-	_currentScenePath = path;
+	GetInstance()->_currentSceneName = Utils::GetFileName(sceneName);
+	GetInstance()->_currentScenePath = path;
 
 	tinyxml2::XMLDocument doc;
-	XMLError e = doc.LoadFile(_currentScenePath.c_str());
+	XMLError e = doc.LoadFile(GetInstance()->_currentScenePath.c_str());
 	if (e != XML_SUCCESS)
 		return;
 
-	PHYSICS->Initialize();
+	Bulb::PhysicsManager::GetInstance()->Initialize();
 
-	XMLElement* node = doc.FirstChildElement();
-	RENDER->SetIBLFactor(node->FloatAttribute("IBLFactor", 0.3f));
+	tinyxml2::XMLElement* node = doc.FirstChildElement();
+	Bulb::RenderManager::SetIBLFactor(node->FloatAttribute("IBLFactor", 0.3f));
 
-	XMLElement* skyboxElem = node->FirstChildElement("Skybox");
+	tinyxml2::XMLElement* skyboxElem = node->FirstChildElement("Skybox");
 	if (skyboxElem) {
 		const char* skyboxTexPath = skyboxElem->Attribute("Texture");
 		if (skyboxTexPath != 0) {
-			shared_ptr<Texture> skyboxTex = RESOURCE->Get<Texture>(Utils::ToWString(skyboxTexPath));
+			shared_ptr<Texture> skyboxTex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(skyboxTexPath));
 			if (skyboxTex != nullptr)
-				RENDER->SetSkyboxTexture(skyboxTex);
+				Bulb::RenderManager::SetSkyboxTexture(skyboxTex);
 		}
 	}
 
-	XMLElement* objsElem = node->FirstChildElement("GameObjects");
+	tinyxml2::XMLElement* objsElem = node->FirstChildElement("GameObjects");
 	
 	if (objsElem != nullptr) {
-		ReadGameObjectData(objsElem, nullptr);
+		GetInstance()->ReadGameObjectData(objsElem, nullptr);
 	}
 
 	TIME->Reset();
 
 #ifdef BULB_EDITOR
-	EDITOR->SetEditorWindowText(_currentSceneName);
+	Bulb::EditorManager::SetEditorWindowText(GetInstance()->_currentSceneName);
 #endif
 }
 
-void SceneManager::LoadSceneOnRender(string scenePath)
+void Bulb::SceneManager::LoadSceneOnRender(string scenePath)
 {
-	_queuedScenePath = scenePath;
+	GetInstance()->_queuedScenePath = scenePath;
 }
 
-void SceneManager::SaveScene(bool saveAs)
+void Bulb::SceneManager::SaveScene(bool saveAs)
 {
-	if (!saveAs && !_currentScenePath.empty() && filesystem::exists(_currentScenePath)) {
-		filesystem::path p(_currentScenePath);
-		SaveScene(_currentScenePath, p.is_relative());	// 로드된 씬들은 이론적으로 다 상대경로긴 한데 혹시 몰라서 검증부분 넣어둠
+	if (!saveAs && !GetInstance()->_currentScenePath.empty() && filesystem::exists(GetInstance()->_currentScenePath)) {
+		filesystem::path p(GetInstance()->_currentScenePath);
+		SaveScene(GetInstance()->_currentScenePath, p.is_relative());	// 로드된 씬들은 이론적으로 다 상대경로긴 한데 혹시 몰라서 검증부분 넣어둠
 		return;
 	}
 
@@ -154,7 +154,7 @@ void SceneManager::SaveScene(bool saveAs)
 
 	// 탐색기 열 때 보이는 기본 폴더 설정하는 부분 구현해야함.
 	//pFileSave->SetFolder();
-	pFileSave->SetFileName(Utils::ToWString(_currentSceneName).c_str());
+	pFileSave->SetFileName(Utils::ToWString(GetInstance()->_currentSceneName).c_str());
 	pFileSave->SetDefaultExtension(L"xml");
 
 	COMDLG_FILTERSPEC fileTypes[] = {
@@ -181,7 +181,7 @@ void SceneManager::SaveScene(bool saveAs)
 			Bulb::DebugManager::ErrorLog("Failed make relative path of target scene! Target directory should located in Resources/Scenes folder!");
 		}
 		else {
-			_currentSceneName = Utils::GetFileName(relPath);
+			GetInstance()->_currentSceneName = Utils::GetFileName(relPath);
 			SaveScene(relPath);
 		}
 	}
@@ -189,47 +189,47 @@ void SceneManager::SaveScene(bool saveAs)
 	CoUninitialize();
 }
 
-void SceneManager::SaveScene(string scenePath, bool isFullPath)
+void Bulb::SceneManager::SaveScene(string scenePath, bool isFullPath)
 {
 	string path = isFullPath ? scenePath : RESOURCE_PATH_SCENE + scenePath;
 
 	tinyxml2::XMLDocument doc;
 
-	XMLElement* sceneElem = doc.NewElement("Scene");
-	sceneElem->SetAttribute("Name", _currentSceneName.c_str());
+	tinyxml2::XMLElement* sceneElem = doc.NewElement("Scene");
+	sceneElem->SetAttribute("Name", GetInstance()->_currentSceneName.c_str());
 	doc.InsertFirstChild(sceneElem);
 	
-	sceneElem->SetAttribute("IBLFactor", RENDER->GetIBLFactor());
+	sceneElem->SetAttribute("IBLFactor", Bulb::RenderManager::GetIBLFactor());
 
-	XMLElement* skyboxElem = sceneElem->InsertNewChildElement("Skybox");
-	shared_ptr<Texture> skyboxTex = RENDER->GetSkyboxTexture();
+	tinyxml2::XMLElement* skyboxElem = sceneElem->InsertNewChildElement("Skybox");
+	shared_ptr<Texture> skyboxTex = Bulb::RenderManager::GetSkyboxTexture();
 	if (skyboxTex != nullptr)
 		skyboxElem->SetAttribute("Texture", skyboxTex->GetPath().c_str());
 
-	XMLElement* objsElem = sceneElem->InsertNewChildElement("GameObjects");
-	auto& gameObjects = RENDER->GetObjects();
+	tinyxml2::XMLElement* objsElem = sceneElem->InsertNewChildElement("GameObjects");
+	auto& gameObjects = Bulb::RenderManager::GetObjects();
 	for (auto& go : gameObjects) {
 		if (go->GetTransform()->GetDepthLevel() == 0) {
 #ifdef BULB_EDITOR
 			if (go->GetTag() == "EditorCamera")
 				continue;
 #endif
-			WriteGameObjectData(objsElem, go);
+			GetInstance()->WriteGameObjectData(objsElem, go);
 		}
 	}
 
 	doc.SaveFile(path.c_str());
 }
 
-void SceneManager::InitializeScene()
+void Bulb::SceneManager::InitializeScene()
 {
-	RENDER->InitializeOnRuntime();
-	ANIMATION->InitializeOnRuntime();
+	Bulb::RenderManager::GetInstance()->InitializeOnRuntime();
+	Bulb::AnimationManager::GetInstance()->InitializeOnRuntime();
 }
 
-void SceneManager::ReadGameObjectData(XMLElement* objsElem, shared_ptr<GameObject> parent)
+void Bulb::SceneManager::ReadGameObjectData(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> parent)
 {
-	XMLElement* objElem = objsElem->FirstChildElement("GameObject");
+	tinyxml2::XMLElement* objElem = objsElem->FirstChildElement("GameObject");
 
 	while (objElem) {
 		shared_ptr<GameObject> go;
@@ -252,9 +252,9 @@ void SceneManager::ReadGameObjectData(XMLElement* objsElem, shared_ptr<GameObjec
 		if (tag != 0) go->SetTag(tag);
 
 		// Component
-		XMLElement* componentsElem = objElem->FirstChildElement("Components");
+		tinyxml2::XMLElement* componentsElem = objElem->FirstChildElement("Components");
 		if (componentsElem != nullptr) {
-			XMLElement* compElem = componentsElem->FirstChildElement("Component");
+			tinyxml2::XMLElement* compElem = componentsElem->FirstChildElement("Component");
 
 			while (compElem) {
 				string componentType = compElem->Attribute("ComponentType");
@@ -268,7 +268,7 @@ void SceneManager::ReadGameObjectData(XMLElement* objsElem, shared_ptr<GameObjec
 		}
 
 		// Child Objects
-		XMLElement* childsElem = objElem->FirstChildElement("GameObjects");
+		tinyxml2::XMLElement* childsElem = objElem->FirstChildElement("GameObjects");
 		if (childsElem != nullptr) {
 			ReadGameObjectData(childsElem, go);
 		}
@@ -281,9 +281,9 @@ void SceneManager::ReadGameObjectData(XMLElement* objsElem, shared_ptr<GameObjec
 	}
 }
 
-void SceneManager::WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObject> go)
+void Bulb::SceneManager::WriteGameObjectData(tinyxml2::XMLElement* objsElem, shared_ptr<GameObject> go)
 {
-	XMLElement* objElem = objsElem->InsertNewChildElement("GameObject");
+	tinyxml2::XMLElement* objElem = objsElem->InsertNewChildElement("GameObject");
 
 	if (go->IsPrefab()) {
 		objElem->SetAttribute("PrefabPath", go->GetPrefabPath().c_str());
@@ -295,7 +295,7 @@ void SceneManager::WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObje
 
 	// 프리팹이 아닌 경우 -> 모든 컴포넌트 정보 저장
 	// 프리팹인 경우 -> Transform의 정보 변화만 저장
-	XMLElement* compsElem = objElem->InsertNewChildElement("Components");
+	tinyxml2::XMLElement* compsElem = objElem->InsertNewChildElement("Components");
 	if (true) {
 		auto& componentsArr = go->GetAllComponents();
 		for (auto& componentsVec : componentsArr) {
@@ -303,7 +303,7 @@ void SceneManager::WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObje
 				if (component->IsPrefabOriginated())
 					continue;
 
-				XMLElement* compElem = compsElem->InsertNewChildElement("Component");
+				tinyxml2::XMLElement* compElem = compsElem->InsertNewChildElement("Component");
 				component->SaveXML(compElem);
 			}
 		}
@@ -312,7 +312,7 @@ void SceneManager::WriteGameObjectData(XMLElement* objsElem, shared_ptr<GameObje
 			shared_ptr<Transform> transform = go->GetTransform();
 			auto& childs = transform->GetChilds();
 			if (childs.size() > 0) {
-				XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
+				tinyxml2::XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
 				for (int i = 0; i < childs.size(); ++i) {
 					WriteGameObjectData(childsElem, childs[i]->GetGameObject());
 				}

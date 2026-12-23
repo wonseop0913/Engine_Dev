@@ -21,6 +21,8 @@ class Camera;
 class Light;
 class Animator;
 
+class BulbApplication;
+
 struct DescriptorHeapAllocator
 {
 	ID3D12DescriptorHeap* Heap = nullptr;
@@ -65,63 +67,66 @@ struct DescriptorHeapAllocator
 	}
 };
 
-class BULB_API EditorGUIManager
-{
-	friend class BulbApplication;
-	friend class RenderManager;
+namespace Bulb {
+	class BULB_API EditorGUIManager
+	{
+		friend class ::BulbApplication;
+		friend class Bulb::RenderManager;
 
-private:
-	EditorGUIManager() = default;
-	~EditorGUIManager();
+	private:
+		EditorGUIManager() = default;
+		~EditorGUIManager();
 
-	void Init();
-	void Update();
-	void Render(ID3D12GraphicsCommandList* cmdList);
+		static Bulb::ProcessResult Delete();
 
-	void ToggleWindows();
+		void Init();
+		void Update();
+		void Render(ID3D12GraphicsCommandList* cmdList);
 
-	void ShowMainMenuBar();
-	void ShowConsole();
-	void ShowEngineStatus();
-	void ShowDebugSettings();
-	void ShowHierarchyView();
-	void ShowInspectorView();
-	void ShowResourceDirectory();
+		void ToggleWindows();
 
-	void HierarchyObjectRecursion(shared_ptr<Transform> transform);
+		void ShowMainMenuBar();
+		void ShowConsole();
+		void ShowEngineStatus();
+		void ShowDebugSettings();
+		void ShowHierarchyView();
+		void ShowInspectorView();
+		void ShowResourceDirectory();
+
+		void HierarchyObjectRecursion(shared_ptr<Transform> transform);
 
 #pragma region MainMenus
-	void ShowMenuFile();
-	void ShowMenuEdit();
-	void ShowPreferences();
-	void ShowView();
+		void ShowMenuFile();
+		void ShowMenuEdit();
+		void ShowPreferences();
+		void ShowView();
 #pragma endregion
 
-	void DrawGizmo();
+		void DrawGizmo();
 
-public:
-	EditorGUIManager(const EditorGUIManager& rhs) = delete;
-	EditorGUIManager& operator=(const EditorGUIManager& rhs) = delete;
+	public:
+		EditorGUIManager(const EditorGUIManager& rhs) = delete;
+		EditorGUIManager& operator=(const EditorGUIManager& rhs) = delete;
 
-	static EditorGUIManager* GetInstance();
-	static Bulb::ProcessResult Delete();
+		static EditorGUIManager* GetInstance();
 
-	shared_ptr<GameObject> GetSelectedGameObject() { return _selectedObj; }
+		static shared_ptr<GameObject> GetSelectedGameObject() { return GetInstance()->_selectedObj; }
 
-public:
-	bool isShowDemoWindow = true;
+	public:
+		bool isShowDemoWindow = true;
 
-private:
-	static EditorGUIManager* s_instance;
+	private:
+		static EditorGUIManager* s_instance;
 
-	static DescriptorHeapAllocator _srvHeapDescAllocator;
+		static DescriptorHeapAllocator _srvHeapDescAllocator;
 
-	unordered_map<string, bool> _guiToggleValues;
+		unordered_map<string, bool> _guiToggleValues;
 
-	shared_ptr<GameObject> _selectedObj = nullptr;
-	shared_ptr<GameObject> _childQueueObj = nullptr;
-	bool _isParentSelectMode = false;
+		shared_ptr<GameObject> _selectedObj = nullptr;
+		shared_ptr<GameObject> _childQueueObj = nullptr;
+		bool _isParentSelectMode = false;
 
-	bool _isEditorColorChangedOnPlay = false;
-};
+		bool _isEditorColorChangedOnPlay = false;
+	};
+}
 

@@ -36,20 +36,20 @@ void CharacterController::Init()
 		&characterSettings,
 		JPH::RVec3(pos.x, pos.y, pos.z),
 		JPH::Quat::sIdentity(),
-		PHYSICS->GetPhysicsSystem()
+		Bulb::PhysicsManager::GetPhysicsSystem()
 	);
 
 	_bodyId = _character->GetInnerBodyID();
 	_character->SetShapeOffset(JPH::Vec3Arg(_offset.x, _offset.y, _offset.z));
 	_character->SetUserData(reinterpret_cast<JPH::uint64>(_gameObject.lock().get()));
 
-	_character->SetListener(PHYSICS);
+	_character->SetListener(Bulb::PhysicsManager::GetInstance());
 }
 
 void CharacterController::PreUpdate()
 {
 #ifdef BULB_EDITOR
-	if (!EDITOR->IsOnPlay()) return;
+	if (!Bulb::EditorManager::IsOnPlay()) return;
 #endif
 
 	if (!_isPhysicsActive) return;
@@ -72,9 +72,9 @@ void CharacterController::PreUpdate()
 		TIME->DeltaTime(),
 		-_character->GetUp() * GRAVITY_ACC * (_isGravity ? _gravityFactor : 0.0f),
 		updateSettings,
-		PHYSICS->GetPhysicsSystem()->GetDefaultBroadPhaseLayerFilter(Layers::MOVING),
-		PHYSICS->GetPhysicsSystem()->GetDefaultLayerFilter(Layers::MOVING),
-		{ }, {}, *PHYSICS->GetTempAllocator()
+		Bulb::PhysicsManager::GetPhysicsSystem()->GetDefaultBroadPhaseLayerFilter(Layers::MOVING),
+		Bulb::PhysicsManager::GetPhysicsSystem()->GetDefaultLayerFilter(Layers::MOVING),
+		{ }, {}, *Bulb::PhysicsManager::GetTempAllocator()
 	);
 
 	JPH::Vec3 newPos = _character->GetPosition();

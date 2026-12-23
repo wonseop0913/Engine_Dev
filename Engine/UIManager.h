@@ -2,14 +2,13 @@
 
 #define DEFAULT_UI_COUNT 200
 
+namespace Bulb {
 class BULB_API UIManager
 {
-	friend class BulbApplication;
-	friend class RenderManager;
+	friend class ::BulbApplication;
+	friend class Bulb::RenderManager;
 
 public:
-	UIManager() = default;
-	~UIManager();
 
 	void Init();
 	void Update();
@@ -20,30 +19,33 @@ public:
 	UIManager& operator=(const UIManager& rhs) = delete;
 
 	static UIManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
 	void Initialize();
 	void OnResolutionUpdate();
 	// Reads a <UIs> collection (or a single <UI>) with nested child <UIs> collections.
-	void ReadUIData(const string& dataPath);
+	static void ReadUIData(const string& dataPath);
 
 	template<typename T>
-	shared_ptr<T> CreateUI(string name = "");
+	static shared_ptr<T> CreateUI(string name = "");
 
-	UINT GetUIBufferSRVIndex() { return _uploadBufferSrvIndex; }
+	static UINT GetUIBufferSRVIndex() { return GetInstance()->_uploadBufferSrvIndex; }
 
-	void AddUI(const shared_ptr<UIElement>& ui);
-	void DeleteUI(const shared_ptr<UIElement>& ui);
-	shared_ptr<UIElement> GetUI(const string& id);
+	static void AddUI(const shared_ptr<UIElement>& ui);
+	static void DeleteUI(const shared_ptr<UIElement>& ui);
+	static shared_ptr<UIElement> GetUI(const string& id);
 
-	Bulb::Vector2 GetUIResolution() { return _uiResolution; }
+	static Bulb::Vector2 GetUIResolution() { return GetInstance()->_uiResolution; }
 
 private:
+	UIManager() = default;
+	~UIManager();
+
+	static Bulb::ProcessResult Delete();
 	void CreateBuffer();
 
-	void ReadUIData(XMLElement* uisElem);
-	void ReadUIElements(XMLElement* uisElem, const shared_ptr<UIElement>& parent);
-	void ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement>& parent);
+	void ReadUIData(tinyxml2::XMLElement* uisElem);
+	void ReadUIElements(tinyxml2::XMLElement* uisElem, const shared_ptr<UIElement>& parent);
+	void ReadUIElementData(tinyxml2::XMLElement* uiElem, const shared_ptr<UIElement>& parent);
 	void RegisterUIID(const shared_ptr<UIElement>& ui);
 
 private:
@@ -81,4 +83,6 @@ shared_ptr<T> UIManager::CreateUI(string name)
 	AddUI(element);
 
 	return element;
+}
+
 }

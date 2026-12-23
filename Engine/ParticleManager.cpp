@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "ParticleManager.h"
 
-ParticleManager* ParticleManager::s_instance = nullptr;
+Bulb::ParticleManager* Bulb::ParticleManager::s_instance = nullptr;
 
-ParticleManager::~ParticleManager()
+Bulb::ParticleManager::~ParticleManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - ParticleManager\n";
@@ -13,14 +13,14 @@ ParticleManager::~ParticleManager()
 		pe.second.reset();
 }
 
-ParticleManager* ParticleManager::GetInstance()
+Bulb::ParticleManager* Bulb::ParticleManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new ParticleManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult ParticleManager::Delete()
+Bulb::ProcessResult Bulb::ParticleManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -30,33 +30,33 @@ Bulb::ProcessResult ParticleManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void ParticleManager::Init()
+void Bulb::ParticleManager::Init()
 {
 
 }
 
-void ParticleManager::Update(ID3D12GraphicsCommandList* cmdList)
+void Bulb::ParticleManager::Update(ID3D12GraphicsCommandList* cmdList)
 {
-	cmdList->SetPipelineState(RENDER->GetPSO(PSO_PARTICLE_UPDATE).Get());
+	cmdList->SetPipelineState(Bulb::RenderManager::GetPSO(PSO_PARTICLE_UPDATE).Get());
 
 	for (auto& emitter : _particleEmitters) {
 		emitter.second->Update(cmdList);
 	}
 }
 
-void ParticleManager::Render(ID3D12GraphicsCommandList* cmdList, UINT renderState)
+void Bulb::ParticleManager::Render(ID3D12GraphicsCommandList* cmdList, UINT renderState)
 {
 	for (auto& emitter : _particleEmitters) {
 		emitter.second->Render(cmdList, renderState);
 	}
 }
 
-void ParticleManager::AddParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter)
+void Bulb::ParticleManager::AddParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter)
 {
-	_particleEmitters[particleEmitter->GetID()] = particleEmitter;
+	GetInstance()->_particleEmitters[particleEmitter->GetID()] = particleEmitter;
 }
 
-void ParticleManager::DeleteParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter)
+void Bulb::ParticleManager::DeleteParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter)
 {
-	_particleEmitters.erase(particleEmitter->GetID());
+	GetInstance()->_particleEmitters.erase(particleEmitter->GetID());
 }

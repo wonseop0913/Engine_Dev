@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "EditorManager.h"
 
-EditorManager* EditorManager::s_instance = nullptr;
+Bulb::EditorManager* Bulb::EditorManager::s_instance = nullptr;
 
-EditorManager::~EditorManager()
+Bulb::EditorManager::~EditorManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - EditorManager\n";
@@ -12,14 +12,14 @@ EditorManager::~EditorManager()
 	_editorCamera.reset();
 }
 
-EditorManager* EditorManager::GetInstance()
+Bulb::EditorManager* Bulb::EditorManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new EditorManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult EditorManager::Delete()
+Bulb::ProcessResult Bulb::EditorManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -29,7 +29,7 @@ Bulb::ProcessResult EditorManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void EditorManager::Init()
+void Bulb::EditorManager::Init()
 {
 	filesystem::path editorSettingPath("./EditorSetting.ini");
 	if (!filesystem::exists(editorSettingPath))
@@ -59,11 +59,11 @@ void EditorManager::Init()
 	_isInitialized = true;
 }
 
-void EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
+void Bulb::EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
 	cmdList->ClearRenderTargetView(_rtvHandle, Colors::Black, 0, nullptr);
 
-	shared_ptr<GameObject> seletedObject = EDITORGUI->GetSelectedGameObject();
+	shared_ptr<GameObject> seletedObject = Bulb::EditorGUIManager::GetSelectedGameObject();
 	if (seletedObject != nullptr) {
 		if (!seletedObject->IsActive()) return;
 
@@ -75,11 +75,11 @@ void EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 		// Terrain의 경우 일단 배제
 		if (seletedObject->GetPSOName() == PSO_OPAQUE_SOLID ||
 			seletedObject->GetPSOName() == PSO_TRANS_SOLID)
-			cmdList->SetPipelineState(RENDER->GetPSO(PSO_OUTLINE_SOLID).Get());
+			cmdList->SetPipelineState(Bulb::RenderManager::GetPSO(PSO_OUTLINE_SOLID).Get());
 
 		else if (seletedObject->GetPSOName() == PSO_OPAQUE_SKINNED ||
 			seletedObject->GetPSOName() == PSO_TRANS_SKINNED)
-			cmdList->SetPipelineState(RENDER->GetPSO(PSO_OUTLINE_SKINNED).Get());
+			cmdList->SetPipelineState(Bulb::RenderManager::GetPSO(PSO_OUTLINE_SKINNED).Get());
 
 		shared_ptr<Mesh> mesh = meshRenderer->GetMesh();
 
@@ -89,7 +89,7 @@ void EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 		cmdList->IASetIndexBuffer(&mesh->indexBufferView);
 		cmdList->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		UINT startIndex = RENDER->GetMeshInstanceStartIndex(mesh);
+		UINT startIndex = Bulb::RenderManager::GetMeshInstanceStartIndex(mesh);
 		cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, startIndex, 0);
 		cmdList->SetGraphicsRoot32BitConstant(ROOT_PARAM_MESHINFO_C, meshRenderer->GetMeshInstanceIndexOffset(), 1);
 
@@ -97,14 +97,14 @@ void EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 	}
 }
 
-void EditorManager::Play()
+void Bulb::EditorManager::Play()
 {
 	if (Camera::GetCurrentCamera() == nullptr) {
 		Bulb::DebugManager::ErrorLog("Main camera does not exists! Can not start this scene!");
 		return;
 	}
 
-	auto objects = RENDER->GetObjects();
+	auto objects = Bulb::RenderManager::GetObjects();
 	
 	for (auto& go : objects) {
 		GameObjectSnapshot goSnapshot = go->CaptureSnapshot();
@@ -112,72 +112,72 @@ void EditorManager::Play()
 		auto comps = go->GetAllComponents();
 		for (auto& compVec : comps) {
 			for (auto& c : compVec) {
-				goSnapshot.compSnapshotIndices.push_back(_compSnapshots.size());
-				_compSnapshots.push_back(c->CaptureSnapshot());
+				goSnapshot.compSnapshotIndices.push_back(GetInstance()->_compSnapshots.size());
+				GetInstance()->_compSnapshots.push_back(c->CaptureSnapshot());
 			}
 		}
 
 		go->SetFramesDirty();
 
-		_objectSnapshots.push_back(goSnapshot);
+		GetInstance()->_objectSnapshots.push_back(goSnapshot);
 	}
 
-	_isOnPlay = true;
-	SetEditorWindowText(_currentWindowText);
+	GetInstance()->_isOnPlay = true;
+	SetEditorWindowText(GetInstance()->_currentWindowText);
 }
 
-void EditorManager::Stop()
+void Bulb::EditorManager::Stop()
 {
-	SOUND->StopAllSounds();
+	Bulb::SoundManager::StopAllSounds();
 
-	auto& objects = RENDER->GetObjects();
+	auto& objects = Bulb::RenderManager::GetObjects();
 
 	// 런타임중 생성된 오브젝트 삭제
 	for (int i = 0; i < objects.size(); ++i) {
 		if (!objects[i]->IsSnapshotCaptured()) {
-			RENDER->DeleteGameobject(objects[i]);
+			Bulb::RenderManager::DeleteGameobject(objects[i]);
 			--i;
 		}
 	}
 
 	// 삭제되지 않은 오브젝트들 복구
 	for (auto& go : objects) {
-		for (int i = 0; i < _objectSnapshots.size(); ++i) {
-			GameObjectSnapshot objectSnapshot = _objectSnapshots[i];
+		for (int i = 0; i < GetInstance()->_objectSnapshots.size(); ++i) {
+			GameObjectSnapshot objectSnapshot = GetInstance()->_objectSnapshots[i];
 
 			if (go->GetId() == objectSnapshot.id) {
 				go->RestoreSnapshot(objectSnapshot);
 
-				RestoreObjectComponents(go, objectSnapshot);
+				GetInstance()->RestoreObjectComponents(go, objectSnapshot);
 
-				_objectSnapshots.erase(_objectSnapshots.begin() + i);
+				GetInstance()->_objectSnapshots.erase(GetInstance()->_objectSnapshots.begin() + i);
 				--i;
 			}
 		}
 	}
 
 	// 삭제된 오브젝트들 복구
-	for (auto& objectSnapshot : _objectSnapshots) {
+	for (auto& objectSnapshot : GetInstance()->_objectSnapshots) {
 		shared_ptr<GameObject> go = GameObject::Instantiate();
 		go->RestoreSnapshot(objectSnapshot);
 
-		RestoreObjectComponents(go, objectSnapshot);
+		GetInstance()->RestoreObjectComponents(go, objectSnapshot);
 	}
 
-	_objectSnapshots.clear();
-	_compSnapshots.clear();
+	GetInstance()->_objectSnapshots.clear();
+	GetInstance()->_compSnapshots.clear();
 
-	_isOnPlay = false;
-	SetEditorWindowText(_currentWindowText);
+	GetInstance()->_isOnPlay = false;
+	SetEditorWindowText(GetInstance()->_currentWindowText);
 }
 
-void EditorManager::SetEditorWindowText(string text)
+void Bulb::EditorManager::SetEditorWindowText(string text)
 {
-	_currentWindowText = text;
-	SetWindowText(GRAPHIC->GetMainWnd(), Utils::ToWString("Bulb Engine | " + _currentWindowText + (_isOnPlay ? " - On Play" : "")).c_str());
+	GetInstance()->_currentWindowText = text;
+	SetWindowText(GRAPHIC->GetMainWnd(), Utils::ToWString("Bulb Engine | " + GetInstance()->_currentWindowText + (GetInstance()->_isOnPlay ? " - On Play" : "")).c_str());
 }
 
-void EditorManager::LoadMeshes()
+void Bulb::EditorManager::LoadMeshes()
 {
 	filesystem::path p = RESOURCE_PATH_MESH;
 	filesystem::recursive_directory_iterator iter(p);
@@ -187,11 +187,11 @@ void EditorManager::LoadMeshes()
 		if (filesystem::is_directory(i->path())) continue;
 
 		string pathStr = i->path().string();
-		shared_ptr<Mesh> mesh = RESOURCE->LoadMesh(pathStr);
+		shared_ptr<Mesh> mesh = Bulb::ResourceManager::LoadMesh(pathStr);
 	}
 }
 
-void EditorManager::LoadPrefabs()
+void Bulb::EditorManager::LoadPrefabs()
 {
 	filesystem::path p = RESOURCE_PATH_PREFAB;
 	filesystem::recursive_directory_iterator iter(p);
@@ -200,15 +200,15 @@ void EditorManager::LoadPrefabs()
 	{
 		if (filesystem::is_directory(i->path())) continue;
 
-		_prefabDirectories.push_back(i->path().string());
+		GetInstance()->_prefabDirectories.push_back(i->path().string());
 	}
 }
 
-void EditorManager::BuildSRV()
+void Bulb::EditorManager::BuildSRV()
 {
 }
 
-void EditorManager::BuildResource()
+void Bulb::EditorManager::BuildResource()
 {
 	// RTV
 	D3D12_RESOURCE_DESC texDesc =
@@ -263,7 +263,7 @@ void EditorManager::BuildResource()
 		GRAPHIC->GetCBVSRVDescriptorSize());
 }
 
-void EditorManager::RestoreObjectComponents(shared_ptr<GameObject> go, GameObjectSnapshot objectSnapshot)
+void Bulb::EditorManager::RestoreObjectComponents(shared_ptr<GameObject> go, GameObjectSnapshot objectSnapshot)
 {
 	auto comps = go->GetAllComponents();
 	for (int compIdx : objectSnapshot.compSnapshotIndices) {

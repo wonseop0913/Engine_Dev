@@ -4,18 +4,18 @@
 
 void MainScenePauseUIController::Init()
 {
-	UI->ReadUIData("UI\\IngamePauseUI.xml");
+	Bulb::UIManager::ReadUIData("UI\\IngamePauseUI.xml");
 
-	_pauseUI = static_pointer_cast<UIFrame>(UI->GetUI("PauseRoot"));
-	_settingBtns[(int)PauseUIState::SettingInput] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingInput"));
-	_settingBtns[(int)PauseUIState::SettingSound] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingSound"));
-	_settingBtns[(int)PauseUIState::SettingScreen] = static_pointer_cast<UIButton>(UI->GetUI("PauseSettingScreen"));
-	_exitBtn = static_pointer_cast<UIButton>(UI->GetUI("PauseExit"));
-	_settingContentInput = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentInput"));
-	_settingContentSound = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentSound"));
-	_settingContentScreen = static_pointer_cast<UIFrame>(UI->GetUI("PauseSettingContentScreen"));
-	_mouseSensitivitySlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMouseSensitivitySlider"));
-	_masterVolumeSlider = static_pointer_cast<UISlider>(UI->GetUI("PauseMasterVolumeSlider"));
+	_pauseUI = static_pointer_cast<UIFrame>(Bulb::UIManager::GetUI("PauseRoot"));
+	_settingBtns[(int)PauseUIState::SettingInput] = static_pointer_cast<UIButton>(Bulb::UIManager::GetUI("PauseSettingInput"));
+	_settingBtns[(int)PauseUIState::SettingSound] = static_pointer_cast<UIButton>(Bulb::UIManager::GetUI("PauseSettingSound"));
+	_settingBtns[(int)PauseUIState::SettingScreen] = static_pointer_cast<UIButton>(Bulb::UIManager::GetUI("PauseSettingScreen"));
+	_exitBtn = static_pointer_cast<UIButton>(Bulb::UIManager::GetUI("PauseExit"));
+	_settingContentInput = static_pointer_cast<UIFrame>(Bulb::UIManager::GetUI("PauseSettingContentInput"));
+	_settingContentSound = static_pointer_cast<UIFrame>(Bulb::UIManager::GetUI("PauseSettingContentSound"));
+	_settingContentScreen = static_pointer_cast<UIFrame>(Bulb::UIManager::GetUI("PauseSettingContentScreen"));
+	_mouseSensitivitySlider = static_pointer_cast<UISlider>(Bulb::UIManager::GetUI("PauseMouseSensitivitySlider"));
+	_masterVolumeSlider = static_pointer_cast<UISlider>(Bulb::UIManager::GetUI("PauseMasterVolumeSlider"));
 
 	if (_pauseUI == nullptr || _exitBtn == nullptr ||
 		_settingBtns[(int)PauseUIState::SettingInput] == nullptr ||
@@ -24,7 +24,7 @@ void MainScenePauseUIController::Init()
 		_settingContentInput == nullptr || _settingContentSound == nullptr ||
 		_settingContentScreen == nullptr || _mouseSensitivitySlider == nullptr ||
 		_masterVolumeSlider == nullptr) {
-		DEBUG->ErrorLog("Pause UI data is missing one or more required UI IDs.");
+		Bulb::DebugManager::ErrorLog("Pause UI data is missing one or more required UI IDs.");
 		return;
 	}
 
@@ -58,15 +58,15 @@ void MainScenePauseUIController::Init()
 	_btnColorDisabled = _exitBtn->colorDisabled;
 	_btnColorHovered = _exitBtn->colorHovered;
 
-	_asOnHoverButton = SOUND->LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
+	_asOnHoverButton = Bulb::SoundManager::LoadSound("Sounds/UI/ButtonHoveredGeneral.mp3", false);
 	_asOnHoverButton->SetMode(AudioClip::SpatialMode::TwoDimensional);
-	_asOnClickButton = SOUND->LoadSound("Sounds/UI/ButtonClickGeneral.mp3", false);
+	_asOnClickButton = Bulb::SoundManager::LoadSound("Sounds/UI/ButtonClickGeneral.mp3", false);
 	_asOnClickButton->SetMode(AudioClip::SpatialMode::TwoDimensional);
 }
 
 void MainScenePauseUIController::Update()
 {
-	if (INPUTM->IsKeyDown(KeyValue::ESC) &&
+	if (Bulb::InputManager::IsKeyDown(KeyValue::ESC) &&
 		_isAnySettingActivated) {
 		Managers::Ui.BlockPopUI(false);
 
@@ -89,7 +89,7 @@ void MainScenePauseUIController::ActivateUI()
 
 void MainScenePauseUIController::OnButtonDownGeneral()
 {
-	SOUND->PlaySound(_asOnClickButton);
+	Bulb::SoundManager::PlaySound(_asOnClickButton);
 	Managers::Ui.BlockPopUI(true);
 	_isAnySettingActivated = true;
 
@@ -123,7 +123,7 @@ void MainScenePauseUIController::OnButtonDownScreen()
 
 void MainScenePauseUIController::OnButtonHoverGeneral()
 {
-	SOUND->PlaySound(_asOnHoverButton);
+	Bulb::SoundManager::PlaySound(_asOnHoverButton);
 }
 
 void MainScenePauseUIController::OnButtonHoverInput()

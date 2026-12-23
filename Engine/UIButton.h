@@ -3,7 +3,7 @@
 
 class BULB_API UIButton : public UIElement
 {
-	friend class UIManager;
+	friend class Bulb::UIManager;
 public:
 	UIButton();
 	~UIButton();

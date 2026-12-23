@@ -19,11 +19,11 @@ void TPVCamera::Init()
 	armTransform = _transform->GetChild(_armTransformName);
 
 	if (cameraTransform == nullptr) {
-		DEBUG->ErrorLog("Camera Transform was nullptr!");
+		Bulb::DebugManager::ErrorLog("Camera Transform was nullptr!");
 		return;
 	}
 	if (armTransform == nullptr) {
-		DEBUG->ErrorLog("Camera arm Transform was nullptr!");
+		Bulb::DebugManager::ErrorLog("Camera arm Transform was nullptr!");
 		return;
 	}
 
@@ -31,9 +31,9 @@ void TPVCamera::Init()
 	cameraTransform->SetLocalPosition(Vector3(0.0f, 0.0f, -distance));
 
 	if (onwerTransform == nullptr) {
-		shared_ptr<GameObject> go = RENDER->GetObjectWithTag(initTargetTag);
+		shared_ptr<GameObject> go = Bulb::RenderManager::GetObjectWithTag(initTargetTag);
 		if (go != nullptr) onwerTransform = go->GetTransform();
-		DEBUG->ErrorLog("Onwer Transform with tag named " + initTargetTag);
+		Bulb::DebugManager::ErrorLog("Onwer Transform with tag named " + initTargetTag);
 	}
 
 	if (onwerTransform != nullptr) {
@@ -43,16 +43,16 @@ void TPVCamera::Init()
 	}
 
 	if (rotationSharpness < 0.1f || rotationSharpness > 1.0f) {
-		DEBUG->WarnLog("[TPVCamera] - Rotation sharpness value should be between 0.1 to 1.0! Value has been clamped automatically.");
+		Bulb::DebugManager::WarnLog("[TPVCamera] - Rotation sharpness value should be between 0.1 to 1.0! Value has been clamped automatically.");
 		rotationSharpness = clamp(rotationSharpness, 0.1f, 1.0f);
 	}
 
 	if (pivotMovementSharpness < 1.0f || pivotMovementSharpness > 10.0f) {
-		DEBUG->WarnLog("[TPVCamera] - Pivot movement sharpness value should be between 1.0 to 10.0! Value has been clamped automatically.");
+		Bulb::DebugManager::WarnLog("[TPVCamera] - Pivot movement sharpness value should be between 1.0 to 10.0! Value has been clamped automatically.");
 		pivotMovementSharpness = clamp(pivotMovementSharpness, 1.0f, 10.0f);
 	}
 
-	_lockOnMarker = UI->CreateUI<UIPanel>();
+	_lockOnMarker = Bulb::UIManager::CreateUI<UIPanel>();
 	_lockOnMarker->GetTransform()->SetDynamicPosition(true);
 	_lockOnMarker->GetTransform()->SetSize(Vector2(60.0f, 60.0f));
 	_lockOnMarker->SetTexture(L"..\\Resources\\Textures\\LockOnMarker.png");
@@ -63,9 +63,9 @@ void TPVCamera::Init()
 void TPVCamera::Update()
 {
 	// DEBUG
-	if (INPUTM->IsKeyDown(KeyValue::NUM_1)) {
-		INPUTM->SetMouseCenterFixMode(!INPUTM->IsMouseCenterFixed());
-		ShowCursor(INPUTM->IsMouseCenterFixed() ? FALSE : TRUE);
+	if (Bulb::InputManager::IsKeyDown(KeyValue::NUM_1)) {
+		Bulb::InputManager::SetMouseCenterFixMode(!Bulb::InputManager::IsMouseCenterFixed());
+		ShowCursor(Bulb::InputManager::IsMouseCenterFixed() ? FALSE : TRUE);
 	}
 
 	if (!isCameraControllOn || cameraTransform == nullptr || onwerTransform == nullptr)
@@ -82,14 +82,14 @@ void TPVCamera::Update()
 		_transform->SetPosition(_pivotPosition);
 	}
 
-	Bulb::RayCastResult rayCastResult = PHYSICS->RayCast(_pivotPosition, cameraTransform->GetPosition() - _pivotPosition, distance + 0.2f);
+	Bulb::RayCastResult rayCastResult = Bulb::PhysicsManager::RayCast(_pivotPosition, cameraTransform->GetPosition() - _pivotPosition, distance + 0.2f);
 	if (rayCastResult.HitFlag) cameraTransform->SetLocalPosition({ 0.0f, 0.0f, -max(rayCastResult.Distance - 0.2f, 0.5f)});
 	else cameraTransform->SetLocalPosition({ 0.0f, 0.0f, -distance });
 
 	if (!Managers::Ui.IsAnyUIActive()) {
 		if (!isLockOn) {
-			float deltaX = INPUTM->GetMouseDeltaNormalized().x * sensitivity;
-			float deltaY = INPUTM->GetMouseDeltaNormalized().y * sensitivity;
+			float deltaX = Bulb::InputManager::GetMouseDeltaNormalized().x * sensitivity;
+			float deltaY = Bulb::InputManager::GetMouseDeltaNormalized().y * sensitivity;
 
 			if (_lockOnMarker->IsActive())
 				_lockOnMarker->SetActive(false);

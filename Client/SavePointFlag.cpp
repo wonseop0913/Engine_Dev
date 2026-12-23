@@ -6,17 +6,17 @@ REGISTER_COMPONENT(SavePointFlag)
 
 void SavePointFlag::Init()
 {
-	_checkPointUI = UI->CreateUI<UIFrame>();
+	_checkPointUI = Bulb::UIManager::CreateUI<UIFrame>();
 	_checkPointUI->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_checkPointUI->GetTransform()->SetSizePercentage({ 0.8f, 0.8f });
 
-	_backgroundPanel = UI->CreateUI<UIPanel>();
+	_backgroundPanel = Bulb::UIManager::CreateUI<UIPanel>();
 	_backgroundPanel->SetColor({ 0.2f, 0.2f, 0.2f, 0.5f });
 	_backgroundPanel->GetTransform()->SetParent(_checkPointUI->GetTransform());
 	_backgroundPanel->GetTransform()->SetSizeMode(UISizeMode::RelativeBoth);
 	_backgroundPanel->GetTransform()->SetSizePercentage({ 1.0f, 1.0f });
 
-	_titleText = UI->CreateUI<UIText>();
+	_titleText = Bulb::UIManager::CreateUI<UIText>();
 	_titleText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
 	_titleText->GetTransform()->SetPivot({ 0.0f, 1.0f });
 	_titleText->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
@@ -27,7 +27,7 @@ void SavePointFlag::Init()
 	_titleText->SetText(L"레벨업");
 	_titleText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
-	_levelText = UI->CreateUI<UIText>();
+	_levelText = Bulb::UIManager::CreateUI<UIText>();
 	_levelText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
 	_levelText->GetTransform()->SetPivot({ 0.0f, 1.0f });
 	_levelText->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
@@ -38,7 +38,7 @@ void SavePointFlag::Init()
 	_levelText->SetText(L"");
 	_levelText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
-	_currencyText = UI->CreateUI<UIText>();
+	_currencyText = Bulb::UIManager::CreateUI<UIText>();
 	_currencyText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
 	_currencyText->GetTransform()->SetPivot({ 0.0f, 1.0f });
 	_currencyText->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
@@ -49,7 +49,7 @@ void SavePointFlag::Init()
 	_currencyText->SetText(L"");
 	_currencyText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
-	_levelUpCostText = UI->CreateUI<UIText>();
+	_levelUpCostText = Bulb::UIManager::CreateUI<UIText>();
 	_levelUpCostText->GetTransform()->SetParent(_backgroundPanel->GetTransform());
 	_levelUpCostText->GetTransform()->SetPivot({ 0.0f, 1.0f });
 	_levelUpCostText->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);
@@ -60,7 +60,7 @@ void SavePointFlag::Init()
 	_levelUpCostText->SetText(L"");
 	_levelUpCostText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Left);
 
-	_levelUpBtn = UI->CreateUI<UIButton>();
+	_levelUpBtn = Bulb::UIManager::CreateUI<UIButton>();
 	_levelUpBtn->GetTransform()->SetParent(_backgroundPanel->GetTransform());
 	_levelUpBtn->GetTransform()->SetPivot({ 0.0f, 1.0f });
 	_levelUpBtn->GetTransform()->SetAnchor(UIAnchorMode::LeftTop);

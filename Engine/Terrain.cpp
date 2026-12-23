@@ -55,10 +55,10 @@ void Terrain::Init()
 
 	bodySettings.mUserData = reinterpret_cast<JPH::uint64>(_gameObject.lock().get());
 
-	JPH::BodyInterface& bodyInterface = PHYSICS->GetPhysicsSystem()->GetBodyInterface();
+	JPH::BodyInterface& bodyInterface = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface();
 	_bodyID = bodyInterface.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
 
-	RENDER->AddTerrain(static_pointer_cast<Terrain>(shared_from_this()));
+	Bulb::RenderManager::AddTerrain(static_pointer_cast<Terrain>(shared_from_this()));
 }
 
 void Terrain::PreUpdate()
@@ -113,11 +113,11 @@ void Terrain::OnDestroy()
 	cout << "OnDestroy - Terrain:" << _id << "\n";
 #endif
 
-	JPH::BodyInterface& bodyInterface = PHYSICS->GetPhysicsSystem()->GetBodyInterface();
+	JPH::BodyInterface& bodyInterface = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface();
 	bodyInterface.RemoveBody(_bodyID);
 	bodyInterface.DestroyBody(_bodyID);
-	PHYSICS->DeleteRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
-	RENDER->DeleteTerrain(static_pointer_cast<Terrain>(shared_from_this()));
+	Bulb::PhysicsManager::DeleteRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
+	Bulb::RenderManager::DeleteTerrain(static_pointer_cast<Terrain>(shared_from_this()));
 }
 
 void Terrain::BuildBuffer()
@@ -145,8 +145,8 @@ void Terrain::ReleaseBuffer()
 
 void Terrain::SetTest()
 {
-	SetTerrainTexture(RESOURCE->Get<Texture>(L"..\\Resources\\Textures\\Terrain\\Diffuse.png"));
-	SetHeightMap(RESOURCE->Get<Texture>(L"..\\Resources\\Textures\\Terrain\\HeightMap.png"));
+	SetTerrainTexture(Bulb::ResourceManager::Get<Texture>(L"..\\Resources\\Textures\\Terrain\\Diffuse.png"));
+	SetHeightMap(Bulb::ResourceManager::Get<Texture>(L"..\\Resources\\Textures\\Terrain\\HeightMap.png"));
 
 	_terrainMesh = make_shared<Mesh>(GeometryGenerator::CreateTerrain(_sampleCount));
 	_terrainMesh->CreateBuffer();
@@ -160,7 +160,7 @@ void Terrain::LoadXML(Bulb::XMLElement compElem)
 	if (!diffuseElem.IsNullPtr()) {
 		const char* diffuse = diffuseElem.Attribute("Path");
 		if (diffuse != 0) {
-			SetTerrainTexture(RESOURCE->Get<Texture>(Utils::ToWString(diffuse)));
+			SetTerrainTexture(Bulb::ResourceManager::Get<Texture>(Utils::ToWString(diffuse)));
 		}
 	}
 
@@ -168,7 +168,7 @@ void Terrain::LoadXML(Bulb::XMLElement compElem)
 	if (!heightElem.IsNullPtr()) {
 		const char* height = heightElem.Attribute("Path");
 		if (height != 0) {
-			SetHeightMap(RESOURCE->Get<Texture>(Utils::ToWString(height)));
+			SetHeightMap(Bulb::ResourceManager::Get<Texture>(Utils::ToWString(height)));
 		}
 	}
 }

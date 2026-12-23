@@ -91,11 +91,11 @@ bool AudioSource::ShowComponentEditorGUI()
 void AudioSource::LoadSound(string path)
 {
 	_soundPath = path;
-	_sound = RESOURCE->Get<AudioClip>(Utils::ToWString(_soundPath));
+	_sound = Bulb::ResourceManager::Get<AudioClip>(Utils::ToWString(_soundPath));
 	if (_sound != nullptr)
 		return;
 
-	_sound = SOUND->LoadSound(_soundPath, false);
+	_sound = Bulb::SoundManager::LoadSound(_soundPath, false);
 }
 
 void AudioSource::SetSound(shared_ptr<AudioClip> sound)
@@ -109,7 +109,7 @@ void AudioSource::SetSound(shared_ptr<AudioClip> sound)
 void AudioSource::Play()
 {
 	if (_sound != nullptr)
-		SOUND->PlaySound(_sound, &_channel);
+		Bulb::SoundManager::PlaySound(_sound, &_channel);
 }
 
 void AudioSource::Stop()

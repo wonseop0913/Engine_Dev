@@ -38,9 +38,9 @@ void FrameResource::Update()
 	}
 
 	// 순서 바꾸면 안됨!!!
-	_futures[0] = THREAD->EnqueueJob([this] { UpdateObjectSB(); });
-	_futures[1] = THREAD->EnqueueJob([this] { UpdateCameraCB(); });
-	_futures[2] = THREAD->EnqueueJob([this] { UpdateLightSB(); });
+	_futures[0] = Bulb::ThreadManager::EnqueueJob([this] { UpdateObjectSB(); });
+	_futures[1] = Bulb::ThreadManager::EnqueueJob([this] { UpdateCameraCB(); });
+	_futures[2] = Bulb::ThreadManager::EnqueueJob([this] { UpdateLightSB(); });
 
 	UpdateMaterialSB();
 
@@ -51,7 +51,7 @@ void FrameResource::Update()
 
 void FrameResource::UpdateObjectSB()
 {
-	auto& objects = RENDER->GetObjects();
+	auto& objects = Bulb::RenderManager::GetObjects();
 	for (auto& o : objects)
 	{
 		if (!o->IsActive()) continue;
@@ -65,7 +65,7 @@ void FrameResource::UpdateObjectSB()
 		if (meshRenderer != nullptr) {
 			shared_ptr<Mesh> mesh = meshRenderer->GetMesh();
 			if (mesh != nullptr) {
-				instanceIndex = RENDER->GetMeshInstanceStartIndex(mesh);
+				instanceIndex = Bulb::RenderManager::GetMeshInstanceStartIndex(mesh);
 
 				UINT meshId = mesh->GetID();
 				if (_instanceIndices.size() > meshId) {
@@ -106,7 +106,7 @@ void FrameResource::UpdateObjectSB()
 
 void FrameResource::UpdateMaterialSB()
 {
-	auto& materials = RESOURCE->GetByType<Material>();
+	auto& materials = Bulb::ResourceManager::GetByType<Material>();
 	for (auto& m : materials)
 	{
 		shared_ptr<Material> mat = static_pointer_cast<Material>(m.second);
@@ -138,7 +138,7 @@ void FrameResource::UpdateMaterialSB()
 
 void FrameResource::UpdateLightSB()
 {
-	auto& lights = RENDER->GetLights();
+	auto& lights = Bulb::RenderManager::GetLights();
 
 	if (lights.size() == 0)
 		return;

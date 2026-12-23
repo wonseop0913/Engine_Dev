@@ -5,9 +5,9 @@ UISlider::UISlider() : UIElement(UIType::Slider)
 {
 	_name = "UISlider";
 
-	_background = UI->CreateUI<UIPanel>();
-	_fill = UI->CreateUI<UIPanel>();
-	_handle = UI->CreateUI<UIPanel>();
+	_background = Bulb::UIManager::CreateUI<UIPanel>();
+	_fill = Bulb::UIManager::CreateUI<UIPanel>();
+	_handle = Bulb::UIManager::CreateUI<UIPanel>();
 }
 
 UISlider::~UISlider()
@@ -117,10 +117,10 @@ void UISlider::Update()
 	}
 
 	if (!_isInteractable || !_isDragging) return;
-	if (INPUTM->IsMouseLeftButtonUp()) {
+	if (Bulb::InputManager::IsMouseLeftButtonUp()) {
 		_isDragging = false;
 	}
-	else if (INPUTM->IsMouseLeftButtonDown() || INPUTM->IsMouseLeftButtonPress()) {
+	else if (Bulb::InputManager::IsMouseLeftButtonDown() || Bulb::InputManager::IsMouseLeftButtonPress()) {
 		UpdateValueFromMouse();
 	}
 	else {
@@ -158,7 +158,7 @@ void UISlider::UpdateValueFromMouse()
 	}
 
 	D3D12_VIEWPORT viewport = GRAPHIC->GetViewport();
-	POINT mousePosition = INPUTM->GetMousePosition();
+	POINT mousePosition = Bulb::InputManager::GetMousePosition();
 	float mouseX = mousePosition.x - viewport.Width / 2.0f;
 	float left = position.x - width / 2.0f;
 	float percentage = clamp((mouseX - left) / width, 0.0f, 1.0f);

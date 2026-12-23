@@ -2,7 +2,7 @@
 
 class BULB_API Skeleton
 {
-	friend class SkeletonManager;
+	friend class Bulb::SkeletonManager;
 
 public:
 	Skeleton();

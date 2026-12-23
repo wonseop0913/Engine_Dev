@@ -4,7 +4,7 @@
 
 void Client::UIManager::Update()
 {
-	if (INPUTM->IsKeyDown(ESC) && !_blockPopUI) {
+	if (Bulb::InputManager::IsKeyDown(ESC) && !_blockPopUI) {
 		PopUI();
 	}
 }
@@ -14,8 +14,8 @@ void Client::UIManager::AddUI(shared_ptr<UIElement> ui)
 	_elements.push_back(ui);
 	if (!ui->IsActive())
 		ui->SetActive(true);
-	if (INPUTM->IsMouseCenterFixed()) ShowCursor(TRUE);
-	INPUTM->SetMouseCenterFixMode(false);
+	if (Bulb::InputManager::IsMouseCenterFixed()) ShowCursor(TRUE);
+	Bulb::InputManager::SetMouseCenterFixMode(false);
 }
 
 void Client::UIManager::PopUI()
@@ -33,7 +33,7 @@ void Client::UIManager::PopUI()
 	_elements.erase(_elements.begin() + _elements.size() - 1);
 
 	if (_elements.size() == 0) {
-		if (!INPUTM->IsMouseCenterFixed()) ShowCursor(false);
-		INPUTM->SetMouseCenterFixMode(true);
+		if (!Bulb::InputManager::IsMouseCenterFixed()) ShowCursor(false);
+		Bulb::InputManager::SetMouseCenterFixMode(true);
 	}
 }

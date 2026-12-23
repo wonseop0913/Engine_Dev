@@ -1,11 +1,13 @@
 #pragma once
 
+namespace Bulb {
 class BULB_API ParticleManager
 {
-	friend class BulbApplication;
-	friend class RenderManager;
+	friend class ::BulbApplication;
+	friend class Bulb::RenderManager;
 
 private:
+	static Bulb::ProcessResult Delete();
 	ParticleManager() = default;
 	~ParticleManager();
 
@@ -18,10 +20,9 @@ public:
 	ParticleManager& operator=(const ParticleManager& rhs) = delete;
 
 	static ParticleManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	void AddParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter);
-	void DeleteParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter);
+	static void AddParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter);
+	static void DeleteParticleEmitter(shared_ptr<ParticleEmitter> particleEmitter);
 
 private:
 	static ParticleManager* s_instance;
@@ -30,3 +31,5 @@ private:
 	unordered_map<int, shared_ptr<ParticleEmitter>> _particleEmitters;
 };
 
+
+}

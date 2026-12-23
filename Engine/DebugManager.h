@@ -5,6 +5,8 @@
 #define DEFAULT_VERTEX_BUFFER_SIZE	10000000
 #define DEFAULT_INDEX_BUFFER_SIZE	10000000
 
+class BulbApplication;
+
 enum BULB_API LogLevel
 {
 	LOG_INFO,
@@ -67,8 +69,8 @@ namespace Bulb {
 		JPH_OVERRIDE_NEW_DELETE
 			using Super = JPH::DebugRenderer;
 
-		friend class BulbApplication;
-		friend class RenderManager;
+		friend class ::BulbApplication;
+		friend class Bulb::RenderManager;
 
 	private:
 		DebugManager() = default;
@@ -79,12 +81,13 @@ namespace Bulb {
 		void Update();
 		void Render(ID3D12GraphicsCommandList* cmdList);
 
+		static Bulb::ProcessResult Delete();
+
 	public:
 		DebugManager(const DebugManager& rhs) = delete;
 		DebugManager& operator=(const DebugManager& rhs) = delete;
 
 		static DebugManager* GetInstance();
-		static Bulb::ProcessResult Delete();
 
 		static void DrawLine(Bulb::Vector3 from, Bulb::Vector3 to, Bulb::Color color);
 

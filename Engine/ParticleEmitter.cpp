@@ -26,7 +26,7 @@ void ParticleEmitter::Init()
 		nullptr,
 		IID_PPV_ARGS(&_particleBuffer)));
 
-	PARTICLE->AddParticleEmitter(static_pointer_cast<ParticleEmitter>(shared_from_this()));
+	Bulb::ParticleManager::AddParticleEmitter(static_pointer_cast<ParticleEmitter>(shared_from_this()));
 }
 
 void ParticleEmitter::Update(ID3D12GraphicsCommandList* cmdList)
@@ -172,7 +172,7 @@ void ParticleEmitter::OnDestroy()
 	cout << "OnDestroy - ParticleEmitter:" << _id << "\n";
 #endif
 
-	PARTICLE->DeleteParticleEmitter(static_pointer_cast<ParticleEmitter>(shared_from_this()));
+	Bulb::ParticleManager::DeleteParticleEmitter(static_pointer_cast<ParticleEmitter>(shared_from_this()));
 }
 
 void ParticleEmitter::LoadXML(Bulb::XMLElement compElem)
@@ -211,20 +211,20 @@ void ParticleEmitter::LoadXML(Bulb::XMLElement compElem)
 	}
 
 	_particleTexture = compElem.Attribute("ParticleTexture");
-	shared_ptr<Texture> particleTex = RESOURCE->Get<Texture>(Utils::ToWString(_particleTexture));
+	shared_ptr<Texture> particleTex = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(_particleTexture));
 	if (particleTex == nullptr) {
 		particleTex = make_shared<Texture>(Utils::ToWString(_particleTexture));
 		if (particleTex) {
 			particleTex->SetName(_particleTexture);
-			RESOURCE->Add<Texture>(Utils::ToWString(particleTex->GetPath()), particleTex);
-			_emitterSetting.TextureIdx = RESOURCE->Get<Texture>(Utils::ToWString(_particleTexture))->GetSRVHeapIndex();
+			Bulb::ResourceManager::Add<Texture>(Utils::ToWString(particleTex->GetPath()), particleTex);
+			_emitterSetting.TextureIdx = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(_particleTexture))->GetSRVHeapIndex();
 		}
 		else {
 			Bulb::DebugManager::ErrorLog("[ParticleEmitter] No texture found from " + _particleTexture);
 		}
 	}
 	else {
-		_emitterSetting.TextureIdx = RESOURCE->Get<Texture>(Utils::ToWString(_particleTexture))->GetSRVHeapIndex();
+		_emitterSetting.TextureIdx = Bulb::ResourceManager::Get<Texture>(Utils::ToWString(_particleTexture))->GetSRVHeapIndex();
 	}
 }
 
@@ -294,7 +294,7 @@ void ParticleEmitter::SetParticleTexture(string textureName)
 
 void ParticleEmitter::SetParticleTexture(wstring textureName)
 {
-	shared_ptr<Texture> tex = RESOURCE->Get<Texture>(textureName);
+	shared_ptr<Texture> tex = Bulb::ResourceManager::Get<Texture>(textureName);
 	if (tex == nullptr) {
 		Bulb::DebugManager::ErrorLog(Utils::ToString(textureName) + " does not exits!");
 		return;

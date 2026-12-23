@@ -9,7 +9,7 @@ class Camera;
 
 class BULB_API Component : public enable_shared_from_this<Component>
 {
-	friend class ResourceManager;
+	friend class Bulb::ResourceManager;
 public:
 	Component(ComponentType type);
 	virtual ~Component();

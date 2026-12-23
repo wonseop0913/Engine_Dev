@@ -12,7 +12,7 @@ enum class BULB_API ColliderShape
 
 class BULB_API Rigidbody : public Component
 {
-	friend class EditorGUIManager;
+	friend class Bulb::EditorGUIManager;
 	using Super = Component;
 public:
 	Rigidbody();

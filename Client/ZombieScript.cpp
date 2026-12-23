@@ -37,11 +37,11 @@ void ZombieScript::Init()
 
 	SetState(ZombieState::Init, true);
 
-	_enemyStateUI = UI->CreateUI<UIFrame>();
+	_enemyStateUI = Bulb::UIManager::CreateUI<UIFrame>();
 	_enemyStateUI->GetTransform()->SetDynamicPosition(true);
 	_enemyStateUI->GetTransform()->SetSize({ 200.0f, 30.0f });
 
-	_damageText = UI->CreateUI<UIText>();
+	_damageText = Bulb::UIManager::CreateUI<UIText>();
 	_damageText->GetTransform()->SetParent(_enemyStateUI->GetTransform());
 	_damageText->GetTransform()->SetSize({ 200.0f, 20.0f });
 	_damageText->GetTransform()->SetPivot({ 0.5f, 0.0f });
@@ -51,7 +51,7 @@ void ZombieScript::Init()
 	_damageText->SetFontSize(22);
 	_damageText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Right);
 
-	_healthBarUI = UI->CreateUI<UISlider>();
+	_healthBarUI = Bulb::UIManager::CreateUI<UISlider>();
 	_healthBarUI->SetHandleActive(false);
 	_healthBarUI->SetInteractable(false);
 	_healthBarUI->GetTransform()->SetParent(_enemyStateUI->GetTransform());
@@ -65,26 +65,26 @@ void ZombieScript::Init()
 
 	_enemyStateUI->SetActive(false);
 
-	targetObj = RENDER->GetObjectWithTag("Player");
+	targetObj = Bulb::RenderManager::GetObjectWithTag("Player");
 	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
 
 	_headAs = _headTransform->GetGameObject()->GetComponent<AudioSource>();
 	_bodyAs = _centerTransform->GetGameObject()->GetComponent<AudioSource>();
 	_footAs = _transform->GetGameObject()->GetComponent<AudioSource>();
 
-	_footstepSounds[0] = SOUND->LoadSound("Sounds/DirtWalk1.wav", false);
-	_footstepSounds[1] = SOUND->LoadSound("Sounds/DirtWalk2.wav", false);
-	_footstepSounds[2] = SOUND->LoadSound("Sounds/DirtWalk3.wav", false);
-	_footstepSounds[3] = SOUND->LoadSound("Sounds/DirtWalk4.wav", false);
-	_footstepSounds[4] = SOUND->LoadSound("Sounds/DirtWalk5.wav", false);
+	_footstepSounds[0] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk1.wav", false);
+	_footstepSounds[1] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk2.wav", false);
+	_footstepSounds[2] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk3.wav", false);
+	_footstepSounds[3] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk4.wav", false);
+	_footstepSounds[4] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk5.wav", false);
 
-	_screamSound = SOUND->LoadSound("Sounds/ZombieScream.wav", false);
-	_attackSound = SOUND->LoadSound("Sounds/Axe.wav", false);
-	_attackNoiseSound = SOUND->LoadSound("Sounds/ZombieAttackNoise.wav", false);
-	_reactionHitSound = SOUND->LoadSound("Sounds/ZombieReactionHit.wav", false);
-	_hitSound = SOUND->LoadSound("Sounds/SwordHit1.wav", false);
-	_deathSound = SOUND->LoadSound("Sounds/ZombieDeath.wav", false);
-	_deathEndSound = SOUND->LoadSound("Sounds/ZombieDeathEnd.wav", false);
+	_screamSound = Bulb::SoundManager::LoadSound("Sounds/ZombieScream.wav", false);
+	_attackSound = Bulb::SoundManager::LoadSound("Sounds/Axe.wav", false);
+	_attackNoiseSound = Bulb::SoundManager::LoadSound("Sounds/ZombieAttackNoise.wav", false);
+	_reactionHitSound = Bulb::SoundManager::LoadSound("Sounds/ZombieReactionHit.wav", false);
+	_hitSound = Bulb::SoundManager::LoadSound("Sounds/SwordHit1.wav", false);
+	_deathSound = Bulb::SoundManager::LoadSound("Sounds/ZombieDeath.wav", false);
+	_deathEndSound = Bulb::SoundManager::LoadSound("Sounds/ZombieDeathEnd.wav", false);
 }
 
 void ZombieScript::Update()
@@ -156,7 +156,7 @@ void ZombieScript::SaveXML(Bulb::XMLElement compElem)
 void ZombieScript::TakeDamage(int damage)
 {
 	_health -= damage;
-	DEBUG->Log("Take" + to_string(damage) + "damage. Remain Health - " + to_string(_health));
+	Bulb::DebugManager::Log("Take" + to_string(damage) + "damage. Remain Health - " + to_string(_health));
 	SetDamageText(damage);
 	_healthBarUI->SetValue(_health);
 	_bodyAs->Play();
@@ -234,7 +234,7 @@ void ZombieScript::InitState::StateUpdate(ZombieScript* owner)
 {
 	Bulb::Vector3 ownerPos = owner->_headTransform->GetPosition();
 	Bulb::Vector3 rayDir = owner->targetTransform->GetPosition() - ownerPos;
-	Bulb::RayCastResult rayCastResult = PHYSICS->RayCast(
+	Bulb::RayCastResult rayCastResult = Bulb::PhysicsManager::RayCast(
 		ownerPos,
 		rayDir,
 		rayDir.Length());

@@ -8,7 +8,7 @@ void BossRoomVeilScript::Init()
 {
 	GetGameObject()->SetTag("Interactable");
 
-	_veilEnterSnd = SOUND->LoadSound("Sounds/VeilEnter.wav", false);
+	_veilEnterSnd = Bulb::SoundManager::LoadSound("Sounds/VeilEnter.wav", false);
 
 	_veilAs = GetGameObject()->GetComponent<AudioSource>();
 	_veilAs->SetSound(_veilEnterSnd);

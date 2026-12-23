@@ -103,19 +103,19 @@ bool BulbApplication::Init()
 		return false;
 
 	ComponentFactory::Init();
-	THREAD->Init();
-	RENDER->Init();
+	Bulb::ThreadManager::GetInstance()->Init();
+	Bulb::RenderManager::GetInstance()->Init();
 	FILEIO->Init();
-	SOUND->Init();
-	UI->Init();
-	PHYSICS->Init();
-	SCENE->Init();
-	INPUTM->Init();
+	Bulb::SoundManager::GetInstance()->Init();
+	Bulb::UIManager::GetInstance()->Init();
+	Bulb::PhysicsManager::GetInstance()->Init();
+	Bulb::SceneManager::GetInstance()->Init();
+	Bulb::InputManager::GetInstance()->Init();
 	Utils::Init();
 
 	Bulb::DebugManager::GetInstance()->Init();
 #ifdef BULB_EDITOR
-	EDITOR->Init();
+	Bulb::EditorManager::GetInstance()->Init();
 #endif
 
 	return true;
@@ -124,33 +124,34 @@ bool BulbApplication::Init()
 void BulbApplication::PreUpdate()
 {
 	if (!_appStatus.appPaused) {
-		SCENE->PreUpdate();
+		Bulb::SceneManager::GetInstance()->PreUpdate();
 		Bulb::DebugManager::GetInstance()->PreUpdate();
-		PHYSICS->PreUpdate();
-		RENDER->PreUpdate();
+		Bulb::PhysicsManager::GetInstance()->PreUpdate();
+		Bulb::RenderManager::GetInstance()->PreUpdate();
 	}
 }
 
 void BulbApplication::Update()
 {
 	if (!_appStatus.appPaused) {
-		INPUTM->Update();
+		Bulb::InputManager::GetInstance()->Update();
 		GRAPHIC->Update();
-		PHYSICS->Update();
-		RENDER->Update();
-		ANIMATION->Update();
-		ENGINESTAT->Update();
-		SOUND->Update();
-		UI->Update();
+		Bulb::PhysicsManager::GetInstance()->Update();
+		Bulb::RenderManager::GetInstance()->Update();
+		Bulb::AnimationManager::GetInstance()->Update();
+		Bulb::EngineStatusManager::GetInstance()->Update();
+		Bulb::SoundManager::GetInstance()->Update();
+		Bulb::UIManager::GetInstance()->Update();
 #ifdef BULB_EDITOR
-		EDITORGUI->Update();
+		Bulb::EditorGUIManager::GetInstance()->Update();
+		//EDITORGUI->Update();
 #endif
 		Bulb::DebugManager::GetInstance()->Update();
 
 		GRAPHIC->LateUpdate();
-		PHYSICS->LateUpdate();
+		Bulb::PhysicsManager::GetInstance()->LateUpdate();
 
-		RENDER->Render();
+		Bulb::RenderManager::GetInstance()->Render();
 	}
 	else
 	{
@@ -160,26 +161,26 @@ void BulbApplication::Update()
 
 void BulbApplication::ExitApplication()
 {
-	INPUTM->Delete();
+	Bulb::InputManager::Delete();
 #ifdef BULB_EDITOR
-	EDITOR->Delete();
+	Bulb::EditorManager::Delete();
 #endif
 	Bulb::DebugManager::Delete();
-	SCENE->Delete();
+	Bulb::SceneManager::Delete();
 	FILEIO->Delete();
-	RESOURCE->Delete();
+	Bulb::ResourceManager::Delete();
 #ifdef BULB_EDITOR
-	EDITORGUI->Delete();
+	Bulb::EditorGUIManager::Delete();
 #endif
-	RENDER->Delete();
-	UI->Delete();
-	PHYSICS->Delete();
-	PARTICLE->Delete();
-	SKELETON->Delete();
-	ANIMATION->Delete();
-	ENGINESTAT->Delete();
-	SOUND->Delete();
-	THREAD->Delete();
+	Bulb::RenderManager::Delete();
+	Bulb::UIManager::Delete();
+	Bulb::PhysicsManager::Delete();
+	Bulb::ParticleManager::Delete();
+	Bulb::SkeletonManager::Delete();
+	Bulb::AnimationManager::Delete();
+	Bulb::EngineStatusManager::Delete();
+	Bulb::SoundManager::Delete();
+	Bulb::ThreadManager::Delete();
 
 	GRAPHIC->Delete();
 	TIME->Delete();

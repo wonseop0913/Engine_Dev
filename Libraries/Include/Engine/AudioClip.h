@@ -24,7 +24,7 @@ public:
 
 private:
 	explicit AudioClip(FMOD::Sound* sound = nullptr);
-	friend class SoundManager;
+	friend class Bulb::SoundManager;
 	FMOD::Sound* GetSound() const { return _sound; }
 
 	FMOD::Sound* _sound = nullptr;

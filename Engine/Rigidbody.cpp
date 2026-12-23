@@ -43,7 +43,7 @@ void Rigidbody::Init()
 	bodySettings.mAllowDynamicOrKinematic = true;
 
 	// 시스템 등록
-	JPH::BodyInterface& bodyInterface = PHYSICS->GetPhysicsSystem()->GetBodyInterface();
+	JPH::BodyInterface& bodyInterface = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface();
 	_bodyID = bodyInterface.CreateAndAddBody(bodySettings, JPH::EActivation::Activate);
 
 	if (!_isPhysicsActive)
@@ -54,7 +54,7 @@ void Rigidbody::Init()
 		UpdateShapeData();
 	}
 
-	PHYSICS->AddRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
+	Bulb::PhysicsManager::AddRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
 }
 
 void Rigidbody::PreUpdate()
@@ -70,7 +70,7 @@ void Rigidbody::PreUpdate()
 
 		pos = pos + XMVector3Rotate(XMLoadFloat3(&_colliderOffset), finalQuat);
 
-		PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetPositionAndRotation(
+		Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetPositionAndRotation(
 			_bodyID,
 			JPH::RVec3(pos.x, pos.y, pos.z),
 			JPH::Quat(finalQuat),
@@ -99,18 +99,18 @@ bool Rigidbody::ShowComponentEditorGUI()
 			ImGui::TextColored({ 1, 0, 0, 1 }, "Physics Inactive");
 
 		if (ImGui::Checkbox("Static##Rigidbody", &_isStatic)) {
-			PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetMotionType(
+			Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetMotionType(
 				_bodyID,
 				_isStatic ? EMotionType::Static : EMotionType::Dynamic,
 				EActivation::Activate);
 		}
 
 		if (ImGui::Checkbox("Gravity##Rigidbody", &_isGravity)) {
-			PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetGravityFactor(_bodyID, _isGravity ? 1.0f : 0.0f);
+			Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetGravityFactor(_bodyID, _isGravity ? 1.0f : 0.0f);
 		}
 
 		if (ImGui::Checkbox("Trigger##Rigidbody", &_isTrigger)) {
-			PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetIsSensor(_bodyID, _isTrigger);
+			Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetIsSensor(_bodyID, _isTrigger);
 		}
 
 		ImGui::SeparatorText("Collider Type##Rigidbody");
@@ -191,10 +191,10 @@ void Rigidbody::OnDestroy()
 	cout << "OnDestroy - Rigidbody:" << _id << "\n";
 #endif
 
-	JPH::BodyInterface& bodyInterface = PHYSICS->GetPhysicsSystem()->GetBodyInterface();
+	JPH::BodyInterface& bodyInterface = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface();
 	bodyInterface.RemoveBody(_bodyID);
 	bodyInterface.DestroyBody(_bodyID);
-	PHYSICS->DeleteRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
+	Bulb::PhysicsManager::DeleteRigidbody(static_pointer_cast<Rigidbody>(shared_from_this()));
 }
 
 // !!바꿔야할 문제점 발견!!
@@ -323,8 +323,8 @@ void Rigidbody::RestoreSnapshot(ComponentSnapshot snapshot)
 	_shapeDataDirtyFlag = snapshot.datas[4] == 1;
 	_colliderOffsetDirtyFlag = snapshot.datas[5] == 1;
 
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetLinearVelocity(_bodyID, { 0.0f, 0.0f, 0.0f });
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetAngularVelocity(_bodyID, { 0.0f, 0.0f, 0.0f });
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetLinearVelocity(_bodyID, { 0.0f, 0.0f, 0.0f });
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetAngularVelocity(_bodyID, { 0.0f, 0.0f, 0.0f });
 }
 
 void Rigidbody::SetColliderExtents(const Bulb::Vector3& extents)
@@ -344,7 +344,7 @@ void Rigidbody::SetColliderTrigger(bool value)
 
 	if (!isInitialized) return;
 
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetIsSensor(_bodyID, _isTrigger);
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetIsSensor(_bodyID, _isTrigger);
 }
 
 void Rigidbody::SetColliderHalfHeight(float height)
@@ -401,7 +401,7 @@ void Rigidbody::SetGravity(bool value)
 
 	if (!isInitialized) return;
 
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetGravityFactor(_bodyID, _isGravity ? 1.0f : 0.0f);
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetGravityFactor(_bodyID, _isGravity ? 1.0f : 0.0f);
 }
 
 void Rigidbody::SetStatic(bool value)
@@ -411,19 +411,19 @@ void Rigidbody::SetStatic(bool value)
 
 	if (!isInitialized) return;
 
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetMotionType(
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetMotionType(
 		_bodyID,
 		_isStatic ? EMotionType::Static : EMotionType::Dynamic,
 		EActivation::Activate);
 }
 
 Bulb::Vector3 Rigidbody::GetVelocity() {
-	JPH::Vec3 vel = PHYSICS->GetPhysicsSystem()->GetBodyInterface().GetLinearVelocity(_bodyID);
+	JPH::Vec3 vel = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().GetLinearVelocity(_bodyID);
 	return Bulb::Vector3(vel.mValue);
 }
 
 void Rigidbody::SetVelocity(Bulb::Vector3& velocity) {
-	PHYSICS->GetPhysicsSystem()->GetBodyInterface().SetLinearVelocity(_bodyID, JPH::Vec3(velocity.x, velocity.y, velocity.z));
+	Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().SetLinearVelocity(_bodyID, JPH::Vec3(velocity.x, velocity.y, velocity.z));
 }
 
 void Rigidbody::SetPhysicsActive(bool value)
@@ -434,9 +434,9 @@ void Rigidbody::SetPhysicsActive(bool value)
 	if (!isInitialized) return;
 
 	if (_isPhysicsActive)
-		PHYSICS->GetPhysicsSystem()->GetBodyInterface().AddBody(_bodyID, EActivation::Activate);
+		Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface().AddBody(_bodyID, EActivation::Activate);
 	else
-		PHYSICS->RemoveBody(_bodyID);
+		Bulb::PhysicsManager::RemoveBody(_bodyID);
 }
 
 void Rigidbody::CreateShape()
@@ -469,7 +469,7 @@ void Rigidbody::UpdateShapeData()
 		return;
 	}
 
-	JPH::BodyInterface& bodyInterface = PHYSICS->GetPhysicsSystem()->GetBodyInterface();
+	JPH::BodyInterface& bodyInterface = Bulb::PhysicsManager::GetPhysicsSystem()->GetBodyInterface();
 	bodyInterface.SetShape(
 		_bodyID, 
 		_shapeResult.Get(), 

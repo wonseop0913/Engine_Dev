@@ -6,7 +6,7 @@ bool DebugRenderBodyFilter::ShouldDraw(const Body& inBody) const
 {
 	if (Bulb::DebugManager::IsPhysicsDebugRenderEnabled()) return true;
 
-	return EDITORGUI->GetSelectedGameObject() == reinterpret_cast<GameObject*>(inBody.GetUserData())->shared_from_this();
+	return Bulb::EditorGUIManager::GetSelectedGameObject() == reinterpret_cast<GameObject*>(inBody.GetUserData())->shared_from_this();
 }
 #endif
 
@@ -81,7 +81,7 @@ void Bulb::DebugManager::Update()
 #ifdef BULB_EDITOR
 	JPH::BodyManager::DrawSettings drawSettings;
 	drawSettings.mDrawShapeWireframe = true;
-	PHYSICS->GetPhysicsSystem()->DrawBodies(drawSettings, this, _debugRenderBodyFilter);
+	Bulb::PhysicsManager::GetPhysicsSystem()->DrawBodies(drawSettings, this, _debugRenderBodyFilter);
 //	PHYSICS->GetPhysicsSystem()->DrawBodies(drawSettings, this);
 
 	_vertexUploadBuffer->CopyData(_vertices.data(), _vertices.size());

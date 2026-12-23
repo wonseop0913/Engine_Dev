@@ -52,11 +52,11 @@ void BossScript::Init()
 	_patterns.push_back(new AttackState());
 	_patterns.push_back(new DeathState());
 
-	_enemyStateUI = UI->CreateUI<UIFrame>();
+	_enemyStateUI = Bulb::UIManager::CreateUI<UIFrame>();
 	_enemyStateUI->GetTransform()->SetDynamicPosition(true);
 	_enemyStateUI->GetTransform()->SetSize({ 200.0f, 30.0f });
 
-	_damageText = UI->CreateUI<UIText>();
+	_damageText = Bulb::UIManager::CreateUI<UIText>();
 	_damageText->GetTransform()->SetParent(_enemyStateUI->GetTransform());
 	_damageText->GetTransform()->SetSize({ 200.0f, 20.0f });
 	_damageText->GetTransform()->SetPivot({ 0.5f, 0.0f });
@@ -66,7 +66,7 @@ void BossScript::Init()
 	_damageText->SetFontSize(22);
 	_damageText->SetTextAlignmentHorizontal(TextAlignmentHorizontal::Right);
 
-	_healthBarUI = UI->CreateUI<UISlider>();
+	_healthBarUI = Bulb::UIManager::CreateUI<UISlider>();
 	_healthBarUI->SetHandleActive(false);
 	_healthBarUI->SetInteractable(false);
 	_healthBarUI->GetTransform()->SetParent(_enemyStateUI->GetTransform());
@@ -80,7 +80,7 @@ void BossScript::Init()
 
 	_enemyStateUI->SetActive(false);
 
-	targetObj = RENDER->GetObjectWithTag("Player");
+	targetObj = Bulb::RenderManager::GetObjectWithTag("Player");
 	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
 
 	// Sound Settings
@@ -88,15 +88,15 @@ void BossScript::Init()
 	_bodyAs = _centerTransform->GetGameObject()->GetComponent<AudioSource>();
 	_axeAs = axeObj->GetComponent<AudioSource>();
 
-	_footstepSounds[0] = SOUND->LoadSound("Sounds/DirtWalk1.wav", false);
-	_footstepSounds[1] = SOUND->LoadSound("Sounds/DirtWalk2.wav", false);
-	_footstepSounds[2] = SOUND->LoadSound("Sounds/DirtWalk3.wav", false);
-	_footstepSounds[3] = SOUND->LoadSound("Sounds/DirtWalk4.wav", false);
-	_footstepSounds[4] = SOUND->LoadSound("Sounds/DirtWalk5.wav", false);
+	_footstepSounds[0] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk1.wav", false);
+	_footstepSounds[1] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk2.wav", false);
+	_footstepSounds[2] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk3.wav", false);
+	_footstepSounds[3] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk4.wav", false);
+	_footstepSounds[4] = Bulb::SoundManager::LoadSound("Sounds/DirtWalk5.wav", false);
 
-	_hitSound = SOUND->LoadSound("Sounds/SwordHit1.wav", false);
+	_hitSound = Bulb::SoundManager::LoadSound("Sounds/SwordHit1.wav", false);
 
-	_axeSound = SOUND->LoadSound("Sounds/Axe.wav", false);
+	_axeSound = Bulb::SoundManager::LoadSound("Sounds/Axe.wav", false);
 
 	_bodyAs->SetSound(_hitSound);
 	_axeAs->SetSound(_axeSound);
@@ -184,7 +184,7 @@ void BossScript::SaveXML(Bulb::XMLElement compElem)
 void BossScript::TakeDamage(int damage)
 {
 	_health -= damage;
-	DEBUG->Log("Take" + to_string(damage) + "damage. Remain Health - " + to_string(_health));
+	Bulb::DebugManager::Log("Take" + to_string(damage) + "damage. Remain Health - " + to_string(_health));
 	SetDamageText(damage);
 	_healthBarUI->SetValue(_health);
 	_bodyAs->Play();

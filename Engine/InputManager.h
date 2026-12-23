@@ -77,11 +77,13 @@ struct BULB_API MouseStates
 	bool IsRightButtonLazyUpdate = false;
 };
 
+namespace Bulb {
 class BULB_API InputManager
 {
-	friend class BulbApplication;
+	friend class ::BulbApplication;
 
 private:
+	static Bulb::ProcessResult Delete();
 	InputManager() = default;
 	~InputManager() = default;
 
@@ -93,57 +95,56 @@ public:
 	InputManager& operator=(const InputManager& rhs) = delete;
 
 	static InputManager* GetInstance();
-	static Bulb::ProcessResult Delete();
 
-	bool IsKeyDown(KeyValue key);
-	bool IsKeyPress(KeyValue key);
+	static bool IsKeyDown(KeyValue key);
+	static bool IsKeyPress(KeyValue key);
 
-	bool IsMouseCenterFixed() { return _isMouseCenterFixed; }
-	void SetMouseCenterFixMode(bool value) { _isMouseCenterFixed = value; }
+	static bool IsMouseCenterFixed() { return GetInstance()->_isMouseCenterFixed; }
+	static void SetMouseCenterFixMode(bool value) { GetInstance()->_isMouseCenterFixed = value; }
 
-	POINT GetMousePosition() { return _mousePosition; }
-	Bulb::Vector2 GetMouseDelta() { return _mouseDelta; }
-	Bulb::Vector2 GetMouseDeltaNormalized();
+	static POINT GetMousePosition() { return GetInstance()->_mousePosition; }
+	static Bulb::Vector2 GetMouseDelta() { return GetInstance()->_mouseDelta; }
+	static Bulb::Vector2 GetMouseDeltaNormalized();
 
-	bool IsMouseLeftButtonDown() {
+	static bool IsMouseLeftButtonDown() {
 #ifdef BULB_EDITOR
 		if (ImGui::GetIO().WantCaptureMouse) return false;
 #endif
 
-		return _mouseStates.LeftButton == KeyState::Down;
+		return GetInstance()->_mouseStates.LeftButton == KeyState::Down;
 	}
-	bool IsMouseLeftButtonPress() {
+	static bool IsMouseLeftButtonPress() {
 #ifdef BULB_EDITOR
 		if (ImGui::GetIO().WantCaptureMouse) return false;
 #endif
 
-		return _mouseStates.LeftButton == KeyState::Press;
+		return GetInstance()->_mouseStates.LeftButton == KeyState::Press;
 	}
-	bool IsMouseLeftButtonUp() {
+	static bool IsMouseLeftButtonUp() {
 #ifdef BULB_EDITOR
 		if (ImGui::GetIO().WantCaptureMouse) return false;
 #endif
 
-		return _mouseStates.LeftButton == KeyState::Up;
+		return GetInstance()->_mouseStates.LeftButton == KeyState::Up;
 	}
 
-	bool IsMouseRightButtonDown() {
+	static bool IsMouseRightButtonDown() {
 #ifdef BULB_EDITOR
 		if (ImGui::GetIO().WantCaptureMouse) return false;
 #endif
 
-		return  _mouseStates.RightButton == KeyState::Down;
+		return  GetInstance()->_mouseStates.RightButton == KeyState::Down;
 	}
-	bool IsMouseRightButtonPress() {
+	static bool IsMouseRightButtonPress() {
 #ifdef BULB_EDITOR
 		if (ImGui::GetIO().WantCaptureMouse) return false;
 #endif
 
-		return _mouseStates.RightButton == KeyState::Press;
+		return GetInstance()->_mouseStates.RightButton == KeyState::Press;
 	}
 
-	void OnMouseClick(USHORT buttonFlags);
-	void OnMouseMove(int x, int y);
+	static void OnMouseClick(USHORT buttonFlags);
+	static void OnMouseMove(int x, int y);
 
 private:
 	void MouseButtonUpdate();
@@ -159,3 +160,5 @@ private:
 	unordered_map<KeyValue, KeyState> _keyStates;
 };
 
+
+}

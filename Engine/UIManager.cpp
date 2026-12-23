@@ -2,9 +2,9 @@
 #include "UIManager.h"
 #include <unordered_set>
 
-UIManager* UIManager::s_instance = nullptr;
+Bulb::UIManager* Bulb::UIManager::s_instance = nullptr;
 
-UIManager::~UIManager()
+Bulb::UIManager::~UIManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - UIManager\n";
@@ -25,14 +25,14 @@ UIManager::~UIManager()
 	_renderables.clear();
 }
 
-UIManager* UIManager::GetInstance()
+Bulb::UIManager* Bulb::UIManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new UIManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult UIManager::Delete()
+Bulb::ProcessResult Bulb::UIManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -42,7 +42,7 @@ Bulb::ProcessResult UIManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void UIManager::Initialize()
+void Bulb::UIManager::Initialize()
 {
 	_pressedUI.reset();
 	_prevHoveredUI.reset();
@@ -53,33 +53,33 @@ void UIManager::Initialize()
 	_renderables.clear();
 }
 
-void UIManager::OnResolutionUpdate()
+void Bulb::UIManager::OnResolutionUpdate()
 {
 	for (auto& ui : _elements) {
 		ui->GetTransform()->OnResolutionUpdate();
 	}
 }
 
-void UIManager::ReadUIData(XMLElement* uisElem)
+void Bulb::UIManager::ReadUIData(tinyxml2::XMLElement* uisElem)
 {
 	if (uisElem == nullptr) return;
 
 	const char* rootName = uisElem->Name();
 	if (rootName != nullptr && string(rootName) == "UI") {
-		ReadUIElementData(uisElem, nullptr);
+		GetInstance()->ReadUIElementData(uisElem, nullptr);
 		return;
 	}
 
 	if (rootName != nullptr && string(rootName) == "UIData") {
-		XMLElement* uiListElem = uisElem->FirstChildElement("UIs");
-		ReadUIElements(uiListElem != nullptr ? uiListElem : uisElem, nullptr);
+		tinyxml2::XMLElement* uiListElem = uisElem->FirstChildElement("UIs");
+		GetInstance()->ReadUIElements(uiListElem != nullptr ? uiListElem : uisElem, nullptr);
 		return;
 	}
 
-	ReadUIElements(uisElem, nullptr);
+	GetInstance()->ReadUIElements(uisElem, nullptr);
 }
 
-void UIManager::ReadUIData(const string& dataPath)
+void Bulb::UIManager::ReadUIData(const string& dataPath)
 {
 	tinyxml2::XMLDocument uiDoc;
 	string uiPath = string(RESOURCE_PATH) + dataPath;
@@ -87,21 +87,21 @@ void UIManager::ReadUIData(const string& dataPath)
 		Bulb::DebugManager::ErrorLog("Failed to load UI data: " + uiPath);
 		return;
 	}
-	UI->ReadUIData(uiDoc.RootElement());
+	Bulb::UIManager::GetInstance()->ReadUIData(uiDoc.RootElement());
 }
 
-void UIManager::ReadUIElements(XMLElement* uisElem, const shared_ptr<UIElement>& parent)
+void Bulb::UIManager::ReadUIElements(tinyxml2::XMLElement* uisElem, const shared_ptr<UIElement>& parent)
 {
 	if (uisElem == nullptr) return;
 
-	XMLElement* uiElem = uisElem->FirstChildElement("UI");
+	tinyxml2::XMLElement* uiElem = uisElem->FirstChildElement("UI");
 	while (uiElem != nullptr) {
 		ReadUIElementData(uiElem, parent);
 		uiElem = uiElem->NextSiblingElement("UI");
 	}
 }
 
-void UIManager::ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement>& parent)
+void Bulb::UIManager::ReadUIElementData(tinyxml2::XMLElement* uiElem, const shared_ptr<UIElement>& parent)
 {
 	if (uiElem == nullptr) return;
 
@@ -139,21 +139,21 @@ void UIManager::ReadUIElementData(XMLElement* uiElem, const shared_ptr<UIElement
 	ui->LoadXML(uiElem);
 	RegisterUIID(ui);
 
-	XMLElement* childUIsElem = uiElem->FirstChildElement("UIs");
+	tinyxml2::XMLElement* childUIsElem = uiElem->FirstChildElement("UIs");
 	if (childUIsElem != nullptr)
 		ReadUIElements(childUIsElem, ui);
 }
 
-void UIManager::Init()
+void Bulb::UIManager::Init()
 {
-	_quadMesh = RESOURCE->Get<Mesh>(DEFAULT_MESH_QUAD);
+	_quadMesh = Bulb::ResourceManager::Get<Mesh>(DEFAULT_MESH_QUAD);
 	_quadMesh->CreateBuffer();
 
 	CreateBuffer();
 }
 
 // dirty flag를 넣던가 해서 최적화 작업 필요
-void UIManager::Update()
+void Bulb::UIManager::Update()
 {
 	_orderedElements.clear();
 	_renderables.clear();
@@ -186,7 +186,7 @@ void UIManager::Update()
 	D3D12_VIEWPORT viewport = GRAPHIC->GetViewport();
 	XMMATRIX viewProj = XMLoadFloat4x4(&Camera::GetViewProjMatrix());
 
-	POINT mousePos = INPUTM->GetMousePosition();
+	POINT mousePos = Bulb::InputManager::GetMousePosition();
 	mousePos.x = mousePos.x - viewport.Width / 2.0f;
 	mousePos.y = -mousePos.y + viewport.Height / 2.0f;
 
@@ -211,13 +211,13 @@ void UIManager::Update()
 		if (_hoveredUI != nullptr) _hoveredUI->OnMouseEnter();
 	}
 	if (_hoveredUI != nullptr) {
-		if (INPUTM->IsMouseLeftButtonDown()) {
+		if (Bulb::InputManager::IsMouseLeftButtonDown()) {
 			_pressedUI = _hoveredUI;
 			_pressedUI->OnMouseDown();
 		}
 	}
 
-	if (_pressedUI != nullptr && INPUTM->IsMouseLeftButtonUp()) {
+	if (_pressedUI != nullptr && Bulb::InputManager::IsMouseLeftButtonUp()) {
 		if (_pressedUI == _hoveredUI)
 			_pressedUI->OnMouseUp();
 		_pressedUI.reset();
@@ -244,7 +244,7 @@ void UIManager::Update()
 	_uploadBuffer->CopyData(_uiConstants.data(), _uiConstants.size());
 }
 
-void UIManager::Render(ID3D12GraphicsCommandList* cmdList)
+void Bulb::UIManager::Render(ID3D12GraphicsCommandList* cmdList)
 {
 	if (_uiConstants.empty()) return;
 
@@ -255,7 +255,7 @@ void UIManager::Render(ID3D12GraphicsCommandList* cmdList)
 	cmdList->DrawIndexedInstanced(_quadMesh->GetIndexCount(), _uiConstants.size(), 0, 0, 0);
 }
 
-void UIManager::CreateBuffer()
+void Bulb::UIManager::CreateBuffer()
 {
 	// Create Buffer
 	if (_uploadBuffer != nullptr)
@@ -279,13 +279,13 @@ void UIManager::CreateBuffer()
 	GRAPHIC->GetDevice()->CreateShaderResourceView(_uploadBuffer->GetResource(), &srvDesc, hDescriptor);
 }
 
-void UIManager::AddUI(const shared_ptr<UIElement>& ui)
+void Bulb::UIManager::AddUI(const shared_ptr<UIElement>& ui)
 {
-	_elements.push_back(ui);
-	RegisterUIID(ui);
+	GetInstance()->_elements.push_back(ui);
+	GetInstance()->RegisterUIID(ui);
 }
 
-void UIManager::RegisterUIID(const shared_ptr<UIElement>& ui)
+void Bulb::UIManager::RegisterUIID(const shared_ptr<UIElement>& ui)
 {
 	string id = ui->GetID();
 	if (!id.empty()) {
@@ -298,27 +298,27 @@ void UIManager::RegisterUIID(const shared_ptr<UIElement>& ui)
 	}
 }
 
-void UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
+void Bulb::UIManager::DeleteUI(const shared_ptr<UIElement>& ui)
 {
-	if (_pressedUI == ui) {
-		_pressedUI.reset();
+	if (GetInstance()->_pressedUI == ui) {
+		GetInstance()->_pressedUI.reset();
 	}
-	if (_hoveredUI == ui) _hoveredUI.reset();
-	if (_prevHoveredUI == ui) _prevHoveredUI.reset();
+	if (GetInstance()->_hoveredUI == ui) GetInstance()->_hoveredUI.reset();
+	if (GetInstance()->_prevHoveredUI == ui) GetInstance()->_prevHoveredUI.reset();
 
 
-	erase(_elements, ui);
+	erase(GetInstance()->_elements, ui);
 	// _elements.erase(remove(_elements.begin(), _elements.end(), ui), _elements.end());
 	string id = ui->GetID();
-	if (!id.empty() && _elementsMap.contains(id) && _elementsMap[id] == ui) {
-		_elementsMap.erase(id);
+	if (!id.empty() && GetInstance()->_elementsMap.contains(id) && GetInstance()->_elementsMap[id] == ui) {
+		GetInstance()->_elementsMap.erase(id);
 	}
 }
 
-shared_ptr<UIElement> UIManager::GetUI(const string& id)
+shared_ptr<UIElement> Bulb::UIManager::GetUI(const string& id)
 {
-	if (_elementsMap.contains(id))
-		return _elementsMap[id];
+	if (GetInstance()->_elementsMap.contains(id))
+		return GetInstance()->_elementsMap[id];
 	else {
 		Bulb::DebugManager::ErrorLog("No UI matching the ID was found.");
 		return nullptr;

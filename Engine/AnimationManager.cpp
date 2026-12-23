@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "AnimationManager.h"
 
-AnimationManager* AnimationManager::s_instance = nullptr;
+Bulb::AnimationManager* Bulb::AnimationManager::s_instance = nullptr;
 
-AnimationManager::~AnimationManager()
+Bulb::AnimationManager::~AnimationManager()
 {
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - AnimationManager\n";
@@ -13,14 +13,14 @@ AnimationManager::~AnimationManager()
 		a.reset();
 }
 
-AnimationManager* AnimationManager::GetInstance()
+Bulb::AnimationManager* Bulb::AnimationManager::GetInstance()
 {
 	if (s_instance == nullptr)
 		s_instance = new AnimationManager();
 	return s_instance;
 }
 
-Bulb::ProcessResult AnimationManager::Delete()
+Bulb::ProcessResult Bulb::AnimationManager::Delete()
 {
 	if (s_instance != nullptr) {
 		delete s_instance;
@@ -30,30 +30,30 @@ Bulb::ProcessResult AnimationManager::Delete()
 	return Bulb::ProcessResult::FAILED_INSTANCE_NOT_FOUND;
 }
 
-void AnimationManager::Update()
+void Bulb::AnimationManager::Update()
 {
 	_futures.clear();
 
 	for (auto& animator : _animators) {
 		if (!animator->GetGameObject()->IsActive()) continue;
-		_futures.push_back(THREAD->EnqueueJob([animator] { animator->Update(); }));
+		_futures.push_back(Bulb::ThreadManager::EnqueueJob([animator] { animator->Update(); }));
 	}
 
 	for (auto& f : _futures)
 		f.get();
 }
 
-void AnimationManager::DeleteAnimator(shared_ptr<Animator> animator)
+void Bulb::AnimationManager::DeleteAnimator(shared_ptr<Animator> animator)
 {
-	for (int i = 0; i < _animators.size(); ++i) {
-		if (_animators[i] == animator) {
-			_animators.erase(_animators.begin() + i);
+	for (int i = 0; i < GetInstance()->_animators.size(); ++i) {
+		if (GetInstance()->_animators[i] == animator) {
+			GetInstance()->_animators.erase(GetInstance()->_animators.begin() + i);
 			break;
 		}
 	}
 }
 
-void AnimationManager::InitializeOnRuntime()
+void Bulb::AnimationManager::InitializeOnRuntime()
 {
 	_animators.clear();
 }
