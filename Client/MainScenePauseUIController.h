@@ -1,5 +1,6 @@
 #pragma once
 #include "BaseState.h"
+#include "TPVCamera.h"
 
 class MainScenePauseUIController
 {
@@ -34,6 +35,9 @@ private:
 	void OnButtonHoverScreen();
 	void ShowSettingContent(PauseUIState state);
 
+	void OnMouseSensitivityValueChanged(float value);
+	void OnMainVolumeValueChanged(float value);
+
 	void SetState(PauseUIState state) {
 		if (_currentState == state) return;
 
@@ -53,9 +57,13 @@ private:
 	shared_ptr<UIFrame>		_settingContentSound;
 	shared_ptr<UIFrame>		_settingContentScreen;
 	shared_ptr<UISlider>	_mouseSensitivitySlider;
+	shared_ptr<UIText>		_mouseSensitivityText;
 	shared_ptr<UISlider>	_masterVolumeSlider;
+	shared_ptr<UIText>		_masterVolumeText;
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
+
+	shared_ptr<TPVCamera>	_tpvCamera;
 
 	Bulb::Color _btnColorDisabled;
 	Bulb::Color _btnColorHovered;
