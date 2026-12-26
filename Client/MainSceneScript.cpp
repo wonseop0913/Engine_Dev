@@ -112,7 +112,7 @@ void MainSceneScript::OnDestroy()
 	_bossHpBar.reset();
 	_bossNameText.reset();
 
-	_mainAs.reset();
+	_mainAs = nullptr;
 
 	for (int i = 0; i < _states.size(); ++i) {
 		delete _states[i];
@@ -197,6 +197,6 @@ void MainSceneScript::BossFight::StateUpdate(MainSceneScript* owner)
 		int h = _boss->GetCurrentHealth();
 		owner->_bossHpBar->SetValue(h);
 		if (h <= 0)
-			_boss.reset();
+			_boss = nullptr;
 	}
 }

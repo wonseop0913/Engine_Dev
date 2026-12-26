@@ -17,7 +17,7 @@ PointLight::~PointLight()
 	cout << "Released - PointLight:" << _id << "\n";
 #endif
 
-	_transform.reset();
+	_transform = nullptr;
 }
 
 void PointLight::Init()
@@ -82,7 +82,7 @@ void PointLight::OnDestroy()
 
 	Bulb::RenderManager::DeleteLight(static_pointer_cast<Light>(shared_from_this()));
 
-	_transform.reset();
+	_transform = nullptr;
 }
 
 void PointLight::SetActive(bool value)

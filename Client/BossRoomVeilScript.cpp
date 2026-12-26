@@ -25,7 +25,7 @@ void BossRoomVeilScript::Interact(shared_ptr<GameObject> opponent)
 
 void BossRoomVeilScript::OnDestroy()
 {
-	_veilAs.reset();
+	_veilAs = nullptr;
 
 }
 

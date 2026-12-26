@@ -40,7 +40,7 @@ class MainSceneScript : public Script
 		void StateUpdate(MainSceneScript* owner) override;
 
 	private:
-		shared_ptr<BossScript> _boss;
+		BossScript* _boss = nullptr;
 	};
 
 public:
@@ -90,7 +90,7 @@ private:
 	shared_ptr<AudioClip> _sndBoss;
 	shared_ptr<AudioClip> _sndBossLoop;
 
-	shared_ptr<AudioSource> _mainAs;
+	AudioSource* _mainAs = nullptr;
 
 	bool _isBgmOnLoop = false;
 };

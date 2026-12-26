@@ -11,8 +11,8 @@ void ZombieScript::Init()
 {
 	_gameObject = GetGameObject();
 	_transform = GetTransform();
-	_centerTransform = _transform->GetChild("mixamorig5:Spine1");
-	_headTransform = _transform->GetChild("mixamorig5:Head");
+	_centerTransform = _transform->GetChild("mixamorig5:Spine1").get();
+	_headTransform = _transform->GetChild("mixamorig5:Head").get();
 	_animator = _gameObject->GetComponent<Animator>();
 	_controller = _gameObject->GetComponent<CharacterController>();
 	_hitbox = _gameObject->GetComponent<Rigidbody>();
@@ -105,11 +105,11 @@ void ZombieScript::OnDestroy()
 {
 	targetObj.reset();
 
-	_gameObject.reset();
-	_transform.reset();
-	_centerTransform.reset();
-	_animator.reset();
-	_controller.reset();
+	_gameObject = nullptr;
+	_transform = nullptr;
+	_centerTransform = nullptr;
+	_animator = nullptr;
+	_controller = nullptr;
 
 	for (auto& pattern : _states) {
 		delete pattern;

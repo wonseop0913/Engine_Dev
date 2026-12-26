@@ -93,7 +93,7 @@ namespace Bulb {
 		void ShowInspectorView();
 		void ShowResourceDirectory();
 
-		void HierarchyObjectRecursion(shared_ptr<Transform> transform);
+		void HierarchyObjectRecursion(Transform* transform);
 
 #pragma region MainMenus
 		void ShowMenuFile();

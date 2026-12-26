@@ -40,7 +40,7 @@ void Bulb::SoundManager::Init()
 
 void Bulb::SoundManager::Update()
 {
-	shared_ptr<Transform> cameraTransform = Camera::GetCurrentCamera()->GetTransform();
+	auto* cameraTransform = Camera::GetCurrentCamera()->GetTransform();
 	Bulb::Vector3 listenerPos = cameraTransform->GetPosition();
 	Bulb::Vector3 listenerForward = cameraTransform->GetLook();
 	Bulb::Vector3 listenerUp = cameraTransform->GetUp();

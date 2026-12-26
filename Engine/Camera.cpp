@@ -52,7 +52,7 @@ void Camera::Update()
 	}
 
 	if (GetGameObject()->GetFramesDirty() > 0) {
-		shared_ptr<Transform> transform = GetTransform();
+		auto* transform = GetTransform();
 		XMVECTOR eyePos = XMLoadFloat3(&transform->GetPosition());
 		XMVECTOR targetPos = eyePos + XMLoadFloat3(&transform->GetLook());
 		XMVECTOR upVec = XMLoadFloat3(&transform->GetUp());

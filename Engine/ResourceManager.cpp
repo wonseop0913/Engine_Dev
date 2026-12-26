@@ -230,7 +230,7 @@ void Bulb::ResourceManager::SaveBone(map<string, BoneData> bones, const string& 
 void Bulb::ResourceManager::SavePrefab(shared_ptr<GameObject> prefabObject, const string& filePath)
 {
 	vector<shared_ptr<Transform>> allObjects;
-	allObjects.push_back(prefabObject->GetTransform());
+	allObjects.push_back(static_pointer_cast<Transform>(prefabObject->GetTransform()->shared_from_this()));
 	for (int i = 0; i < allObjects.size(); i++)
 	{
 		allObjects.insert(allObjects.end(), allObjects[i]->GetChilds().begin(), allObjects[i]->GetChilds().end());
@@ -338,7 +338,7 @@ void Bulb::ResourceManager::SavePrefabRecursive(HANDLE fileHandle, shared_ptr<Ga
 
 	for (auto& c : object->GetTransform()->GetChilds())
 	{
-		SavePrefabRecursive(fileHandle, c->GetGameObject(), currentIdx, prefabName);
+		SavePrefabRecursive(fileHandle, c->GetGameObject()->shared_from_this(), currentIdx, prefabName);
 	}
 }
 
@@ -363,12 +363,12 @@ void Bulb::ResourceManager::SavePrefabXML(shared_ptr<GameObject> prefabObject, c
 		}
 	}
 
-	shared_ptr<Transform> transform = prefabObject->GetTransform();
+	auto* transform = prefabObject->GetTransform();
 	auto& childs = transform->GetChilds();
 	if (childs.size() > 0) {
 		tinyxml2::XMLElement* childsElem = prefabElem->InsertNewChildElement("GameObjects");
 		for (int i = 0; i < childs.size(); ++i) {
-			GetInstance()->SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject());
+			GetInstance()->SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject()->shared_from_this());
 		}
 	}
 
@@ -392,12 +392,12 @@ void Bulb::ResourceManager::SavePrefabXMLRecursive(tinyxml2::XMLElement* objsEle
 		}
 	}
 
-	shared_ptr<Transform> transform = object->GetTransform();
+	auto* transform = object->GetTransform();
 	auto& childs = transform->GetChilds();
 	if (childs.size() > 0) {
 		tinyxml2::XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
 		for (int i = 0; i < childs.size(); ++i) {
-			SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject());
+			SavePrefabXMLRecursive(childsElem, childs[i]->GetGameObject()->shared_from_this());
 		}
 	}
 }

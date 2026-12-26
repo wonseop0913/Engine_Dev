@@ -67,7 +67,7 @@ void Bulb::EditorManager::Render(ID3D12GraphicsCommandList* cmdList)
 	if (seletedObject != nullptr) {
 		if (!seletedObject->IsActive()) return;
 
-		shared_ptr<MeshRenderer> meshRenderer = seletedObject->GetComponent<MeshRenderer>();
+		auto* meshRenderer = seletedObject->GetComponent<MeshRenderer>();
 		if (meshRenderer == nullptr) return;
 
 		cmdList->OMSetRenderTargets(1, &_rtvHandle, true, nullptr);

@@ -29,6 +29,7 @@ public:
 
 public:
 	void SetRootBone(const shared_ptr<Transform> rootBone);
+	void SetRootBone(Transform* rootBone);
 	void SetRootBone(const string rootBoneName) { _rootBoneName = rootBoneName; }
 	shared_ptr<Transform> GetRootBone() const { return _rootBone; }
 

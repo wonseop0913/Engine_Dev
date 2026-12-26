@@ -84,7 +84,7 @@ private:
 	void AnimationEventListener(AnimationEvent event) override;
 
 private:
-	shared_ptr<Rigidbody> _hitbox;
+	Rigidbody* _hitbox = nullptr;
 
 	ZombieState _currentState = ZombieState::Init;
 
@@ -101,9 +101,9 @@ private:
 
 	bool _rotateToTarget = false;
 
-	shared_ptr<AudioSource> _headAs;
-	shared_ptr<AudioSource> _bodyAs;
-	shared_ptr<AudioSource> _footAs;
+	AudioSource* _headAs = nullptr;
+	AudioSource* _bodyAs = nullptr;
+	AudioSource* _footAs = nullptr;
 
 	shared_ptr<AudioClip> _footstepSounds[5];
 	shared_ptr<AudioClip> _screamSound;

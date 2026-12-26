@@ -58,7 +58,7 @@ void FrameResource::UpdateObjectSB()
 
 		int instanceIndex = 0;
 
-		shared_ptr<MeshRenderer> meshRenderer = o->GetComponent<MeshRenderer>();
+		auto* meshRenderer = o->GetComponent<MeshRenderer>();
 		if (meshRenderer == nullptr) 
 			meshRenderer = o->GetComponent<SkinnedMeshRenderer>();
 

@@ -50,9 +50,10 @@ public:
 
 	// Returns added component. Returns a component that already exists if duplicate additions are not possible, such as Transform.
 	shared_ptr<Component> AddComponent(shared_ptr<Component> component);
+	// Non-owning pointers. Invalid after the component or object is destroyed.
 	template<typename T>
-	shared_ptr<T> GetComponent();
-	shared_ptr<Transform> GetTransform();
+	T* GetComponent();
+	Transform* GetTransform();
 
 	template<typename T>
 	const vector<shared_ptr<T>>& GetAllComponents();
@@ -143,20 +144,15 @@ private:
 };
 
 template<typename T>
-shared_ptr<T> GameObject::GetComponent()
+T* GameObject::GetComponent()
 {
-	ComponentType componentType = GetComponentType<T>();
-	int componentTypeIdx = GetComponentTypeIndex(componentType);
-
-	if (componentTypeIdx == -1) return nullptr;
-	if (_components[componentTypeIdx].size() > 0) {
-		for (int i = 0; i < _components[componentTypeIdx].size(); ++i) {
-			if (dynamic_pointer_cast<T>(_components[componentTypeIdx][i]))
-				return static_pointer_cast<T>(_components[componentTypeIdx][i]);
-		}
-	}
-	else
-		return nullptr;
+    int index = GetComponentTypeIndex(GetComponentType<T>());
+    if (index < 0) return nullptr;
+    for (const auto& component : _components[index]) {
+        if (auto* result = dynamic_cast<T*>(component.get()))
+            return result;
+    }
+    return nullptr;
 }
 
 template<typename T>

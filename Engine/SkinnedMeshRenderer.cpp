@@ -143,3 +143,9 @@ void SkinnedMeshRenderer::SetRootBone(const shared_ptr<Transform> rootBone)
 	_rootBone = rootBone;
 	_rootBoneName = _rootBone->GetGameObject()->GetName();
 }
+
+void SkinnedMeshRenderer::SetRootBone(Transform* rootBone)
+{
+	if (rootBone)
+		SetRootBone(static_pointer_cast<Transform>(rootBone->shared_from_this()));
+}

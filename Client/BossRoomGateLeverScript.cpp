@@ -36,7 +36,7 @@ void BossRoomGateLeverScript::OnDestroy()
 {
 	_gateObj.reset();
 	_stickTransform.reset();
-	_leverAs.reset();
+	_leverAs = nullptr;
 }
 
 void BossRoomGateLeverScript::LoadXML(Bulb::XMLElement compElem)
@@ -60,7 +60,7 @@ void BossRoomGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 
 	_isGateOpened = true;
 
-	shared_ptr<Transform> playerTransform = opponent->GetTransform();
+	auto* playerTransform = opponent->GetTransform();
 	Bulb::Vector3 pos = GetTransform()->GetPosition();
 	Bulb::Vector3 playerPos = playerTransform->GetPosition();
 	pos.y = playerPos.y;

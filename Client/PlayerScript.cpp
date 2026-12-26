@@ -22,7 +22,7 @@ void PlayerScript::Init()
 	_gameObject = GetGameObject();
 
 	_transform = _gameObject->GetTransform();
-	_centerTransform = _transform->GetChild("mixamorig:Spine1");
+	_centerTransform = _transform->GetChild("mixamorig:Spine1").get();
 
 	auto swordObj = _transform->GetChild("mixamorig:Sword_joint")->GetGameObject();
 	swordObj->SetTag("AttackAlly");
@@ -183,7 +183,7 @@ void PlayerScript::OnCollisionExit(shared_ptr<GameObject> other)
 {
 	if (other->GetTag() == "Interactable") {
 		for (int i = 0; i < _interactableScripts.size(); ++i) {
-			if (other == _interactableScripts[i]->GetGameObject()) {
+			if (other.get() == _interactableScripts[i]->GetGameObject()) {
 				_interactableScripts.erase(_interactableScripts.begin() + i);
 				break;
 			}
@@ -195,14 +195,14 @@ void PlayerScript::OnDestroy()
 {
 	cout << "OnDestroy - PlayerScript:" << _id << "\n";
 
-	tpvCameraScript.reset();
+	tpvCameraScript = nullptr;
 
-	_gameObject.reset();
-	_transform.reset();
-	_animator.reset();
-	_controller.reset();
+	_gameObject = nullptr;
+	_transform = nullptr;
+	_animator = nullptr;
+	_controller = nullptr;
 	_swordRb.reset();
-	_swordAs.reset();
+	_swordAs = nullptr;
 
 	_hpBar.reset();
 	_steminaBar.reset();
@@ -216,11 +216,11 @@ void PlayerScript::OnDestroy()
 	}
 
 	for (auto& interactableScript : _interactableScripts) {
-		interactableScript.reset();
+		interactableScript = nullptr;
 	}
 
-	_playerFootAs.reset();
-	_hitAs.reset();
+	_playerFootAs = nullptr;
+	_hitAs = nullptr;
 }
 
 void PlayerScript::LoadXML(Bulb::XMLElement compElem)
@@ -343,11 +343,11 @@ void PlayerScript::LockOn()
 			Bulb::DebugManager::ErrorLog("Can't Find TPVCamera Component!");
 		else {
 			tpvCameraScript->isLockOn = true;
-			shared_ptr<Script> enemyScript = _lockOnTarget->GetComponent<Script>();
-			if (dynamic_pointer_cast<BossScript>(enemyScript))
-				tpvCameraScript->lockOnTargetTransform = static_pointer_cast<BossScript>(enemyScript)->GetCenterTransform();
+			auto* enemyScript = _lockOnTarget->GetComponent<Script>();
+			if (dynamic_cast<BossScript*>(enemyScript))
+				tpvCameraScript->lockOnTargetTransform = static_cast<BossScript*>(enemyScript)->GetCenterTransform();
 			else
-				tpvCameraScript->lockOnTargetTransform = static_pointer_cast<ZombieScript>(enemyScript)->GetCenterTransform();
+				tpvCameraScript->lockOnTargetTransform = static_cast<ZombieScript*>(enemyScript)->GetCenterTransform();
 		}
 	}
 }
@@ -391,7 +391,7 @@ void PlayerScript::UpdateMoveDir()
 	else if (moveZ == -1)
 		_playerMoveDirection = PlayerMoveDir::BACKWARD;
 
-	shared_ptr<Transform> cameraTransform = Camera::GetCurrentCamera()->GetTransform();
+	auto* cameraTransform = Camera::GetCurrentCamera()->GetTransform();
 	Vector3 look = cameraTransform->GetLook();
 	Vector3 right = cameraTransform->GetRight();
 	look.y = 0.0f;
@@ -417,7 +417,7 @@ void PlayerScript::Interact()
 			_interactInfoPanel->SetActive(true);
 		if (Bulb::InputManager::IsKeyDown(KeyValue::E) &&
 			!_animator->IsTransitionBlocked()) {
-			_interactableScripts[0]->Interact(_gameObject);
+			_interactableScripts[0]->Interact(_gameObject->shared_from_this());
 		}
 	}
 	else {
@@ -479,7 +479,7 @@ void PlayerScript::AnimationEventListener(AnimationEvent event)
 
 		_swordRb->SetPhysicsActive(attackFlag);
 		if (attackFlag) {
-			_attackInfo.attakee = _gameObject;
+			_attackInfo.attakee = _gameObject->shared_from_this();
 			_attackInfo.damage = event.datas[0].w;
 			_swordRb->customData = &_attackInfo;
 			DecreaseStemina(_attackSteminaValue, true);

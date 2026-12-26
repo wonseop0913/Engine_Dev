@@ -379,9 +379,9 @@ void Bulb::EditorGUIManager::ShowResourceDirectory()
 	ImGui::End();
 }
 
-void Bulb::EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> transform)
+void Bulb::EditorGUIManager::HierarchyObjectRecursion(Transform* transform)
 {
-	shared_ptr<GameObject> obj = transform->GetGameObject();
+	auto* obj = transform->GetGameObject();
 	if (obj == nullptr) return;
 
 	ImGuiTreeNodeFlags tree_flags = 
@@ -391,12 +391,12 @@ void Bulb::EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> tran
 
 	if (transform->GetChilds().size() == 0)
 		tree_flags |= ImGuiTreeNodeFlags_Leaf;
-	if (_selectedObj == obj)
+	if (_selectedObj.get() == obj)
 		tree_flags |= ImGuiTreeNodeFlags_Selected;
 
 	bool isActive = obj->IsActive();
 	if (!isActive) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.6f, 0.6f, 1.0f));
-	bool isNodeOpen = ImGui::TreeNodeEx(obj.get(), tree_flags, "%s", obj->_name.c_str());
+	bool isNodeOpen = ImGui::TreeNodeEx(obj, tree_flags, "%s", obj->_name.c_str());
 	if (!isActive) ImGui::PopStyleColor();
 
 	// left click
@@ -406,14 +406,14 @@ void Bulb::EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> tran
 			_isParentSelectMode = false;
 			_childQueueObj = nullptr;
 		}
-		_selectedObj = obj;
+		_selectedObj = obj->shared_from_this();
 		if (ImGui::IsMouseDoubleClicked(0)) {
 			Bulb::EditorManager::GetEditorCamera()->MoveToTargetObject(_selectedObj->GetTransform());
 		}
 	}
 	// right click
 	else if (ImGui::IsItemClicked(1)) {
-		_selectedObj = transform->GetGameObject();
+		_selectedObj = transform->GetGameObject()->shared_from_this();
 		ImGui::OpenPopup("ObjectRightClickPopup");
 	}
 	if (ImGui::BeginPopup("ObjectRightClickPopup")) {
@@ -434,7 +434,7 @@ void Bulb::EditorGUIManager::HierarchyObjectRecursion(shared_ptr<Transform> tran
 	if (isNodeOpen) {
 		auto& childs = transform->GetChilds();
 		for (int i = 0; i < childs.size(); ++i) {
-			HierarchyObjectRecursion(childs[i]);
+			HierarchyObjectRecursion(childs[i].get());
 		}
 		ImGui::TreePop();
 	}
@@ -517,7 +517,7 @@ void Bulb::EditorGUIManager::ShowView()
 void Bulb::EditorGUIManager::DrawGizmo()
 {
 	if (_selectedObj != nullptr) {
-		shared_ptr<Transform> transform = _selectedObj->GetTransform();
+		auto* transform = _selectedObj->GetTransform();
 		Bulb::Vector3 pos = transform->GetPosition();
 		Bulb::DebugManager::DrawLine(pos, pos + transform->GetRight().Normalize(), { 1.0f, 0.0f, 0.0f, 1.0f });
 		Bulb::DebugManager::DrawLine(pos, pos + transform->GetUp().Normalize(), { 0.0f, 1.0f, 0.0f, 1.0f });

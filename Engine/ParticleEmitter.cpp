@@ -41,7 +41,7 @@ void ParticleEmitter::Update(ID3D12GraphicsCommandList* cmdList)
 		}
 	}
 
-	shared_ptr<Transform> transform = GetTransform();
+	auto* transform = GetTransform();
 	Bulb::Vector3 pos = transform->GetPosition();
 	Bulb::Vector4 rot = transform->GetQuaternion();
 

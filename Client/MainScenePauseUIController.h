@@ -63,7 +63,7 @@ private:
 	shared_ptr<UIButton>	_settingBtns[3];
 	shared_ptr<UIButton>	_exitBtn;
 
-	shared_ptr<TPVCamera>	_tpvCamera;
+	TPVCamera*	_tpvCamera = nullptr;
 
 	Bulb::Color _btnColorDisabled;
 	Bulb::Color _btnColorHovered;

@@ -309,12 +309,12 @@ void Bulb::SceneManager::WriteGameObjectData(tinyxml2::XMLElement* objsElem, sha
 		}
 
 		if (!go->IsPrefab()) {
-			shared_ptr<Transform> transform = go->GetTransform();
+			auto* transform = go->GetTransform();
 			auto& childs = transform->GetChilds();
 			if (childs.size() > 0) {
 				tinyxml2::XMLElement* childsElem = objElem->InsertNewChildElement("GameObjects");
 				for (int i = 0; i < childs.size(); ++i) {
-					WriteGameObjectData(childsElem, childs[i]->GetGameObject());
+					WriteGameObjectData(childsElem, childs[i]->GetGameObject()->shared_from_this());
 				}
 			}
 		}

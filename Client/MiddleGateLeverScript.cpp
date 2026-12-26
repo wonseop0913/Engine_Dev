@@ -42,8 +42,8 @@ void MiddleGateLeverScript::OnDestroy()
 {
 	_gateObj.reset();
 	_stickTransform.reset();
-	_leverAs.reset();
-	_gateAs.reset();
+	_leverAs = nullptr;
+	_gateAs = nullptr;
 }
 
 void MiddleGateLeverScript::LoadXML(Bulb::XMLElement compElem)
@@ -66,7 +66,7 @@ void MiddleGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 	_stickRotate = true;
 	_isGateOpened = true;
 
-	shared_ptr<Transform> playerTransform = opponent->GetTransform();
+	auto* playerTransform = opponent->GetTransform();
 	Bulb::Vector3 pos = GetTransform()->GetPosition();
 	Bulb::Vector3 playerPos = playerTransform->GetPosition();
 	pos.y = playerPos.y;

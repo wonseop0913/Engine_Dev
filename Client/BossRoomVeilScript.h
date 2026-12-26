@@ -15,6 +15,6 @@ public:
 
 private:
 	shared_ptr<AudioClip> _veilEnterSnd;
-	shared_ptr<AudioSource> _veilAs;
+	AudioSource* _veilAs = nullptr;
 };
 

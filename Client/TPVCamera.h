@@ -18,8 +18,8 @@ public:
 public:
 	shared_ptr<Transform> armTransform;
 	shared_ptr<Transform> cameraTransform;
-	shared_ptr<Transform> onwerTransform;
-	shared_ptr<Transform> lockOnTargetTransform;
+	Transform* onwerTransform = nullptr;
+	Transform* lockOnTargetTransform = nullptr;
 
 	float distance = 3.5f;
 	Bulb::Vector3 offset = { 0.0f, 0.0f, 0.0f };
@@ -40,7 +40,7 @@ private:
 	string _armTransformName;
 	string _cameraTransformName;
 
-	shared_ptr<Transform> _transform;
+	Transform* _transform = nullptr;
 	Bulb::Vector3 _pivotPosition;
 	Bulb::Vector3 _targetPivotPosition;
 	float _pitch = 0.0f;

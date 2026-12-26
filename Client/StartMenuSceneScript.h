@@ -72,7 +72,7 @@ private:
 	float _fadeInTime = 1.0f;
 	float _soundFadeOutTime = 2.0f;
 
-	shared_ptr<AudioSource> _asMainTheme;
+	AudioSource* _asMainTheme = nullptr;
 
 	shared_ptr<AudioClip> _sndMainTheme;
 	shared_ptr<AudioClip> _sndBtnHover;

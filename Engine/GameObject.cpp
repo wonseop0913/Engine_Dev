@@ -246,12 +246,13 @@ shared_ptr<Component> GameObject::AddComponent(shared_ptr<Component> component)
 	return component;
 }
 
-shared_ptr<Transform> GameObject::GetTransform()
+Transform* GameObject::GetTransform()
 {
 	auto transform = GetComponent<Transform>();
 	if (transform == nullptr) {
-		transform = make_shared<Transform>();
-		AddComponent(transform);
+		auto component = make_shared<Transform>();
+		AddComponent(component);
+		transform = component.get();
 	}
 	return transform;
 }

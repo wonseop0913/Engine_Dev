@@ -648,3 +648,13 @@ void Transform::SetDirtyFlag()
 	for (auto& child : _childs)
 		child->SetDirtyFlag();
 }
+
+void Transform::SetParent(Transform* parent)
+{
+	SetParent(parent ? static_pointer_cast<Transform>(parent->shared_from_this()) : shared_ptr<Transform>{});
+}
+
+void Transform::SetParentOnly(Transform* parent)
+{
+	SetParentOnly(parent ? static_pointer_cast<Transform>(parent->shared_from_this()) : shared_ptr<Transform>{});
+}

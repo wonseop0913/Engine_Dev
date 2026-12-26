@@ -161,11 +161,11 @@ private:
 	void AnimationEventListener(AnimationEvent event) override;
 
 public:
-	shared_ptr<TPVCamera> tpvCameraScript;
+	TPVCamera* tpvCameraScript = nullptr;
 
 private:
 	shared_ptr<Rigidbody> _swordRb;
-	shared_ptr<AudioSource> _swordAs;
+	AudioSource* _swordAs = nullptr;
 
 	shared_ptr<UISlider> _hpBar;
 	shared_ptr<UISlider> _steminaBar;
@@ -200,13 +200,13 @@ private:
 
 	bool _isEvading = false;
 
-	vector<shared_ptr<Interactable>> _interactableScripts;
+	vector<Interactable*> _interactableScripts;
 
 	shared_ptr<AudioClip> _playerFootstepSounds[5];
 	shared_ptr<AudioClip> _playerGetHitSound[2];
 	shared_ptr<AudioClip> _playerGetHitMassiveSound;
 	shared_ptr<AudioClip> _hitSound;
 
-	shared_ptr<AudioSource> _playerFootAs;
-	shared_ptr<AudioSource> _hitAs;
+	AudioSource* _playerFootAs = nullptr;
+	AudioSource* _hitAs = nullptr;
 };

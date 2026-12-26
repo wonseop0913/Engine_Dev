@@ -18,8 +18,8 @@ void BossScript::Init()
 	_gameObject->SetTag("Enemy");
 
 	_transform = _gameObject->GetTransform();
-	_centerTransform = _transform->GetChild("mixamorig:Spine1");	// Mixamo Default Rig Name
-	_headTransform = _transform->GetChild("mixamorig:Head");
+	_centerTransform = _transform->GetChild("mixamorig:Spine1").get();	// Mixamo Default Rig Name
+	_headTransform = _transform->GetChild("mixamorig:Head").get();
 
 	auto axeObj = _transform->GetChild("mixamorig:Weapon")->GetGameObject();
 	axeObj->SetTag("AttackHostile");
@@ -146,15 +146,15 @@ void BossScript::OnCollisionEnter(shared_ptr<GameObject> other)
 void BossScript::OnDestroy()
 {
 	targetObj.reset();
-	targetTransform.reset();
+	targetTransform = nullptr;
 
-	_gameObject.reset();
-	_transform.reset();
-	_centerTransform.reset();
-	_animator.reset();
-	_controller.reset();
+	_gameObject = nullptr;
+	_transform = nullptr;
+	_centerTransform = nullptr;
+	_animator = nullptr;
+	_controller = nullptr;
 
-	_hitbox.reset();
+	_hitbox = nullptr;
 	_axeRb.reset();
 
 	for (auto& pattern : _patterns) {
@@ -165,9 +165,9 @@ void BossScript::OnDestroy()
 	_damageText.reset();
 	_healthBarUI.reset();
 
-	_footAs.reset();
-	_bodyAs.reset();
-	_axeAs.reset();
+	_footAs = nullptr;
+	_bodyAs = nullptr;
+	_axeAs = nullptr;
 
 }
 
@@ -228,7 +228,7 @@ void BossScript::AnimationEventListener(AnimationEvent event)
 		_axeRb->SetPhysicsActive(attackFlag);
 
 		if (attackFlag) {
-			_attackInfo.attakee = _gameObject;
+			_attackInfo.attakee = _gameObject->shared_from_this();
 			_attackInfo.damage = event.datas[0].w;
 			_axeRb->customData = &_attackInfo;
 		}

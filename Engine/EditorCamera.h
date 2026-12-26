@@ -14,10 +14,10 @@ public:
 	void LoadXML(Bulb::XMLElement compElem) override {}
 	void SaveXML(Bulb::XMLElement compElem) override {}
 
-	void MoveToTargetObject(shared_ptr<Transform> target);
+	void MoveToTargetObject(Transform* target);
 
 public:
-	shared_ptr<Transform> transform;
+	Transform* transform = nullptr;
 	float yaw = 0.0f;
 	float pitch = 0.0f;
 	float shiftSpeed = 2.5f;

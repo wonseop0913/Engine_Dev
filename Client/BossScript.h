@@ -84,7 +84,7 @@ public:
 	bool blockExecute = true;
 
 private:
-	shared_ptr<Rigidbody> _hitbox;
+	Rigidbody* _hitbox = nullptr;
 	shared_ptr<Rigidbody> _axeRb;
 
 	BossState _currentState = BossState::IDLE;
@@ -102,9 +102,9 @@ private:
 
 	bool _rotateToTarget = false;
 
-	shared_ptr<AudioSource> _footAs;
-	shared_ptr<AudioSource> _bodyAs;
-	shared_ptr<AudioSource> _axeAs;
+	AudioSource* _footAs = nullptr;
+	AudioSource* _bodyAs = nullptr;
+	AudioSource* _axeAs = nullptr;
 
 	shared_ptr<AudioClip> _footstepSounds[5];
 	shared_ptr<AudioClip> _hitSound;

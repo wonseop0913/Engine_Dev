@@ -21,7 +21,7 @@ public:
 private:
 	shared_ptr<GameObject> _gateObj;
 	shared_ptr<Transform> _stickTransform;
-	shared_ptr<AudioSource> _leverAs;
+	AudioSource* _leverAs = nullptr;
 
 	float _gateMoveTime = 0.0f;
 	bool _stickRotate = false;

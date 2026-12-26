@@ -151,10 +151,10 @@ void TPVCamera::OnDestroy()
 
 	armTransform.reset();
 	cameraTransform.reset();
-	onwerTransform.reset();
-	lockOnTargetTransform.reset();
+	onwerTransform = nullptr;
+	lockOnTargetTransform = nullptr;
 
-	_transform.reset();
+	_transform = nullptr;
 	_lockOnMarker.reset();
 }
 

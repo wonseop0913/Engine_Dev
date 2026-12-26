@@ -42,7 +42,7 @@ public:
 	LightConstants GetLightConstants() override;
 	
 private:
-	shared_ptr<Transform> _transform;
+	Transform* _transform = nullptr;
 	Bulb::Vector3 _position;
 
 	float _fallOffStart = 1.0f;

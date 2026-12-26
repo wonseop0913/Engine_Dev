@@ -41,8 +41,9 @@ public:
 #endif
 
 public:
-	shared_ptr<GameObject> GetGameObject();
-	shared_ptr<Transform> GetTransform();
+	// Non-owning pointers. The caller must ensure the owner remains alive during use.
+	GameObject* GetGameObject();
+	Transform* GetTransform();
 	UINT GetID() { return _id; }
 
 	bool IsActive() { return _isActive; }

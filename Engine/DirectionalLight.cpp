@@ -19,7 +19,7 @@ DirectionalLight::~DirectionalLight()
 	cout << "Released - DirectionalLight:" << _id << "\n";
 #endif
 
-	_transform.reset();
+	_transform = nullptr;
 }
 
 void DirectionalLight::Init()
@@ -103,7 +103,7 @@ void DirectionalLight::OnDestroy()
 
 	Bulb::RenderManager::DeleteLight(static_pointer_cast<Light>(shared_from_this()));
 
-	_transform.reset();
+	_transform = nullptr;
 }
 
 void DirectionalLight::SetActive(bool value)

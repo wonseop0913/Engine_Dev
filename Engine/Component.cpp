@@ -13,12 +13,13 @@ Component::~Component()
 
 }
 
-shared_ptr<GameObject> Component::GetGameObject()
+GameObject* Component::GetGameObject()
 {
-	return _gameObject.lock();
+	return _gameObject.lock().get();
 }
 
-shared_ptr<Transform> Component::GetTransform()
+Transform* Component::GetTransform()
 {
-	return _gameObject.lock()->GetTransform();
+	auto owner = _gameObject.lock();
+	return owner ? owner->GetTransform() : nullptr;
 }

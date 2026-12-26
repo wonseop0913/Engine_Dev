@@ -88,10 +88,10 @@ void EditorCamera::Update()
 
 void EditorCamera::OnDestroy()
 {
-	transform.reset();
+	transform = nullptr;
 }
 
-void EditorCamera::MoveToTargetObject(shared_ptr<Transform> target)
+void EditorCamera::MoveToTargetObject(Transform* target)
 {
 	Bulb::Vector3 targetPosDir = -transform->GetLook();
 	transform->SetPosition(target->GetPosition() + targetPosDir * 5.0f);

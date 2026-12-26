@@ -157,9 +157,11 @@ public:
 
 	shared_ptr<Transform> GetParent() { return _parent; }
 	void SetParent(shared_ptr<Transform> parent);
+	void SetParent(Transform* parent);
 
 	// Set parent with out calculate local matrix
 	void SetParentOnly(shared_ptr<Transform> parent);
+	void SetParentOnly(Transform* parent);
 
 	const vector<shared_ptr<Transform>>& GetChilds() { return _childs; }
 	shared_ptr<Transform> GetChild(const string& name);

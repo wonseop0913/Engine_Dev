@@ -81,7 +81,7 @@ void StartMenuSceneScript::OnDestroy()
 	_exitButton.reset();
 	_settingButton.reset();
 
-	_asMainTheme.reset();
+	_asMainTheme = nullptr;
 
 }
 

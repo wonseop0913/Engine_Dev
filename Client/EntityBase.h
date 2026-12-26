@@ -12,7 +12,7 @@ public:
 	void SaveXML(Bulb::XMLElement compElem) override {}
 
 	virtual void TakeDamage(int damage) {}
-	shared_ptr<Transform> GetCenterTransform() { return _centerTransform; }
+	Transform* GetCenterTransform() { return _centerTransform; }
 	virtual void HitDelay() {}
 
 protected:
@@ -20,15 +20,15 @@ protected:
 
 public:
 	shared_ptr<GameObject> targetObj;
-	shared_ptr<Transform> targetTransform;
+	Transform* targetTransform = nullptr;
 
 protected:
-	shared_ptr<GameObject> _gameObject;
-	shared_ptr<Transform> _transform;
-	shared_ptr<Transform> _centerTransform;
-	shared_ptr<Transform> _headTransform;
-	shared_ptr<Animator> _animator;
-	shared_ptr<CharacterController> _controller;
+	GameObject* _gameObject = nullptr;
+	Transform* _transform = nullptr;
+	Transform* _centerTransform = nullptr;
+	Transform* _headTransform = nullptr;
+	Animator* _animator = nullptr;
+	CharacterController* _controller = nullptr;
 
 	int _healthMax = 100;
 	int _health = 100;

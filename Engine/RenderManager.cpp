@@ -606,7 +606,7 @@ void Bulb::RenderManager::DeleteGameobject(shared_ptr<GameObject> obj)
 
 	auto& childs = obj->GetTransform()->GetChilds();
 	for (auto& c : childs) {
-		deleteObjs.push_back(c->GetGameObject());
+		deleteObjs.push_back(c->GetGameObject()->shared_from_this());
 	}
 	obj->OnDestroy();
 
