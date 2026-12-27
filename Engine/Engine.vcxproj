@@ -47,84 +47,78 @@
     <ClInclude Include="..\Libraries\Include\stb\stb_image.h" />
     <ClInclude Include="..\Libraries\Include\stb\stb_image_write.h" />
     <ClInclude Include="..\Libraries\Include\tinyxml2\tinyxml2.h" />
-    <ClInclude Include="Animation.h" />
-    <ClInclude Include="AnimationManager.h" />
-    <ClInclude Include="Animator.h" />
-    <ClInclude Include="AudioSource.h" />
-    <ClInclude Include="AudioClip.h" />
-    <ClInclude Include="CharacterController.h" />
-    <ClInclude Include="ComponentFactory.h" />
-    <ClInclude Include="EditorCamera.h">
+    <ClInclude Include="EngineComponents\Managers\Editor\DebugManager.h" />
+    <ClInclude Include="EngineComponents\Managers\Editor\EditorGUIManager.h" />
+    <ClInclude Include="EngineComponents\Managers\Editor\EditorManager.h" />
+    <ClInclude Include="Resources\Animation.h" />
+    <ClInclude Include="EngineComponents\Managers\AnimationManager.h" />
+    <ClInclude Include="GameObject\Components\Animator.h" />
+    <ClInclude Include="GameObject\Components\Audio\AudioSource.h" />
+    <ClInclude Include="Resources\AudioClip.h" />
+    <ClInclude Include="GameObject\Components\CharacterController.h" />
+    <ClInclude Include="EngineComponents\ComponentFactory.h" />
+    <ClInclude Include="GameObject\Components\EditorCamera.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
     </ClInclude>
-    <ClInclude Include="EditorManager.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="Event.h" />
-    <ClInclude Include="PointLight.h" />
-    <ClInclude Include="SceneManager.h" />
-    <ClInclude Include="Skeleton.h" />
-    <ClInclude Include="ParticleEmitter.h" />
-    <ClInclude Include="Camera.h" />
-    <ClInclude Include="Component.h" />
-    <ClInclude Include="Constants.h" />
-    <ClInclude Include="DebugManager.h" />
-    <ClInclude Include="FileIOUtil.h" />
-    <ClInclude Include="Defines.h" />
-    <ClInclude Include="DirectionalLight.h" />
-    <ClInclude Include="DXUtil.h" />
-    <ClInclude Include="EditorGUIManager.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="EngineStatusManager.h" />
-    <ClInclude Include="FrameResource.h" />
-    <ClInclude Include="BulbApplication.h" />
-    <ClInclude Include="GameObject.h" />
-    <ClInclude Include="GameTimer.h" />
-    <ClInclude Include="GeometryGenerator.h" />
-    <ClInclude Include="Graphic.h" />
-    <ClInclude Include="InputManager.h" />
-    <ClInclude Include="Light.h" />
-    <ClInclude Include="Material.h" />
-    <ClInclude Include="MathHelper.h" />
-    <ClInclude Include="Geometry.h" />
-    <ClInclude Include="Mesh.h" />
-    <ClInclude Include="MeshRenderer.h" />
-    <ClInclude Include="ParticleManager.h" />
+    <ClInclude Include="Core\Event.h" />
+    <ClInclude Include="GameObject\Components\Lights\PointLight.h" />
+    <ClInclude Include="EngineComponents\Managers\SceneManager.h" />
+    <ClInclude Include="Resources\Skeleton.h" />
+    <ClInclude Include="GameObject\Components\ParticleEmitter.h" />
+    <ClInclude Include="GameObject\Components\Camera.h" />
+    <ClInclude Include="Interfaces\Component.h" />
+    <ClInclude Include="Defines\Constants.h" />
+    <ClInclude Include="EngineComponents\FileIOUtil.h" />
+    <ClInclude Include="Defines\Defines.h" />
+    <ClInclude Include="GameObject\Components\Lights\DirectionalLight.h" />
+    <ClInclude Include="Utils\DXUtil.h" />
+    <ClInclude Include="EngineComponents\Managers\EngineStatusManager.h" />
+    <ClInclude Include="EngineComponents\FrameResource.h" />
+    <ClInclude Include="Core\BulbApplication.h" />
+    <ClInclude Include="GameObject\GameObject.h" />
+    <ClInclude Include="EngineComponents\GameTimer.h" />
+    <ClInclude Include="Utils\GeometryGenerator.h" />
+    <ClInclude Include="Core\Graphic.h" />
+    <ClInclude Include="EngineComponents\Managers\InputManager.h" />
+    <ClInclude Include="GameObject\Components\Lights\Light.h" />
+    <ClInclude Include="Resources\Material.h" />
+    <ClInclude Include="Utils\MathHelper.h" />
+    <ClInclude Include="Resources\Geometry.h" />
+    <ClInclude Include="Resources\Mesh.h" />
+    <ClInclude Include="GameObject\Components\MeshRenderer\MeshRenderer.h" />
+    <ClInclude Include="EngineComponents\Managers\ParticleManager.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="PhysicsManager.h" />
-    <ClInclude Include="RenderManager.h" />
-    <ClInclude Include="Resource.h" />
-    <ClInclude Include="ResourceManager.h" />
-    <ClInclude Include="Rigidbody.h" />
-    <ClInclude Include="Script.h" />
-    <ClInclude Include="Shader.h" />
-    <ClInclude Include="ShadowMap.h" />
-    <ClInclude Include="SkeletonManager.h" />
-    <ClInclude Include="SkinnedMeshRenderer.h" />
-    <ClInclude Include="SoundManager.h" />
-    <ClInclude Include="SSAO.h" />
-    <ClInclude Include="Terrain.h" />
-    <ClInclude Include="Texture.h" />
-    <ClInclude Include="ThreadManager.h" />
-    <ClInclude Include="Transform.h" />
-    <ClInclude Include="Types.h" />
-    <ClInclude Include="UIButton.h" />
-    <ClInclude Include="UIElement.h" />
-    <ClInclude Include="UIFrame.h" />
-    <ClInclude Include="UIManager.h" />
-    <ClInclude Include="UIPanel.h" />
-    <ClInclude Include="UIRenderable.h" />
-    <ClInclude Include="UISlider.h" />
-    <ClInclude Include="UIText.h" />
-    <ClInclude Include="UITransform.h" />
-    <ClInclude Include="Utils.h" />
-    <ClInclude Include="UploadBuffer.h" />
-    <ClInclude Include="DataStructures.h" />
-    <ClInclude Include="XMLElement.h" />
+    <ClInclude Include="EngineComponents\Managers\PhysicsManager.h" />
+    <ClInclude Include="EngineComponents\Managers\RenderManager.h" />
+    <ClInclude Include="Interfaces\Resource.h" />
+    <ClInclude Include="EngineComponents\Managers\ResourceManager.h" />
+    <ClInclude Include="GameObject\Components\Physics\Rigidbody.h" />
+    <ClInclude Include="GameObject\Components\Script.h" />
+    <ClInclude Include="Resources\Shader.h" />
+    <ClInclude Include="Resources\ShadowMap.h" />
+    <ClInclude Include="EngineComponents\Managers\SkeletonManager.h" />
+    <ClInclude Include="GameObject\Components\MeshRenderer\SkinnedMeshRenderer.h" />
+    <ClInclude Include="EngineComponents\Managers\SoundManager.h" />
+    <ClInclude Include="Resources\SSAO.h" />
+    <ClInclude Include="GameObject\Components\Physics\Terrain.h" />
+    <ClInclude Include="Resources\Texture.h" />
+    <ClInclude Include="EngineComponents\Managers\ThreadManager.h" />
+    <ClInclude Include="GameObject\Components\Transform.h" />
+    <ClInclude Include="Defines\Types.h" />
+    <ClInclude Include="UI\UIButton.h" />
+    <ClInclude Include="UI\Base\UIElement.h" />
+    <ClInclude Include="UI\UIFrame.h" />
+    <ClInclude Include="EngineComponents\Managers\UIManager.h" />
+    <ClInclude Include="UI\UIPanel.h" />
+    <ClInclude Include="UI\Base\UIRenderable.h" />
+    <ClInclude Include="UI\UISlider.h" />
+    <ClInclude Include="UI\UIText.h" />
+    <ClInclude Include="UI\Components\UITransform.h" />
+    <ClInclude Include="Utils\Utils.h" />
+    <ClInclude Include="EngineComponents\UploadBuffer.h" />
+    <ClInclude Include="Defines\DataStructures.h" />
+    <ClInclude Include="Utils\XMLElement.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Libraries\Include\ImGUI\imgui.cpp">
@@ -181,87 +175,81 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Editor Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Animation.cpp" />
-    <ClCompile Include="AudioClip.cpp" />
-    <ClCompile Include="AnimationManager.cpp" />
-    <ClCompile Include="Animator.cpp" />
-    <ClCompile Include="AudioSource.cpp" />
-    <ClCompile Include="CharacterController.cpp" />
-    <ClCompile Include="ComponentFactory.cpp" />
-    <ClCompile Include="EditorCamera.cpp">
+    <ClCompile Include="EngineComponents\Managers\Editor\DebugManager.cpp" />
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorGUIManager.cpp" />
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorManager.cpp" />
+    <ClCompile Include="Resources\Animation.cpp" />
+    <ClCompile Include="Resources\AudioClip.cpp" />
+    <ClCompile Include="EngineComponents\Managers\AnimationManager.cpp" />
+    <ClCompile Include="GameObject\Components\Animator.cpp" />
+    <ClCompile Include="GameObject\Components\Audio\AudioSource.cpp" />
+    <ClCompile Include="GameObject\Components\CharacterController.cpp" />
+    <ClCompile Include="EngineComponents\ComponentFactory.cpp" />
+    <ClCompile Include="GameObject\Components\EditorCamera.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="EditorManager.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="Event.cpp" />
-    <ClCompile Include="PointLight.cpp" />
-    <ClCompile Include="SceneManager.cpp" />
-    <ClCompile Include="Skeleton.cpp" />
-    <ClCompile Include="ParticleEmitter.cpp" />
-    <ClCompile Include="Camera.cpp" />
-    <ClCompile Include="Component.cpp" />
-    <ClCompile Include="DebugManager.cpp" />
-    <ClCompile Include="FileIOUtil.cpp" />
-    <ClCompile Include="DirectionalLight.cpp" />
-    <ClCompile Include="DXUtil.cpp" />
-    <ClCompile Include="EditorGUIManager.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="EngineStatusManager.cpp" />
-    <ClCompile Include="FrameResource.cpp" />
-    <ClCompile Include="BulbApplication.cpp" />
-    <ClCompile Include="GameObject.cpp" />
-    <ClCompile Include="GameTimer.cpp" />
-    <ClCompile Include="GeometryGenerator.cpp" />
-    <ClCompile Include="Graphic.cpp" />
-    <ClCompile Include="InputManager.cpp" />
-    <ClCompile Include="Light.cpp" />
-    <ClCompile Include="Material.cpp" />
-    <ClCompile Include="MathHelper.cpp" />
-    <ClCompile Include="Geometry.cpp" />
-    <ClCompile Include="Mesh.cpp" />
-    <ClCompile Include="MeshRenderer.cpp" />
-    <ClCompile Include="ParticleManager.cpp" />
+    <ClCompile Include="Core\Event.cpp" />
+    <ClCompile Include="GameObject\Components\Lights\PointLight.cpp" />
+    <ClCompile Include="EngineComponents\Managers\SceneManager.cpp" />
+    <ClCompile Include="Resources\Skeleton.cpp" />
+    <ClCompile Include="GameObject\Components\ParticleEmitter.cpp" />
+    <ClCompile Include="GameObject\Components\Camera.cpp" />
+    <ClCompile Include="Interfaces\Component.cpp" />
+    <ClCompile Include="EngineComponents\FileIOUtil.cpp" />
+    <ClCompile Include="GameObject\Components\Lights\DirectionalLight.cpp" />
+    <ClCompile Include="Utils\DXUtil.cpp" />
+    <ClCompile Include="EngineComponents\Managers\EngineStatusManager.cpp" />
+    <ClCompile Include="EngineComponents\FrameResource.cpp" />
+    <ClCompile Include="Core\BulbApplication.cpp" />
+    <ClCompile Include="GameObject\GameObject.cpp" />
+    <ClCompile Include="EngineComponents\GameTimer.cpp" />
+    <ClCompile Include="Utils\GeometryGenerator.cpp" />
+    <ClCompile Include="Core\Graphic.cpp" />
+    <ClCompile Include="EngineComponents\Managers\InputManager.cpp" />
+    <ClCompile Include="GameObject\Components\Lights\Light.cpp" />
+    <ClCompile Include="Resources\Material.cpp" />
+    <ClCompile Include="Utils\MathHelper.cpp" />
+    <ClCompile Include="Resources\Geometry.cpp" />
+    <ClCompile Include="Resources\Mesh.cpp" />
+    <ClCompile Include="GameObject\Components\MeshRenderer\MeshRenderer.cpp" />
+    <ClCompile Include="EngineComponents\Managers\ParticleManager.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Client Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Editor Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Editor Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="PhysicsManager.cpp" />
-    <ClCompile Include="RenderManager.cpp" />
-    <ClCompile Include="Resource.cpp" />
-    <ClCompile Include="ResourceManager.cpp" />
-    <ClCompile Include="Rigidbody.cpp" />
-    <ClCompile Include="Script.cpp" />
-    <ClCompile Include="Shader.cpp" />
-    <ClCompile Include="ShadowMap.cpp" />
-    <ClCompile Include="SkeletonManager.cpp" />
-    <ClCompile Include="SkinnedMeshRenderer.cpp" />
-    <ClCompile Include="SoundManager.cpp" />
-    <ClCompile Include="SSAO.cpp" />
-    <ClCompile Include="Terrain.cpp" />
-    <ClCompile Include="Texture.cpp" />
-    <ClCompile Include="ThreadManager.cpp" />
-    <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="UIButton.cpp" />
-    <ClCompile Include="UIElement.cpp" />
-    <ClCompile Include="UIFrame.cpp" />
-    <ClCompile Include="UIManager.cpp" />
-    <ClCompile Include="UIPanel.cpp" />
-    <ClCompile Include="UIRenderable.cpp" />
-    <ClCompile Include="UISlider.cpp" />
-    <ClCompile Include="UIText.cpp" />
-    <ClCompile Include="UITransform.cpp" />
-    <ClCompile Include="Utils.cpp" />
-    <ClCompile Include="XMLElement.cpp" />
+    <ClCompile Include="EngineComponents\Managers\PhysicsManager.cpp" />
+    <ClCompile Include="EngineComponents\Managers\RenderManager.cpp" />
+    <ClCompile Include="Interfaces\Resource.cpp" />
+    <ClCompile Include="EngineComponents\Managers\ResourceManager.cpp" />
+    <ClCompile Include="GameObject\Components\Physics\Rigidbody.cpp" />
+    <ClCompile Include="GameObject\Components\Script.cpp" />
+    <ClCompile Include="Resources\Shader.cpp" />
+    <ClCompile Include="Resources\ShadowMap.cpp" />
+    <ClCompile Include="EngineComponents\Managers\SkeletonManager.cpp" />
+    <ClCompile Include="GameObject\Components\MeshRenderer\SkinnedMeshRenderer.cpp" />
+    <ClCompile Include="EngineComponents\Managers\SoundManager.cpp" />
+    <ClCompile Include="Resources\SSAO.cpp" />
+    <ClCompile Include="GameObject\Components\Physics\Terrain.cpp" />
+    <ClCompile Include="Resources\Texture.cpp" />
+    <ClCompile Include="EngineComponents\Managers\ThreadManager.cpp" />
+    <ClCompile Include="GameObject\Components\Transform.cpp" />
+    <ClCompile Include="UI\UIButton.cpp" />
+    <ClCompile Include="UI\Base\UIElement.cpp" />
+    <ClCompile Include="UI\UIFrame.cpp" />
+    <ClCompile Include="EngineComponents\Managers\UIManager.cpp" />
+    <ClCompile Include="UI\UIPanel.cpp" />
+    <ClCompile Include="UI\Base\UIRenderable.cpp" />
+    <ClCompile Include="UI\UISlider.cpp" />
+    <ClCompile Include="UI\UIText.cpp" />
+    <ClCompile Include="UI\Components\UITransform.cpp" />
+    <ClCompile Include="Utils\Utils.cpp" />
+    <ClCompile Include="Utils\XMLElement.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Enums.h" />
+    <None Include="Defines\Enums.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -440,7 +428,7 @@
       <SDLCheck>false</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_HAS_STD_BYTE=0;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;JPH_DEBUG_RENDERER;JPH_PROFILE_ENABLED;JPH_OBJECT_STREAM;BULB_ENGINEAPI_EXPORTS</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\Include\;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Core;$(ProjectDir)Defines;$(ProjectDir)EngineComponents;$(ProjectDir)EngineComponents\Managers;$(ProjectDir)EngineComponents\Managers\Editor;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Components;$(ProjectDir)GameObject\Components\Audio;$(ProjectDir)GameObject\Components\Lights;$(ProjectDir)GameObject\Components\MeshRenderer;$(ProjectDir)GameObject\Components\Physics;$(ProjectDir)Interfaces;$(ProjectDir)Resources;$(ProjectDir)UI;$(ProjectDir)UI\Base;$(ProjectDir)UI\Components;$(ProjectDir)Utils;$(ProjectDir);$(SolutionDir)Libraries\Include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -452,9 +440,6 @@
       <NoEntryPoint>false</NoEntryPoint>
       <AdditionalLibraryDirectories>$(SolutionDir)Libraries\Lib\</AdditionalLibraryDirectories>
     </Link>
-    <PreBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)Engine\*.h" "$(SolutionDir)Libraries\Include\Engine"</Command>
-    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Editor Debug|x64'">
     <ClCompile>
@@ -462,7 +447,7 @@
       <SDLCheck>false</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_HAS_STD_BYTE=0;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;JPH_DEBUG_RENDERER;JPH_PROFILE_ENABLED;JPH_OBJECT_STREAM;BULB_ENGINEAPI_EXPORTS;BULB_EDITOR</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\Include\;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Core;$(ProjectDir)Defines;$(ProjectDir)EngineComponents;$(ProjectDir)EngineComponents\Managers;$(ProjectDir)EngineComponents\Managers\Editor;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Components;$(ProjectDir)GameObject\Components\Audio;$(ProjectDir)GameObject\Components\Lights;$(ProjectDir)GameObject\Components\MeshRenderer;$(ProjectDir)GameObject\Components\Physics;$(ProjectDir)Interfaces;$(ProjectDir)Resources;$(ProjectDir)UI;$(ProjectDir)UI\Base;$(ProjectDir)UI\Components;$(ProjectDir)Utils;$(ProjectDir);$(SolutionDir)Libraries\Include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -474,9 +459,6 @@
       <NoEntryPoint>false</NoEntryPoint>
       <AdditionalLibraryDirectories>$(SolutionDir)Libraries\Lib\</AdditionalLibraryDirectories>
     </Link>
-    <PreBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)Engine\*.h" "$(SolutionDir)Libraries\Include\Engine"</Command>
-    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Client Release|x64'">
     <ClCompile>
@@ -486,7 +468,7 @@
       <SDLCheck>false</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_HAS_STD_BYTE=0;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;JPH_DEBUG_RENDERER;JPH_PROFILE_ENABLED;JPH_OBJECT_STREAM;BULB_ENGINEAPI_EXPORTS</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\Include\;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Core;$(ProjectDir)Defines;$(ProjectDir)EngineComponents;$(ProjectDir)EngineComponents\Managers;$(ProjectDir)EngineComponents\Managers\Editor;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Components;$(ProjectDir)GameObject\Components\Audio;$(ProjectDir)GameObject\Components\Lights;$(ProjectDir)GameObject\Components\MeshRenderer;$(ProjectDir)GameObject\Components\Physics;$(ProjectDir)Interfaces;$(ProjectDir)Resources;$(ProjectDir)UI;$(ProjectDir)UI\Base;$(ProjectDir)UI\Components;$(ProjectDir)Utils;$(ProjectDir);$(SolutionDir)Libraries\Include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -507,7 +489,7 @@
       <SDLCheck>false</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_HAS_STD_BYTE=0;JPH_FLOATING_POINT_EXCEPTIONS_ENABLED;JPH_DEBUG_RENDERER;JPH_PROFILE_ENABLED;JPH_OBJECT_STREAM;BULB_ENGINEAPI_EXPORTS;BULB_EDITOR</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\Include\;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Core;$(ProjectDir)Defines;$(ProjectDir)EngineComponents;$(ProjectDir)EngineComponents\Managers;$(ProjectDir)EngineComponents\Managers\Editor;$(ProjectDir)GameObject;$(ProjectDir)GameObject\Components;$(ProjectDir)GameObject\Components\Audio;$(ProjectDir)GameObject\Components\Lights;$(ProjectDir)GameObject\Components\MeshRenderer;$(ProjectDir)GameObject\Components\Physics;$(ProjectDir)Interfaces;$(ProjectDir)Resources;$(ProjectDir)UI;$(ProjectDir)UI\Base;$(ProjectDir)UI\Components;$(ProjectDir)Utils;$(ProjectDir);$(SolutionDir)Libraries\Include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -524,4 +506,11 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="PublishBulbCoreHeaders" BeforeTargets="ClCompile">
+    <ItemGroup>
+      <BulbCorePublicHeader Include="$(ProjectDir)Defines\Enums.h;$(ProjectDir)EngineComponents\Managers\InputManager.h;$(ProjectDir)Resources\AudioClip.h;$(ProjectDir)EngineComponents\Managers\AnimationManager.h;$(ProjectDir)UI\Base\UIElement.h;$(ProjectDir)EngineComponents\GameTimer.h;$(ProjectDir)Utils\DXUtil.h;$(ProjectDir)Utils\MathHelper.h;$(ProjectDir)Defines\Constants.h;$(ProjectDir)Defines\Types.h;$(ProjectDir)Resources\ShadowMap.h;$(ProjectDir)Defines\DataStructures.h;$(ProjectDir)EngineComponents\Managers\SoundManager.h;$(ProjectDir)GameObject\Components\ParticleEmitter.h;$(ProjectDir)EngineComponents\FileIOUtil.h;$(ProjectDir)Utils\XMLElement.h;$(ProjectDir)EngineComponents\Managers\Editor\EditorManager.h;$(ProjectDir)Resources\Geometry.h;$(ProjectDir)EngineComponents\Managers\SkeletonManager.h;$(ProjectDir)GameObject\Components\MeshRenderer\SkinnedMeshRenderer.h;$(ProjectDir)Interfaces\Resource.h;$(ProjectDir)Resources\Mesh.h;$(ProjectDir)Resources\Texture.h;$(ProjectDir)EngineComponents\Managers\Editor\EditorGUIManager.h;$(ProjectDir)Core\BulbApplication.h;$(ProjectDir)Utils\Utils.h;$(ProjectDir)Core\Event.h;$(ProjectDir)GameObject\Components\Physics\Rigidbody.h;$(ProjectDir)GameObject\GameObject.h;$(ProjectDir)EngineComponents\Managers\Editor\DebugManager.h;$(ProjectDir)EngineComponents\ComponentFactory.h;$(ProjectDir)GameObject\Components\Lights\PointLight.h;$(ProjectDir)Interfaces\Component.h;$(ProjectDir)EngineComponents\Managers\RenderManager.h;$(ProjectDir)Resources\Animation.h;$(ProjectDir)GameObject\Components\Transform.h;$(ProjectDir)GameObject\Components\Physics\Terrain.h;$(ProjectDir)GameObject\Components\MeshRenderer\MeshRenderer.h;$(ProjectDir)UI\Components\UITransform.h;$(ProjectDir)Resources\Skeleton.h;$(ProjectDir)Defines\Defines.h;$(ProjectDir)UI\UISlider.h;$(ProjectDir)Resources\SSAO.h;$(ProjectDir)UI\UIPanel.h;$(ProjectDir)GameObject\Components\Audio\AudioSource.h;$(ProjectDir)EngineComponents\Managers\UIManager.h;$(ProjectDir)EngineComponents\UploadBuffer.h;$(ProjectDir)GameObject\Components\EditorCamera.h;$(ProjectDir)UI\UIFrame.h;$(ProjectDir)EngineComponents\FrameResource.h;$(ProjectDir)UI\Base\UIRenderable.h;$(ProjectDir)EngineComponents\Managers\ResourceManager.h;$(ProjectDir)pch.h;$(ProjectDir)GameObject\Components\Camera.h;$(ProjectDir)GameObject\Components\Lights\DirectionalLight.h;$(ProjectDir)Utils\GeometryGenerator.h;$(ProjectDir)EngineComponents\Managers\ThreadManager.h;$(ProjectDir)EngineComponents\Managers\EngineStatusManager.h;$(ProjectDir)EngineComponents\Managers\ParticleManager.h;$(ProjectDir)GameObject\Components\CharacterController.h;$(ProjectDir)GameObject\Components\Script.h;$(ProjectDir)Resources\Shader.h;$(ProjectDir)EngineComponents\Managers\PhysicsManager.h;$(ProjectDir)GameObject\Components\Lights\Light.h;$(ProjectDir)GameObject\Components\Animator.h;$(ProjectDir)UI\UIText.h;$(ProjectDir)EngineComponents\Managers\SceneManager.h;$(ProjectDir)Resources\Material.h;$(ProjectDir)UI\UIButton.h;$(ProjectDir)Core\Graphic.h" />
+    </ItemGroup>
+    <MakeDir Directories="$(SolutionDir)Libraries\Include\Engine" />
+    <Copy SourceFiles="@(BulbCorePublicHeader)" DestinationFolder="$(SolutionDir)Libraries\Include\Engine" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

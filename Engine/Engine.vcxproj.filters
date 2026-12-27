@@ -1,86 +1,86 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClInclude Include="Types.h">
+    <ClInclude Include="Defines\Types.h">
       <Filter>05. Defines</Filter>
     </ClInclude>
-    <ClInclude Include="BulbApplication.h">
+    <ClInclude Include="Core\BulbApplication.h">
       <Filter>00. Core</Filter>
     </ClInclude>
     <ClInclude Include="pch.h" />
-    <ClInclude Include="MathHelper.h">
+    <ClInclude Include="Utils\MathHelper.h">
       <Filter>98. Utils</Filter>
     </ClInclude>
-    <ClInclude Include="FrameResource.h">
+    <ClInclude Include="EngineComponents\FrameResource.h">
       <Filter>01. EngineComponents</Filter>
     </ClInclude>
-    <ClInclude Include="Utils.h">
+    <ClInclude Include="Utils\Utils.h">
       <Filter>98. Utils</Filter>
     </ClInclude>
-    <ClInclude Include="Defines.h">
+    <ClInclude Include="Defines\Defines.h">
       <Filter>05. Defines</Filter>
     </ClInclude>
-    <ClInclude Include="Graphic.h">
+    <ClInclude Include="Core\Graphic.h">
       <Filter>00. Core</Filter>
     </ClInclude>
-    <ClInclude Include="UploadBuffer.h">
+    <ClInclude Include="EngineComponents\UploadBuffer.h">
       <Filter>01. EngineComponents</Filter>
     </ClInclude>
-    <ClInclude Include="DXUtil.h">
+    <ClInclude Include="Utils\DXUtil.h">
       <Filter>98. Utils</Filter>
     </ClInclude>
-    <ClInclude Include="DataStructures.h">
+    <ClInclude Include="Defines\DataStructures.h">
       <Filter>05. Defines</Filter>
     </ClInclude>
-    <ClInclude Include="GameObject.h">
+    <ClInclude Include="GameObject\GameObject.h">
       <Filter>02. GameObject</Filter>
     </ClInclude>
-    <ClInclude Include="ResourceManager.h">
+    <ClInclude Include="EngineComponents\Managers\ResourceManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="GeometryGenerator.h">
+    <ClInclude Include="Utils\GeometryGenerator.h">
       <Filter>98. Utils</Filter>
     </ClInclude>
-    <ClInclude Include="Component.h">
+    <ClInclude Include="Interfaces\Component.h">
       <Filter>04. Interfaces</Filter>
     </ClInclude>
-    <ClInclude Include="Resource.h">
+    <ClInclude Include="Interfaces\Resource.h">
       <Filter>04. Interfaces</Filter>
     </ClInclude>
-    <ClInclude Include="Material.h">
+    <ClInclude Include="Resources\Material.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Mesh.h">
+    <ClInclude Include="Resources\Mesh.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Shader.h">
+    <ClInclude Include="Resources\Shader.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Texture.h">
+    <ClInclude Include="Resources\Texture.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="RenderManager.h">
+    <ClInclude Include="EngineComponents\Managers\RenderManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="Geometry.h">
+    <ClInclude Include="Resources\Geometry.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Transform.h">
+    <ClInclude Include="GameObject\Components\Transform.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Camera.h">
+    <ClInclude Include="GameObject\Components\Camera.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="InputManager.h">
+    <ClInclude Include="EngineComponents\Managers\InputManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="Constants.h">
+    <ClInclude Include="Defines\Constants.h">
       <Filter>05. Defines</Filter>
     </ClInclude>
-    <ClInclude Include="DirectionalLight.h">
+    <ClInclude Include="GameObject\Components\Lights\DirectionalLight.h">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClInclude>
-    <ClInclude Include="Light.h">
+    <ClInclude Include="GameObject\Components\Lights\Light.h">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClInclude>
     <ClInclude Include="..\Libraries\Include\ImGUI\imconfig.h">
@@ -110,37 +110,37 @@
     <ClInclude Include="..\Libraries\Include\tinyxml2\tinyxml2.h">
       <Filter>99. ExtLibraries\tinyxml2</Filter>
     </ClInclude>
-    <ClInclude Include="Animation.h">
+    <ClInclude Include="Resources\Animation.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="AudioClip.h">
+    <ClInclude Include="Resources\AudioClip.h">
       <Filter>03. Resources</Filter>
     </ClInclude>
-    <ClInclude Include="EngineStatusManager.h">
+    <ClInclude Include="EngineComponents\Managers\EngineStatusManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="Animator.h">
+    <ClInclude Include="GameObject\Components\Animator.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="MeshRenderer.h">
+    <ClInclude Include="GameObject\Components\MeshRenderer\MeshRenderer.h">
       <Filter>02. GameObject\Components\MeshRenderer</Filter>
     </ClInclude>
-    <ClInclude Include="SkinnedMeshRenderer.h">
+    <ClInclude Include="GameObject\Components\MeshRenderer\SkinnedMeshRenderer.h">
       <Filter>02. GameObject\Components\MeshRenderer</Filter>
     </ClInclude>
-    <ClInclude Include="FileIOUtil.h">
+    <ClInclude Include="EngineComponents\FileIOUtil.h">
       <Filter>01. EngineComponents</Filter>
     </ClInclude>
     <ClInclude Include="..\Libraries\Include\ImGUI\imgui_stdlib.h">
       <Filter>99. ExtLibraries\imgui</Filter>
     </ClInclude>
-    <ClInclude Include="Script.h">
+    <ClInclude Include="GameObject\Components\Script.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="PhysicsManager.h">
+    <ClInclude Include="EngineComponents\Managers\PhysicsManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="Rigidbody.h">
+    <ClInclude Include="GameObject\Components\Physics\Rigidbody.h">
       <Filter>02. GameObject\Components\Physics</Filter>
     </ClInclude>
     <ClInclude Include="..\Libraries\Include\stb\stb_image_write.h">
@@ -149,98 +149,98 @@
     <ClInclude Include="..\Libraries\Include\stb\stb_image.h">
       <Filter>99. ExtLibraries\stb</Filter>
     </ClInclude>
-    <ClInclude Include="ParticleEmitter.h">
+    <ClInclude Include="GameObject\Components\ParticleEmitter.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="ParticleManager.h">
+    <ClInclude Include="EngineComponents\Managers\ParticleManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="SkeletonManager.h">
+    <ClInclude Include="EngineComponents\Managers\SkeletonManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="AnimationManager.h">
+    <ClInclude Include="EngineComponents\Managers\AnimationManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="ThreadManager.h">
+    <ClInclude Include="EngineComponents\Managers\ThreadManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="CharacterController.h">
+    <ClInclude Include="GameObject\Components\CharacterController.h">
       <Filter>02. GameObject\Components</Filter>
     </ClInclude>
-    <ClInclude Include="DebugManager.h">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="EditorGUIManager.h">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="UIPanel.h">
+    <ClInclude Include="UI\UIPanel.h">
       <Filter>06. UI</Filter>
     </ClInclude>
-    <ClInclude Include="UIManager.h">
+    <ClInclude Include="EngineComponents\Managers\UIManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="UISlider.h">
+    <ClInclude Include="UI\UISlider.h">
       <Filter>06. UI</Filter>
     </ClInclude>
-    <ClInclude Include="UIText.h">
+    <ClInclude Include="UI\UIText.h">
       <Filter>06. UI</Filter>
     </ClInclude>
-    <ClInclude Include="UIFrame.h">
+    <ClInclude Include="UI\UIFrame.h">
       <Filter>06. UI</Filter>
     </ClInclude>
-    <ClInclude Include="SceneManager.h">
+    <ClInclude Include="EngineComponents\Managers\SceneManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="ComponentFactory.h">
+    <ClInclude Include="EngineComponents\ComponentFactory.h">
       <Filter>01. EngineComponents</Filter>
     </ClInclude>
-    <ClInclude Include="EditorManager.h">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="EditorCamera.h">
+    <ClInclude Include="GameObject\Components\EditorCamera.h">
       <Filter>07. Scripts</Filter>
     </ClInclude>
-    <ClInclude Include="GameTimer.h">
+    <ClInclude Include="EngineComponents\GameTimer.h">
       <Filter>01. EngineComponents</Filter>
     </ClInclude>
-    <ClInclude Include="ShadowMap.h">
+    <ClInclude Include="Resources\ShadowMap.h">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClInclude>
-    <ClInclude Include="XMLElement.h">
+    <ClInclude Include="Utils\XMLElement.h">
       <Filter>08. Wrapper</Filter>
     </ClInclude>
-    <ClInclude Include="Skeleton.h">
+    <ClInclude Include="Resources\Skeleton.h">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClInclude>
-    <ClInclude Include="Event.h">
+    <ClInclude Include="Core\Event.h">
       <Filter>09. Sub Systems</Filter>
     </ClInclude>
-    <ClInclude Include="PointLight.h">
+    <ClInclude Include="GameObject\Components\Lights\PointLight.h">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClInclude>
-    <ClInclude Include="SoundManager.h">
+    <ClInclude Include="EngineComponents\Managers\SoundManager.h">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClInclude>
-    <ClInclude Include="UIButton.h">
+    <ClInclude Include="UI\UIButton.h">
       <Filter>06. UI</Filter>
     </ClInclude>
-    <ClInclude Include="SSAO.h">
+    <ClInclude Include="Resources\SSAO.h">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClInclude>
-    <ClInclude Include="Terrain.h">
+    <ClInclude Include="GameObject\Components\Physics\Terrain.h">
       <Filter>02. GameObject\Components\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="AudioSource.h">
+    <ClInclude Include="GameObject\Components\Audio\AudioSource.h">
       <Filter>02. GameObject\Components\Audio</Filter>
     </ClInclude>
-    <ClInclude Include="UIElement.h">
+    <ClInclude Include="UI\Base\UIElement.h">
       <Filter>06. UI\Base</Filter>
     </ClInclude>
-    <ClInclude Include="UITransform.h">
+    <ClInclude Include="UI\Components\UITransform.h">
       <Filter>06. UI\Components</Filter>
     </ClInclude>
-    <ClInclude Include="UIRenderable.h">
+    <ClInclude Include="UI\Base\UIRenderable.h">
       <Filter>06. UI\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="EngineComponents\Managers\Editor\EditorManager.h">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="EngineComponents\Managers\Editor\DebugManager.h">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="EngineComponents\Managers\Editor\EditorGUIManager.h">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -321,71 +321,71 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="BulbApplication.cpp">
+    <ClCompile Include="Core\BulbApplication.cpp">
       <Filter>00. Core</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp" />
-    <ClCompile Include="MathHelper.cpp">
+    <ClCompile Include="Utils\MathHelper.cpp">
       <Filter>98. Utils</Filter>
     </ClCompile>
-    <ClCompile Include="FrameResource.cpp">
+    <ClCompile Include="EngineComponents\FrameResource.cpp">
       <Filter>01. EngineComponents</Filter>
     </ClCompile>
-    <ClCompile Include="Utils.cpp">
+    <ClCompile Include="Utils\Utils.cpp">
       <Filter>98. Utils</Filter>
     </ClCompile>
-    <ClCompile Include="Graphic.cpp">
+    <ClCompile Include="Core\Graphic.cpp">
       <Filter>00. Core</Filter>
     </ClCompile>
-    <ClCompile Include="DXUtil.cpp">
+    <ClCompile Include="Utils\DXUtil.cpp">
       <Filter>98. Utils</Filter>
     </ClCompile>
-    <ClCompile Include="GameObject.cpp">
+    <ClCompile Include="GameObject\GameObject.cpp">
       <Filter>02. GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="ResourceManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\ResourceManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="GeometryGenerator.cpp">
+    <ClCompile Include="Utils\GeometryGenerator.cpp">
       <Filter>98. Utils</Filter>
     </ClCompile>
-    <ClCompile Include="Component.cpp">
+    <ClCompile Include="Interfaces\Component.cpp">
       <Filter>04. Interfaces</Filter>
     </ClCompile>
-    <ClCompile Include="Resource.cpp">
+    <ClCompile Include="Interfaces\Resource.cpp">
       <Filter>04. Interfaces</Filter>
     </ClCompile>
-    <ClCompile Include="Material.cpp">
+    <ClCompile Include="Resources\Material.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Mesh.cpp">
+    <ClCompile Include="Resources\Mesh.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Shader.cpp">
+    <ClCompile Include="Resources\Shader.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Texture.cpp">
+    <ClCompile Include="Resources\Texture.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="RenderManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\RenderManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="Geometry.cpp">
+    <ClCompile Include="Resources\Geometry.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Transform.cpp">
+    <ClCompile Include="GameObject\Components\Transform.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="Camera.cpp">
+    <ClCompile Include="GameObject\Components\Camera.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="InputManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\InputManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="DirectionalLight.cpp">
+    <ClCompile Include="GameObject\Components\Lights\DirectionalLight.cpp">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClCompile>
-    <ClCompile Include="Light.cpp">
+    <ClCompile Include="GameObject\Components\Lights\Light.cpp">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClCompile>
     <ClCompile Include="..\Libraries\Include\ImGUI\imgui.cpp">
@@ -412,135 +412,135 @@
     <ClCompile Include="..\Libraries\Include\tinyxml2\tinyxml2.cpp">
       <Filter>99. ExtLibraries\tinyxml2</Filter>
     </ClCompile>
-    <ClCompile Include="Animation.cpp">
+    <ClCompile Include="Resources\Animation.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="AudioClip.cpp">
+    <ClCompile Include="Resources\AudioClip.cpp">
       <Filter>03. Resources</Filter>
     </ClCompile>
-    <ClCompile Include="EngineStatusManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\EngineStatusManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="Animator.cpp">
+    <ClCompile Include="GameObject\Components\Animator.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="SkinnedMeshRenderer.cpp">
+    <ClCompile Include="GameObject\Components\MeshRenderer\SkinnedMeshRenderer.cpp">
       <Filter>02. GameObject\Components\MeshRenderer</Filter>
     </ClCompile>
-    <ClCompile Include="MeshRenderer.cpp">
+    <ClCompile Include="GameObject\Components\MeshRenderer\MeshRenderer.cpp">
       <Filter>02. GameObject\Components\MeshRenderer</Filter>
     </ClCompile>
-    <ClCompile Include="FileIOUtil.cpp">
+    <ClCompile Include="EngineComponents\FileIOUtil.cpp">
       <Filter>01. EngineComponents</Filter>
     </ClCompile>
     <ClCompile Include="..\Libraries\Include\ImGUI\imgui_stdlib.cpp">
       <Filter>99. ExtLibraries\imgui</Filter>
     </ClCompile>
-    <ClCompile Include="Script.cpp">
+    <ClCompile Include="GameObject\Components\Script.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="PhysicsManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\PhysicsManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="Rigidbody.cpp">
+    <ClCompile Include="GameObject\Components\Physics\Rigidbody.cpp">
       <Filter>02. GameObject\Components\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="ParticleEmitter.cpp">
+    <ClCompile Include="GameObject\Components\ParticleEmitter.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="ParticleManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\ParticleManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="SkeletonManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\SkeletonManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="AnimationManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\AnimationManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="ThreadManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\ThreadManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="CharacterController.cpp">
+    <ClCompile Include="GameObject\Components\CharacterController.cpp">
       <Filter>02. GameObject\Components</Filter>
     </ClCompile>
-    <ClCompile Include="DebugManager.cpp">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="EditorGUIManager.cpp">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="UIPanel.cpp">
+    <ClCompile Include="UI\UIPanel.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
-    <ClCompile Include="UIManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\UIManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="UISlider.cpp">
+    <ClCompile Include="UI\UISlider.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
-    <ClCompile Include="UIText.cpp">
+    <ClCompile Include="UI\UIText.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
-    <ClCompile Include="UIFrame.cpp">
+    <ClCompile Include="UI\UIFrame.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
-    <ClCompile Include="SceneManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\SceneManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="ComponentFactory.cpp">
+    <ClCompile Include="EngineComponents\ComponentFactory.cpp">
       <Filter>01. EngineComponents</Filter>
     </ClCompile>
-    <ClCompile Include="EditorManager.cpp">
-      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="EditorCamera.cpp">
+    <ClCompile Include="GameObject\Components\EditorCamera.cpp">
       <Filter>07. Scripts</Filter>
     </ClCompile>
-    <ClCompile Include="GameTimer.cpp">
+    <ClCompile Include="EngineComponents\GameTimer.cpp">
       <Filter>01. EngineComponents</Filter>
     </ClCompile>
-    <ClCompile Include="ShadowMap.cpp">
+    <ClCompile Include="Resources\ShadowMap.cpp">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClCompile>
-    <ClCompile Include="XMLElement.cpp">
+    <ClCompile Include="Utils\XMLElement.cpp">
       <Filter>08. Wrapper</Filter>
     </ClCompile>
-    <ClCompile Include="Skeleton.cpp">
+    <ClCompile Include="Resources\Skeleton.cpp">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClCompile>
-    <ClCompile Include="Event.cpp">
+    <ClCompile Include="Core\Event.cpp">
       <Filter>09. Sub Systems</Filter>
     </ClCompile>
-    <ClCompile Include="PointLight.cpp">
+    <ClCompile Include="GameObject\Components\Lights\PointLight.cpp">
       <Filter>02. GameObject\Components\Lights</Filter>
     </ClCompile>
-    <ClCompile Include="SoundManager.cpp">
+    <ClCompile Include="EngineComponents\Managers\SoundManager.cpp">
       <Filter>01. EngineComponents\01. Managers</Filter>
     </ClCompile>
-    <ClCompile Include="UIButton.cpp">
+    <ClCompile Include="UI\UIButton.cpp">
       <Filter>06. UI</Filter>
     </ClCompile>
-    <ClCompile Include="SSAO.cpp">
+    <ClCompile Include="Resources\SSAO.cpp">
       <Filter>03. Resources\Not Inherited</Filter>
     </ClCompile>
-    <ClCompile Include="Terrain.cpp">
+    <ClCompile Include="GameObject\Components\Physics\Terrain.cpp">
       <Filter>02. GameObject\Components\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="AudioSource.cpp">
+    <ClCompile Include="GameObject\Components\Audio\AudioSource.cpp">
       <Filter>02. GameObject\Components\Audio</Filter>
     </ClCompile>
-    <ClCompile Include="UIElement.cpp">
+    <ClCompile Include="UI\Base\UIElement.cpp">
       <Filter>06. UI\Base</Filter>
     </ClCompile>
-    <ClCompile Include="UITransform.cpp">
+    <ClCompile Include="UI\Components\UITransform.cpp">
       <Filter>06. UI\Components</Filter>
     </ClCompile>
-    <ClCompile Include="UIRenderable.cpp">
+    <ClCompile Include="UI\Base\UIRenderable.cpp">
       <Filter>06. UI\Base</Filter>
+    </ClCompile>
+    <ClCompile Include="EngineComponents\Managers\Editor\DebugManager.cpp">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorGUIManager.cpp">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorManager.cpp">
+      <Filter>01. EngineComponents\01. Managers\01. Only Editor</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Enums.h">
+    <None Include="Defines\Enums.h">
       <Filter>05. Defines</Filter>
     </None>
   </ItemGroup>
