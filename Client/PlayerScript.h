@@ -187,7 +187,7 @@ private:
 	PlayerState _playerMovementState = PlayerState::IDLE;
 	PlayerMoveDir _playerMoveDirection = PlayerMoveDir::NONE;
 
-	shared_ptr<GameObject> _lockOnTarget;
+	GameObjectHandle _lockOnTarget;
 	bool _isLockOn = false;
 	float _targetDistance = 0.0f;
 
@@ -200,7 +200,7 @@ private:
 
 	bool _isEvading = false;
 
-	vector<Interactable*> _interactableScripts;
+	vector<GameObjectHandle> _interactableObjects;
 
 	shared_ptr<AudioClip> _playerFootstepSounds[5];
 	shared_ptr<AudioClip> _playerGetHitSound[2];

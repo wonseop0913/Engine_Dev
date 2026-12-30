@@ -1,7 +1,7 @@
 #pragma once
 
 struct AttackInfo {
-	shared_ptr<GameObject> attakee;
+	GameObjectHandle attakee;
 	int damage;
 };
 

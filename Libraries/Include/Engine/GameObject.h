@@ -1,4 +1,5 @@
 #pragma once
+#include "ObjectHandle.h"
 
 #pragma region 전방선언
 class Geometry;
@@ -17,13 +18,17 @@ class AudioSource;
 
 namespace Bulb {
 	class EditorGUIManager;
+	class SceneManager;
 }
 #pragma endregion
 
+class GameObject;
+using GameObjectHandle = Bulb::ObjectHandle<GameObject>;
 
 class BULB_API GameObject : public enable_shared_from_this<GameObject>
 {
 	friend class GameObject;
+	friend class Bulb::SceneManager;
 #ifdef BULB_EDITOR
 	friend class Bulb::EditorGUIManager;
 #endif
@@ -31,6 +36,10 @@ class BULB_API GameObject : public enable_shared_from_this<GameObject>
 public:
 	GameObject();
 	~GameObject();
+
+	GameObjectHandle GetHandle() const { return _handle; }
+	// Resolves a scene handle without retaining the object.
+	static GameObject* Resolve(GameObjectHandle handle);
 
 	void Init();
 	void PreUpdate();
@@ -113,6 +122,8 @@ public:
 	UINT objectID;
 
 private:
+	GameObjectHandle _handle;
+
 	static UINT32 _preUpdateBypassFlag;
 	static UINT32 _updateBypassFlag;
 	static UINT32 _renderBypassFlag;

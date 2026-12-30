@@ -131,14 +131,16 @@ void PlayerScript::Init()
 
 void PlayerScript::Update()
 {
-	if (_lockOnTarget != nullptr) {
-		if (_lockOnTarget->GetTag() == "EnemyDeath")
+	if (auto* target = GameObject::Resolve(_lockOnTarget)) {
+		if (target->GetTag() == "EnemyDeath")
 			LockRelease();
 		else
-			_targetDistance = (_transform->GetPosition() - _lockOnTarget->GetTransform()->GetPosition()).Length();
+			_targetDistance = (_transform->GetPosition() - target->GetTransform()->GetPosition()).Length();
 	}
-	else
+	else {
 		_targetDistance = FLT_MAX;
+		if (_isLockOn) LockRelease();
+	}
 
 	if (Bulb::InputManager::IsKeyDown(KeyValue::Q))
 		LockOn();
@@ -170,24 +172,21 @@ void PlayerScript::OnCollisionEnter(shared_ptr<GameObject> other)
 			AttackInfo* attackInfo = (AttackInfo*)(other->GetComponent<Rigidbody>()->customData);
 			TakeDamage(attackInfo->damage);
 			_hitAs->Play();
-			attackInfo->attakee->GetComponent<BossScript>()->HitDelay();
+			if (auto* attacker = GameObject::Resolve(attackInfo->attakee))
+				if (auto* boss = attacker->GetComponent<BossScript>()) boss->HitDelay();
 		}
 	}
 
 	if (other->GetTag() == "Interactable") {
-		_interactableScripts.push_back(other->GetComponent<Interactable>());
+		_interactableObjects.push_back(other->GetHandle());
 	}
 }
 
 void PlayerScript::OnCollisionExit(shared_ptr<GameObject> other)
 {
 	if (other->GetTag() == "Interactable") {
-		for (int i = 0; i < _interactableScripts.size(); ++i) {
-			if (other.get() == _interactableScripts[i]->GetGameObject()) {
-				_interactableScripts.erase(_interactableScripts.begin() + i);
-				break;
-			}
-		}
+		_interactableObjects.erase(remove(_interactableObjects.begin(), _interactableObjects.end(),
+			other->GetHandle()), _interactableObjects.end());
 	}
 }
 
@@ -209,15 +208,13 @@ void PlayerScript::OnDestroy()
 	_interactInfoPanel.reset();
 	_interactInfoText.reset();
 
-	_lockOnTarget.reset();
+	_lockOnTarget = {};
 
 	for (auto& state : _states) {
 		delete state;
 	}
 
-	for (auto& interactableScript : _interactableScripts) {
-		interactableScript = nullptr;
-	}
+	_interactableObjects.clear();
 
 	_playerFootAs = nullptr;
 	_hitAs = nullptr;
@@ -275,7 +272,7 @@ bool PlayerScript::Move()
 		SetState(PlayerState::RUN);
 	}
 	else {
-		if (_lockOnTarget) {
+		if (GameObject::Resolve(_lockOnTarget)) {
 			switch (_playerMoveDirection) {
 				case PlayerMoveDir::RIGHT:
 					SetState(PlayerState::STRAFE_RIGHT);
@@ -336,18 +333,14 @@ void PlayerScript::LockOn()
 	}
 
 	if (bestTarget) {
-		_lockOnTarget = bestTarget;
+		_lockOnTarget = bestTarget->GetHandle();
 		_isLockOn = true;
 
 		if (tpvCameraScript == nullptr)
 			Bulb::DebugManager::ErrorLog("Can't Find TPVCamera Component!");
 		else {
 			tpvCameraScript->isLockOn = true;
-			auto* enemyScript = _lockOnTarget->GetComponent<Script>();
-			if (dynamic_cast<BossScript*>(enemyScript))
-				tpvCameraScript->lockOnTargetTransform = static_cast<BossScript*>(enemyScript)->GetCenterTransform();
-			else
-				tpvCameraScript->lockOnTargetTransform = static_cast<ZombieScript*>(enemyScript)->GetCenterTransform();
+			tpvCameraScript->lockOnTarget = _lockOnTarget;
 		}
 	}
 }
@@ -355,13 +348,13 @@ void PlayerScript::LockOn()
 void PlayerScript::LockRelease()
 {
 	_isLockOn = false;
-	_lockOnTarget = nullptr;
+	_lockOnTarget = {};
 
 	if (tpvCameraScript == nullptr)
 		Bulb::DebugManager::ErrorLog("Can't Find TPVCamera Component!");
 	else {
 		tpvCameraScript->isLockOn = false;
-		tpvCameraScript->lockOnTargetTransform = nullptr;
+		tpvCameraScript->lockOnTarget = {};
 	}
 }
 
@@ -405,19 +398,21 @@ void PlayerScript::Interact()
 	// 1. 상호작용 비활성화 객체 삭제
 	// 2. 삭제 후 상호작용 검증
 	// + 따라서 원래 비활성화 상태였던 객체가 활성화 상태로 바뀐 경우 상호작용을 하려면 다시 CollisionEnter가 작동해야함
-	for (int i = 0; i < _interactableScripts.size(); ++i) {
-		if (!_interactableScripts[i]->isInteractable) {
-			_interactableScripts.erase(_interactableScripts.begin() + i);
-			--i;
-		}
-	}
+	_interactableObjects.erase(remove_if(_interactableObjects.begin(), _interactableObjects.end(),
+		[](GameObjectHandle handle) {
+			auto* obj = GameObject::Resolve(handle);
+			auto* script = obj ? obj->GetComponent<Interactable>() : nullptr;
+			return script == nullptr || !script->isInteractable;
+		}), _interactableObjects.end());
 
-	if (_interactableScripts.size() > 0 && !Managers::Ui.IsAnyUIActive()) {
+	if (!_interactableObjects.empty() && !Managers::Ui.IsAnyUIActive()) {
 		if (!_interactInfoPanel->IsActive())
 			_interactInfoPanel->SetActive(true);
 		if (Bulb::InputManager::IsKeyDown(KeyValue::E) &&
 			!_animator->IsTransitionBlocked()) {
-			_interactableScripts[0]->Interact(_gameObject->shared_from_this());
+			if (auto* obj = GameObject::Resolve(_interactableObjects[0]))
+				if (auto* script = obj->GetComponent<Interactable>())
+					script->Interact(_gameObject->shared_from_this());
 		}
 	}
 	else {
@@ -479,7 +474,7 @@ void PlayerScript::AnimationEventListener(AnimationEvent event)
 
 		_swordRb->SetPhysicsActive(attackFlag);
 		if (attackFlag) {
-			_attackInfo.attakee = _gameObject->shared_from_this();
+			_attackInfo.attakee = _gameObject->GetHandle();
 			_attackInfo.damage = event.datas[0].w;
 			_swordRb->customData = &_attackInfo;
 			DecreaseStemina(_attackSteminaValue, true);
@@ -513,12 +508,12 @@ void PlayerScript::IdleState::StateUpdate(PlayerScript* owner)
 	if (owner->Attack()) return;
 	if (owner->Move()) return;
 
-	if (owner->_lockOnTarget) {
+	if (auto* target = GameObject::Resolve(owner->_lockOnTarget)) {
 		owner->_transform->LookAtWithNoRoll(
 			owner->_transform->GetPosition() -
 			MathHelper::InterpolateVector(
 				owner->_transform->GetBack(),
-				owner->_lockOnTarget->GetTransform()->GetPosition() - owner->_transform->GetPosition(),
+				target->GetTransform()->GetPosition() - owner->_transform->GetPosition(),
 				owner->_rotationSpeed
 			)
 		);
@@ -682,7 +677,9 @@ void PlayerScript::StrafeForwardState::StateUpdate(PlayerScript* owner)
 	if (owner->Attack()) return;
 	if (!owner->Move()) return;
 
-	Vector3 targetPos = owner->_lockOnTarget->GetTransform()->GetPosition();
+	auto* target = GameObject::Resolve(owner->_lockOnTarget);
+	if (target == nullptr) return;
+	Vector3 targetPos = target->GetTransform()->GetPosition();
 	Vector3 playerPos = owner->_transform->GetPosition();
 	targetPos.y = playerPos.y;
 
@@ -709,7 +706,9 @@ void PlayerScript::StrafeBackState::StateUpdate(PlayerScript* owner)
 	if (owner->Attack()) return;
 	if (!owner->Move()) return;
 
-	Vector3 targetPos = owner->_lockOnTarget->GetTransform()->GetPosition();
+	auto* target = GameObject::Resolve(owner->_lockOnTarget);
+	if (target == nullptr) return;
+	Vector3 targetPos = target->GetTransform()->GetPosition();
 	Vector3 playerPos = owner->_transform->GetPosition();
 	targetPos.y = playerPos.y;
 
@@ -736,7 +735,9 @@ void PlayerScript::StrafeRightState::StateUpdate(PlayerScript* owner)
 	if (owner->Attack()) return;
 	if (!owner->Move()) return;
 
-	Vector3 targetPos = owner->_lockOnTarget->GetTransform()->GetPosition();
+	auto* target = GameObject::Resolve(owner->_lockOnTarget);
+	if (target == nullptr) return;
+	Vector3 targetPos = target->GetTransform()->GetPosition();
 	Vector3 playerPos = owner->_transform->GetPosition();
 	targetPos.y = playerPos.y;
 
@@ -763,7 +764,9 @@ void PlayerScript::StrafeLeftState::StateUpdate(PlayerScript* owner)
 	if (owner->Attack()) return;
 	if (!owner->Move()) return;
 
-	Vector3 targetPos = owner->_lockOnTarget->GetTransform()->GetPosition();
+	auto* target = GameObject::Resolve(owner->_lockOnTarget);
+	if (target == nullptr) return;
+	Vector3 targetPos = target->GetTransform()->GetPosition();
 	Vector3 playerPos = owner->_transform->GetPosition();
 	targetPos.y = playerPos.y;
 

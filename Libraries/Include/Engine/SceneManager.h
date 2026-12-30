@@ -1,4 +1,5 @@
 #pragma once
+#include "ObjectHandle.h"
 
 namespace Bulb {
 class BULB_API SceneManager
@@ -29,6 +30,8 @@ public:
 	static const vector<shared_ptr<GameObject>>& GetObjects() { return GetInstance()->_objects; }
 	static shared_ptr<GameObject> GetObject(string objName);
 	static shared_ptr<GameObject> GetObjectWithTag(string tag);
+	// Returns nullptr when the handle is unset or the object has left the scene.
+	static GameObject* Resolve(GameObjectHandle handle);
 
 	static void LoadScene();
 	static void LoadScene(string sceneName, bool isFullPath = false);
@@ -41,6 +44,7 @@ private:
 	static SceneManager* s_instance;
 
 	vector<shared_ptr<GameObject>> _objects;
+	ObjectHandleRegistry<GameObject> _objectHandles;
 
 	bool _isInitialized = false;
 

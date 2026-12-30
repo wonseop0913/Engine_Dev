@@ -4,6 +4,9 @@
     <ClInclude Include="Defines\Types.h">
       <Filter>05. Defines</Filter>
     </ClInclude>
+    <ClInclude Include="Defines\ObjectHandle.h">
+      <Filter>05. Defines</Filter>
+    </ClInclude>
     <ClInclude Include="Core\BulbApplication.h">
       <Filter>00. Core</Filter>
     </ClInclude>

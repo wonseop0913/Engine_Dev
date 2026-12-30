@@ -12,7 +12,8 @@ BossRoomGateLeverScript::~BossRoomGateLeverScript()
 
 void BossRoomGateLeverScript::Init()
 {
-	_gateObj = Bulb::SceneManager::GetObject("Boss Room Block Gate");
+	if (auto gate = Bulb::SceneManager::GetObject("Boss Room Block Gate"))
+		_gateObj = gate->GetHandle();
 	_stickTransform = GetTransform()->GetChild("Stick");
 	_leverAs = GetGameObject()->GetComponent<AudioSource>();
 
@@ -34,7 +35,7 @@ void BossRoomGateLeverScript::Update()
 
 void BossRoomGateLeverScript::OnDestroy()
 {
-	_gateObj.reset();
+	_gateObj = {};
 	_stickTransform.reset();
 	_leverAs = nullptr;
 }
@@ -52,10 +53,12 @@ void BossRoomGateLeverScript::SaveXML(Bulb::XMLElement compElem)
 void BossRoomGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 {
 	if (_isGateOpened) return;
+	auto* gate = GameObject::Resolve(_gateObj);
+	if (gate == nullptr || opponent == nullptr) return;
 
 	isInteractable = false;
 
-	_gateObj->SetActive(false);
+	gate->SetActive(false);
 	_stickRotate = true;
 
 	_isGateOpened = true;

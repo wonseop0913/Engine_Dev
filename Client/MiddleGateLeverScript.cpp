@@ -11,9 +11,9 @@ MiddleGateLeverScript::~MiddleGateLeverScript()
 
 void MiddleGateLeverScript::Init()
 {
-	_gateObj = Bulb::SceneManager::GetObject("MiddleGate");
+	if (auto gate = Bulb::SceneManager::GetObject("MiddleGate"))
+		_gateObj = gate->GetHandle();
 	_stickTransform = GetTransform()->GetChild("Stick");
-	_gateAs = _gateObj->GetComponent<AudioSource>();
 
 	GetGameObject()->SetTag("Interactable");
 
@@ -23,8 +23,11 @@ void MiddleGateLeverScript::Init()
 void MiddleGateLeverScript::Update()
 {
 	if (_gateMoveTime > 0.0f) {
-		_gateMoveTime -= TIME->DeltaTime();
-		_gateObj->GetTransform()->Translate({ 0, 0, TIME->DeltaTime() / 5.0f });
+		if (auto* gate = GameObject::Resolve(_gateObj)) {
+			_gateMoveTime -= TIME->DeltaTime();
+			gate->GetTransform()->Translate({ 0, 0, TIME->DeltaTime() / 5.0f });
+		}
+		else _gateMoveTime = 0.0f;
 	}
 
 	if (_stickRotate) {
@@ -40,10 +43,9 @@ void MiddleGateLeverScript::Update()
 
 void MiddleGateLeverScript::OnDestroy()
 {
-	_gateObj.reset();
+	_gateObj = {};
 	_stickTransform.reset();
 	_leverAs = nullptr;
-	_gateAs = nullptr;
 }
 
 void MiddleGateLeverScript::LoadXML(Bulb::XMLElement compElem)
@@ -59,6 +61,8 @@ void MiddleGateLeverScript::SaveXML(Bulb::XMLElement compElem)
 void MiddleGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 {
 	if (_isGateOpened) return;
+	auto* gate = GameObject::Resolve(_gateObj);
+	if (gate == nullptr || opponent == nullptr) return;
 
 	isInteractable = false;
 
@@ -77,5 +81,6 @@ void MiddleGateLeverScript::Interact(shared_ptr<GameObject> opponent)
 	opponent->GetComponent<PlayerScript>()->SetState(PlayerState::INTERACT);
 
 	_leverAs->Play();
-	_gateAs->Play();
+	if (auto* gateAs = gate->GetComponent<AudioSource>())
+		gateAs->Play();
 }

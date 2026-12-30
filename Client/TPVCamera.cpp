@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "TPVCamera.h"
+#include "EntityBase.h"
 #include "Managers.h"
 
 using namespace Bulb;
@@ -32,13 +33,14 @@ void TPVCamera::Init()
 	armTransform->SetLocalPosition(Vector3(0.0f, 0.0f, 0.0f));
 	cameraTransform->SetLocalPosition(Vector3(0.0f, 0.0f, -distance));
 
-	if (onwerTransform == nullptr) {
+	if (!GameObject::Resolve(ownerObject)) {
 		shared_ptr<GameObject> go = Bulb::SceneManager::GetObjectWithTag(initTargetTag);
-		if (go != nullptr) onwerTransform = go->GetTransform();
-		Bulb::DebugManager::ErrorLog("Onwer Transform with tag named " + initTargetTag);
+		if (go != nullptr) ownerObject = go->GetHandle();
+		else Bulb::DebugManager::ErrorLog("Owner with tag named " + initTargetTag + " was not found.");
 	}
 
-	if (onwerTransform != nullptr) {
+	if (auto* owner = GameObject::Resolve(ownerObject)) {
+		auto* onwerTransform = owner->GetTransform();
 		_pivotPosition = onwerTransform->GetPosition() + offset;
 		_transform->SetPosition(_pivotPosition);
 		cameraTransform->LookAtWithNoRoll(_pivotPosition);
@@ -70,10 +72,16 @@ void TPVCamera::Update()
 		ShowCursor(Bulb::InputManager::IsMouseCenterFixed() ? FALSE : TRUE);
 	}
 
-	if (!isCameraControllOn || cameraTransform == nullptr || onwerTransform == nullptr)
+	auto* owner = GameObject::Resolve(ownerObject);
+	if (owner == nullptr) {
+		if (_lockOnMarker && _lockOnMarker->IsActive()) _lockOnMarker->SetActive(false);
+		return;
+	}
+	if (!isCameraControllOn || cameraTransform == nullptr)
 		return;
 
-	if (onwerTransform->GetGameObject()->GetFramesDirty() > 0) {
+	auto* onwerTransform = owner->GetTransform();
+	if (owner->GetFramesDirty() > 0) {
 		_targetPivotPosition = onwerTransform->GetPosition() + offset;
 	}
 
@@ -104,7 +112,13 @@ void TPVCamera::Update()
 				armTransform->SetLocalRotation(Vector3(_pitch, 0.0f, 0.0f));
 			}
 		}
-		else if (lockOnTargetTransform != nullptr) {
+		else if (auto* target = GameObject::Resolve(lockOnTarget)) {
+			auto* entity = target->GetComponent<EntityBase>();
+			auto* lockOnTargetTransform = entity ? entity->GetCenterTransform() : nullptr;
+			if (lockOnTargetTransform == nullptr) {
+				if (_lockOnMarker->IsActive()) _lockOnMarker->SetActive(false);
+				return;
+			}
 			Vector3 targetPosition = lockOnTargetTransform->GetPosition();
 			Vector3 vecToTarget = targetPosition - cameraTransform->GetPosition();
 			vecToTarget.y = 0;
@@ -140,6 +154,9 @@ void TPVCamera::Update()
 				}
 			}
 		}
+		else if (_lockOnMarker->IsActive()) {
+			_lockOnMarker->SetActive(false);
+		}
 	}
 
 	cameraTransform->LookAtWithNoRoll(_pivotPosition);
@@ -151,8 +168,8 @@ void TPVCamera::OnDestroy()
 
 	armTransform.reset();
 	cameraTransform.reset();
-	onwerTransform = nullptr;
-	lockOnTargetTransform = nullptr;
+	ownerObject = {};
+	lockOnTarget = {};
 
 	_transform = nullptr;
 	_lockOnMarker.reset();

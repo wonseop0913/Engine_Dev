@@ -74,7 +74,7 @@ void DungeonScene::Init()
 		auto tpvCameraScript = static_pointer_cast<TPVCamera>(ComponentFactory::Create("TPVCamera"));
 		tpvCameraScript->armTransform = tpvCameraArm->GetTransform();
 		tpvCameraScript->cameraTransform = camera->GetTransform();
-		tpvCameraScript->onwerTransform = player->GetTransform();
+		tpvCameraScript->ownerObject = player->GetHandle();
 		tpvCameraScript->offset = Vector3(0.0f, 1.5f, 0.0f);
 
 		static_pointer_cast<PlayerScript>(player->GetComponent<Script>())->tpvCameraScript = tpvCameraScript;

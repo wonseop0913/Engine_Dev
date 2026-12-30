@@ -29,10 +29,20 @@ shared_ptr<GameObject> Bulb::SceneManager::AddGameObject(shared_ptr<GameObject> 
 	if (find(objects.begin(), objects.end(), obj) != objects.end())
 		return nullptr;
 
+	auto handle = GetInstance()->_objectHandles.Register(obj.get());
+	if (!handle.IsSet())
+		return nullptr;
+	obj->_handle = handle;
+
 	obj->primitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	objects.push_back(obj);
 	RenderManager::RegisterRenderObject(obj.get());
 	return obj;
+}
+
+GameObject* Bulb::SceneManager::Resolve(GameObjectHandle handle)
+{
+	return GetInstance()->_objectHandles.Resolve(handle);
 }
 
 void Bulb::SceneManager::DeleteGameObject(shared_ptr<GameObject> obj)
@@ -55,8 +65,11 @@ void Bulb::SceneManager::DeleteGameObject(shared_ptr<GameObject> obj)
 		}
 	}
 
-	for (const auto& item : removed)
+	for (const auto& item : removed) {
+		GetInstance()->_objectHandles.Unregister(item->_handle);
+		item->_handle = {};
 		RenderManager::UnregisterRenderObject(item.get());
+	}
 	objects.erase(remove_if(objects.begin(), objects.end(),
 		[&removed](const shared_ptr<GameObject>& item) {
 			return find(removed.begin(), removed.end(), item) != removed.end();

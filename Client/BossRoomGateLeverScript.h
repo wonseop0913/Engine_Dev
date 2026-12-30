@@ -19,7 +19,7 @@ public:
 	void Interact(shared_ptr<GameObject> opponent) override;
 
 private:
-	shared_ptr<GameObject> _gateObj;
+	GameObjectHandle _gateObj;
 	shared_ptr<Transform> _stickTransform;
 	AudioSource* _leverAs = nullptr;
 

@@ -19,8 +19,9 @@ protected:
 	virtual void AnimationEventListener(AnimationEvent event) {}
 
 public:
-	shared_ptr<GameObject> targetObj;
-	Transform* targetTransform = nullptr;
+	GameObjectHandle targetObj;
+	GameObject* GetTargetObject() const;
+	Transform* GetTargetTransform() const;
 
 protected:
 	GameObject* _gameObject = nullptr;

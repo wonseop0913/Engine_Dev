@@ -17,10 +17,9 @@ public:
 	void Interact(shared_ptr<GameObject> opponent) override;
 
 private:
-	shared_ptr<GameObject> _gateObj;
+	GameObjectHandle _gateObj;
 	shared_ptr<Transform> _stickTransform;
 	AudioSource* _leverAs = nullptr;
-	AudioSource* _gateAs = nullptr;
 
 	float _gateMoveTime = 0.0f;
 	bool _stickRotate = false;

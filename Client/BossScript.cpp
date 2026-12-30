@@ -80,8 +80,8 @@ void BossScript::Init()
 
 	_enemyStateUI->SetActive(false);
 
-	targetObj = Bulb::SceneManager::GetObjectWithTag("Player");
-	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
+	if (auto player = Bulb::SceneManager::GetObjectWithTag("Player"))
+		targetObj = player->GetHandle();
 
 	// Sound Settings
 	_footAs = _gameObject->GetComponent<AudioSource>();
@@ -118,6 +118,8 @@ void BossScript::Update()
 
 	UpdateDamageText();
 
+	auto* targetTransform = GetTargetTransform();
+	if (targetTransform == nullptr) return;
 	_targetVec = targetTransform->GetPosition() - _transform->GetPosition();
 	_targetVec.y = 0;
 	_targetDistance = _targetVec.Length();
@@ -138,15 +140,15 @@ void BossScript::OnCollisionEnter(shared_ptr<GameObject> other)
 			if (_health <= 0)
 				SetState(BossState::DEATH);
 
-			targetObj->GetComponent<EntityBase>()->HitDelay();
+			if (auto* target = GetTargetObject())
+				if (auto* entity = target->GetComponent<EntityBase>()) entity->HitDelay();
 		}
 	}
 }
 
 void BossScript::OnDestroy()
 {
-	targetObj.reset();
-	targetTransform = nullptr;
+	targetObj = {};
 
 	_gameObject = nullptr;
 	_transform = nullptr;
@@ -228,7 +230,7 @@ void BossScript::AnimationEventListener(AnimationEvent event)
 		_axeRb->SetPhysicsActive(attackFlag);
 
 		if (attackFlag) {
-			_attackInfo.attakee = _gameObject->shared_from_this();
+			_attackInfo.attakee = _gameObject->GetHandle();
 			_attackInfo.damage = event.datas[0].w;
 			_axeRb->customData = &_attackInfo;
 		}

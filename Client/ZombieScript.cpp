@@ -65,8 +65,8 @@ void ZombieScript::Init()
 
 	_enemyStateUI->SetActive(false);
 
-	targetObj = Bulb::SceneManager::GetObjectWithTag("Player");
-	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
+	if (auto player = Bulb::SceneManager::GetObjectWithTag("Player"))
+		targetObj = player->GetHandle();
 
 	_headAs = _headTransform->GetGameObject()->GetComponent<AudioSource>();
 	_bodyAs = _centerTransform->GetGameObject()->GetComponent<AudioSource>();
@@ -91,6 +91,8 @@ void ZombieScript::Update()
 {
 	UpdateDamageText();
 
+	auto* targetTransform = GetTargetTransform();
+	if (targetTransform == nullptr) return;
 	_targetVec = targetTransform->GetPosition() - _transform->GetPosition();
 	_targetVec.y = 0;
 	_targetDistance = _targetVec.Length();
@@ -103,7 +105,7 @@ void ZombieScript::Update()
 
 void ZombieScript::OnDestroy()
 {
-	targetObj.reset();
+	targetObj = {};
 
 	_gameObject = nullptr;
 	_transform = nullptr;
@@ -126,7 +128,8 @@ void ZombieScript::OnCollisionEnter(shared_ptr<GameObject> other)
 		if (_health > 0) {
 			AttackInfo* attackInfo = (AttackInfo*)(other->GetComponent<Rigidbody>()->customData);
 			TakeDamage(attackInfo->damage);
-			targetObj->GetComponent<PlayerScript>()->HitDelay();
+			if (auto* target = GetTargetObject())
+				if (auto* player = target->GetComponent<PlayerScript>()) player->HitDelay();
 
 			_headAs->Stop();
 			_headAs->SetSound(_reactionHitSound);
@@ -233,7 +236,9 @@ void ZombieScript::InitState::StateStart(ZombieScript* owner)
 void ZombieScript::InitState::StateUpdate(ZombieScript* owner)
 {
 	Bulb::Vector3 ownerPos = owner->_headTransform->GetPosition();
-	Bulb::Vector3 rayDir = owner->targetTransform->GetPosition() - ownerPos;
+	auto* targetTransform = owner->GetTargetTransform();
+	if (targetTransform == nullptr) return;
+	Bulb::Vector3 rayDir = targetTransform->GetPosition() - ownerPos;
 	Bulb::RayCastResult rayCastResult = Bulb::PhysicsManager::RayCast(
 		ownerPos,
 		rayDir,

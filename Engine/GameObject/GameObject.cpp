@@ -39,6 +39,11 @@ GameObject::~GameObject()
 		OnDestroy();
 }
 
+GameObject* GameObject::Resolve(GameObjectHandle handle)
+{
+	return Bulb::SceneManager::Resolve(handle);
+}
+
 void GameObject::Init()
 {
 	for (auto& componentVec : _components) {
