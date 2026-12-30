@@ -184,7 +184,7 @@ void MainSceneScript::FadeOut::StateUpdate(MainSceneScript* owner)
 
 void MainSceneScript::BossFight::StateStart(MainSceneScript* owner)
 {
-	_boss = Bulb::RenderManager::GetObject("Brute")->GetComponent<BossScript>();
+	_boss = Bulb::SceneManager::GetObject("Brute")->GetComponent<BossScript>();
 	_boss->blockExecute = false;
 	owner->_bossHpBar->SetValueMaxLimit(_boss->GetCurrentHealth());
 	owner->_bossInfoPanel->SetActive(true);

@@ -105,7 +105,7 @@ void DungeonScene::Init()
 
 	while (gameObjects.size() > 0)
 	{
-		Bulb::RenderManager::AddGameObject(gameObjects[0]);
+		Bulb::SceneManager::AddGameObject(gameObjects[0]);
 		for (auto& t : gameObjects[0]->GetTransform()->GetChilds())
 		{
 			gameObjects.push_back(t->GetGameObject());
@@ -133,6 +133,6 @@ void DungeonScene::Update()
 		mr->SetMesh(Bulb::ResourceManager::Get<Mesh>(DEFAULT_MESH_SPHERE));
 		mr->SetMaterial(Bulb::ResourceManager::Get<Material>(L"Mat_Default"));
 		go->GetTransform()->SetPosition({ 0.0f, 0.0f, 5.0f });
-		Bulb::RenderManager::AddGameObject(go);
+		Bulb::SceneManager::AddGameObject(go);
 	}
 }

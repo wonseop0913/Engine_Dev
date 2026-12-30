@@ -5,6 +5,9 @@ Bulb::SceneManager* Bulb::SceneManager::s_instance = nullptr;
 
 Bulb::SceneManager::~SceneManager()
 {
+	while (!_objects.empty())
+		DeleteGameObject(_objects.back());
+
 #ifdef PRINT_DEBUG_CONSOLE_LOG
 	cout << "Released - SceneManager\n";
 #endif
@@ -15,6 +18,69 @@ Bulb::SceneManager* Bulb::SceneManager::GetInstance()
 	if (s_instance == nullptr)
 		s_instance = new SceneManager();
 	return s_instance;
+}
+
+shared_ptr<GameObject> Bulb::SceneManager::AddGameObject(shared_ptr<GameObject> obj)
+{
+	if (obj == nullptr)
+		return nullptr;
+
+	auto& objects = GetInstance()->_objects;
+	if (find(objects.begin(), objects.end(), obj) != objects.end())
+		return nullptr;
+
+	obj->primitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	objects.push_back(obj);
+	RenderManager::RegisterRenderObject(obj.get());
+	return obj;
+}
+
+void Bulb::SceneManager::DeleteGameObject(shared_ptr<GameObject> obj)
+{
+	auto& objects = GetInstance()->_objects;
+	if (obj == nullptr || find(objects.begin(), objects.end(), obj) == objects.end())
+		return;
+
+	// Keep the entire subtree alive while removing it from the scene and render lists.
+	vector<shared_ptr<GameObject>> removed = { obj };
+	for (size_t i = 0; i < removed.size(); ++i) {
+		for (const auto& child : removed[i]->GetTransform()->GetChilds()) {
+			auto* childObject = child->GetGameObject();
+			if (childObject == nullptr)
+				continue;
+			auto it = find_if(objects.begin(), objects.end(),
+				[childObject](const shared_ptr<GameObject>& item) { return item.get() == childObject; });
+			if (it != objects.end() && find(removed.begin(), removed.end(), *it) == removed.end())
+				removed.push_back(*it);
+		}
+	}
+
+	for (const auto& item : removed)
+		RenderManager::UnregisterRenderObject(item.get());
+	objects.erase(remove_if(objects.begin(), objects.end(),
+		[&removed](const shared_ptr<GameObject>& item) {
+			return find(removed.begin(), removed.end(), item) != removed.end();
+		}), objects.end());
+
+	// Destroy children first so their transforms detach before the parent is destroyed.
+	for (auto it = removed.rbegin(); it != removed.rend(); ++it)
+		(*it)->OnDestroy();
+}
+
+shared_ptr<GameObject> Bulb::SceneManager::GetObject(string objName)
+{
+	for (const auto& obj : GetObjects())
+		if (obj->GetName() == objName)
+			return obj;
+	return nullptr;
+}
+
+shared_ptr<GameObject> Bulb::SceneManager::GetObjectWithTag(string tag)
+{
+	for (const auto& obj : GetObjects())
+		if (obj->GetTag() == tag)
+			return obj;
+	return nullptr;
 }
 
 Bulb::ProcessResult Bulb::SceneManager::Delete()
@@ -207,7 +273,7 @@ void Bulb::SceneManager::SaveScene(string scenePath, bool isFullPath)
 		skyboxElem->SetAttribute("Texture", skyboxTex->GetPath().c_str());
 
 	tinyxml2::XMLElement* objsElem = sceneElem->InsertNewChildElement("GameObjects");
-	auto& gameObjects = Bulb::RenderManager::GetObjects();
+	auto& gameObjects = GetObjects();
 	for (auto& go : gameObjects) {
 		if (go->GetTransform()->GetDepthLevel() == 0) {
 #ifdef BULB_EDITOR
@@ -223,7 +289,14 @@ void Bulb::SceneManager::SaveScene(string scenePath, bool isFullPath)
 
 void Bulb::SceneManager::InitializeScene()
 {
-	Bulb::RenderManager::GetInstance()->InitializeOnRuntime();
+	auto objects = _objects;
+	for (const auto& obj : objects) {
+#ifdef BULB_EDITOR
+		if (obj->GetTag() == "EditorCamera")
+			continue;
+#endif
+		DeleteGameObject(obj);
+	}
 	Bulb::AnimationManager::GetInstance()->InitializeOnRuntime();
 }
 

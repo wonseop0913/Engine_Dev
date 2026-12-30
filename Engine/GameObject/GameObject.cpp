@@ -63,8 +63,7 @@ void GameObject::PreUpdate()
 	if (_isDeleteReserved) {
 		_deleteTime -= TIME->DeltaTime();
 		if (_deleteTime <= 0.0f) {
-			auto& childs = GetTransform()->GetChilds();
-			Bulb::RenderManager::DeleteGameobject(shared_from_this());
+			Bulb::SceneManager::DeleteGameObject(shared_from_this());
 			return;
 		}
 	}
@@ -211,7 +210,7 @@ void GameObject::OnDestroy()
 shared_ptr<GameObject> GameObject::Instantiate()
 {
 	shared_ptr<GameObject> go = make_shared<GameObject>();
-	Bulb::RenderManager::AddGameObject(go);
+	Bulb::SceneManager::AddGameObject(go);
 	return go;
 }
 

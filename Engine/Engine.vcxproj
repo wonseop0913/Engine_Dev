@@ -176,8 +176,12 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Editor Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="EngineComponents\Managers\Editor\DebugManager.cpp" />
-    <ClCompile Include="EngineComponents\Managers\Editor\EditorGUIManager.cpp" />
-    <ClCompile Include="EngineComponents\Managers\Editor\EditorManager.cpp" />
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorGUIManager.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Client Debug' Or '$(Configuration)'=='Client Release'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="EngineComponents\Managers\Editor\EditorManager.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Client Debug' Or '$(Configuration)'=='Client Release'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Resources\Animation.cpp" />
     <ClCompile Include="Resources\AudioClip.cpp" />
     <ClCompile Include="EngineComponents\Managers\AnimationManager.cpp" />

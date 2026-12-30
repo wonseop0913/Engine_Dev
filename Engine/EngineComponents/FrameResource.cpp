@@ -51,7 +51,7 @@ void FrameResource::Update()
 
 void FrameResource::UpdateObjectSB()
 {
-	auto& objects = Bulb::RenderManager::GetObjects();
+	auto& objects = Bulb::SceneManager::GetObjects();
 	for (auto& o : objects)
 	{
 		if (!o->IsActive()) continue;

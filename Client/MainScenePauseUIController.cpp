@@ -92,7 +92,7 @@ void MainScenePauseUIController::ActivateUI()
 {
 	{
 		if (_tpvCamera == nullptr)
-			_tpvCamera = Bulb::RenderManager::GetObjectWithTag("TPVCamera")->GetComponent<TPVCamera>();
+			_tpvCamera = Bulb::SceneManager::GetObjectWithTag("TPVCamera")->GetComponent<TPVCamera>();
 		_mouseSensitivitySlider->SetValue(_tpvCamera->sensitivity);
 
 		_masterVolumeSlider->SetValue(Bulb::SoundManager::GetMasterVolume() * 100.0f);

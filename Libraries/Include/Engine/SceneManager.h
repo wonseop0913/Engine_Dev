@@ -24,6 +24,12 @@ public:
 
 	static SceneManager* GetInstance();
 
+	static shared_ptr<GameObject> AddGameObject(shared_ptr<GameObject> obj);
+	static void DeleteGameObject(shared_ptr<GameObject> obj);
+	static const vector<shared_ptr<GameObject>>& GetObjects() { return GetInstance()->_objects; }
+	static shared_ptr<GameObject> GetObject(string objName);
+	static shared_ptr<GameObject> GetObjectWithTag(string tag);
+
 	static void LoadScene();
 	static void LoadScene(string sceneName, bool isFullPath = false);
 	static void LoadSceneOnRender(string scenePath);
@@ -33,6 +39,8 @@ public:
 
 private:
 	static SceneManager* s_instance;
+
+	vector<shared_ptr<GameObject>> _objects;
 
 	bool _isInitialized = false;
 

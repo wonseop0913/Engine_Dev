@@ -241,7 +241,7 @@ void Bulb::EditorGUIManager::ShowHierarchyView()
 
 		_guiToggleValues[TOGGLEVALUE_GUI_HIERARCHY] = true;
 
-		auto& objects = Bulb::RenderManager::GetObjects();
+		auto& objects = Bulb::SceneManager::GetObjects();
 		for (int i = 0; i < objects.size(); ++i) {
 			if (objects[i]->_tag == "EditorCamera" || objects[i]->GetTransform()->GetDepthLevel() > 0)
 				continue;

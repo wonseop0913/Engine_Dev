@@ -134,6 +134,7 @@ namespace Bulb {
 class BULB_API RenderManager
 {
 	friend class ::BulbApplication;
+	friend class SceneManager;
 
 private:
 	static Bulb::ProcessResult Delete();
@@ -150,8 +151,6 @@ public:
 	RenderManager& operator=(const RenderManager& rhs) = delete;
 
 	static RenderManager* GetInstance();
-
-	void InitializeOnRuntime();
 
 	static const ComPtr<ID3D12PipelineState>& GetCurrPSO() { return GetInstance()->_currPSO; }
 
@@ -174,18 +173,6 @@ public:
 
 	void BuildFrameResources();
 	static int GetNumFrameResources() { return _numFrameResources; }
-
-	static shared_ptr<GameObject> AddGameObject(shared_ptr<GameObject> obj);
-
-	static void DeleteGameobject(shared_ptr<GameObject> obj);
-
-	static const vector<shared_ptr<GameObject>>& GetObjects() { return GetInstance()->_objects; }
-
-	// Returns the object that matches the name for the first
-	static shared_ptr<GameObject> GetObject(string objName);
-
-	// Returns the object that matches the tag for the first
-	static shared_ptr<GameObject> GetObjectWithTag(string tag);
 
 	static vector<shared_ptr<Light>>& GetLights() { return GetInstance()->_lights; }
 	static void AddLight(shared_ptr<Light> light) { GetInstance()->_lights.push_back(light); }
@@ -231,6 +218,9 @@ public:
 	static void SetIBLFactor(float value) { GetInstance()->_iblFactor = value; }
 
 private:
+	static void RegisterRenderObject(GameObject* obj);
+	static void UnregisterRenderObject(GameObject* obj);
+
 	void BuildPSO(string name, D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc);
 	void BuildPSO(string name, D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc);
 
@@ -276,8 +266,8 @@ private:
 
 	shared_ptr<GameObject> _skyboxObject;
 	shared_ptr<Texture> _skyboxTexture;
-	vector<shared_ptr<GameObject>> _objects;
-	array<vector<shared_ptr<GameObject>>, PSO_COUNT> _objectsSortedPSO;
+	// Non-owning render lists. SceneManager unregisters objects before releasing them.
+	array<vector<GameObject*>, PSO_COUNT> _objectsSortedPSO;
 	vector<UINT> _meshInstanceStartIndex;
 	vector<bool> _meshRenderCheckMap;
 	vector<bool> _meshShadowRenderCheckMap;

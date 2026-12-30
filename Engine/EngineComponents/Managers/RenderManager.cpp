@@ -19,18 +19,9 @@ Bulb::RenderManager::~RenderManager()
 	}
 	_lights.clear();
 
-	// Release Objects
-	for (shared_ptr<GameObject> go : _objects) {
-		go->OnDestroy();
-		go.reset();
-	}
-	_objects.clear();
-
-	for (vector<shared_ptr<GameObject>>& gos : _objectsSortedPSO) {
-		for (shared_ptr<GameObject> go : gos)
-			go.reset();
-		gos.clear();
-	}
+	// SceneManager owns the objects in these lists.
+	for (auto& objects : _objectsSortedPSO)
+		objects.clear();
 
 	_skyboxObject->OnDestroy();
 	_skyboxObject.reset();
@@ -100,8 +91,13 @@ void Bulb::RenderManager::Init()
 	_iblBRDFlutTextureIdx = _iblBRDFlutTexture->GetSRVHeapIndex();
 	Bulb::ResourceManager::Add(TEX_PATH_IBLBRDFLUT, _iblBRDFlutTexture);
 
-	for (auto& o : _objects)
-		o->Init();
+	const auto& objects = SceneManager::GetObjects();
+	for (size_t i = 0; i < objects.size();) {
+		auto object = objects[i];
+		object->Init();
+		if (i < objects.size() && objects[i] == object)
+			++i;
+	}
 }
 
 void Bulb::RenderManager::PreUpdate()
@@ -112,15 +108,13 @@ void Bulb::RenderManager::PreUpdate()
 		_iblBRDFlutTextureIdx = _iblBRDFlutTexture->GetSRVHeapIndex();
 	}
 
-	for (int i = 0; i < _objects.size(); ++i) {
-		if (_objects[i] != nullptr)
-			_objects[i]->PreUpdate();
-
-		// 런타임 중에 삭제된 경우
-		if (_objects[i] == nullptr) {
-			_objects.erase(_objects.begin() + i);
-			--i;
-		}
+	// A PreUpdate may delete an object or its descendants from the scene.
+	const auto& objects = SceneManager::GetObjects();
+	for (size_t i = 0; i < objects.size();) {
+		auto object = objects[i];
+		object->PreUpdate();
+		if (i < objects.size() && objects[i] == object)
+			++i;
 	}
 }
 
@@ -132,10 +126,12 @@ void Bulb::RenderManager::Update()
 	GRAPHIC->WaitForFence(_currFrameResource->fence);
 
 	// Objects Update
-	for (auto& o : _objects) {
-		// if (o->GetComponentCount() <= 1) continue;
-
-		o->Update();
+	const auto& objects = SceneManager::GetObjects();
+	for (size_t i = 0; i < objects.size();) {
+		auto object = objects[i];
+		object->Update();
+		if (i < objects.size() && objects[i] == object)
+			++i;
 	}
 	
 	for (auto& l : _lights) {
@@ -378,55 +374,6 @@ void Bulb::RenderManager::Render()
 	_currFrameResourceIndex = (_currFrameResourceIndex + 1) % _numFrameResources;
 }
 
-void Bulb::RenderManager::InitializeOnRuntime()
-{
-#ifdef BULB_EDITOR
-	shared_ptr<GameObject> editorCameraObj;
-#endif
-
-	for (shared_ptr<GameObject> go : _objects) {
-#ifdef BULB_EDITOR
-		if (go->GetTag() == "EditorCamera") {
-			editorCameraObj = go;
-			continue;
-		}
-#endif
-		go->OnDestroy();
-		go.reset();
-	}
-	_objects.clear();
-
-	for (vector<shared_ptr<GameObject>>& gos : _objectsSortedPSO) {
-		for (shared_ptr<GameObject> go : gos)
-			go.reset();
-		gos.clear();
-	}
-
-#ifdef BULB_EDITOR
-	AddGameObject(editorCameraObj);
-#endif
-}
-
-shared_ptr<GameObject> Bulb::RenderManager::GetObject(string objName)
-{
-	for (auto& go : GetInstance()->_objects) {
-		if (go->GetName() == objName)
-			return go;
-	}
-
-	return nullptr;
-}
-
-shared_ptr<GameObject> Bulb::RenderManager::GetObjectWithTag(string tag)
-{
-	for (auto& go : GetInstance()->_objects) {
-		if (go->GetTag() == tag)
-			return go;
-	}
-
-	return nullptr;
-}
-
 D3D12_GRAPHICS_PIPELINE_STATE_DESC Bulb::RenderManager::CreatePSODesc(vector<D3D12_INPUT_ELEMENT_DESC>& inputLayout, ID3D12RootSignature* rootSignature, wstring vsName, wstring psName, wstring dsName, wstring hsName, wstring gsName)
 {
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = CreatePSODesc(rootSignature, vsName, psName, dsName, hsName, gsName);
@@ -546,10 +493,10 @@ void Bulb::RenderManager::UpdateObjectPSO(shared_ptr<GameObject> obj, string tar
 	int targetPsoIdx = GetPSOIndex(targetPSO);
 	for (int i = 0; i < GetInstance()->_objectsSortedPSO[objPsoIdx].size(); i++)
 	{
-		if (GetInstance()->_objectsSortedPSO[objPsoIdx][i] == obj)
+		if (GetInstance()->_objectsSortedPSO[objPsoIdx][i] == obj.get())
 		{
 			GetInstance()->_objectsSortedPSO[objPsoIdx].erase(GetInstance()->_objectsSortedPSO[objPsoIdx].begin() + i);
-			GetInstance()->_objectsSortedPSO[targetPsoIdx].push_back(obj);
+			GetInstance()->_objectsSortedPSO[targetPsoIdx].push_back(obj.get());
 			break;
 		}
 	}
@@ -584,49 +531,15 @@ void Bulb::RenderManager::BuildFrameResources()
 		_frameResources.push_back(make_unique<FrameResource>());
 }
 
-shared_ptr<GameObject> Bulb::RenderManager::AddGameObject(shared_ptr<GameObject> obj)
+void Bulb::RenderManager::RegisterRenderObject(GameObject* obj)
 {
-	for (auto& o : GetInstance()->_objects)
-	{
-		if (obj == o)
-			return nullptr;
-	}
-	obj->primitiveType = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-
 	GetInstance()->_objectsSortedPSO[GetPSOIndex(obj->GetPSOName())].push_back(obj);
-	GetInstance()->_objects.push_back(move(obj));
-	return GetInstance()->_objects[GetInstance()->_objects.size() - 1];
 }
 
-
-void Bulb::RenderManager::DeleteGameobject(shared_ptr<GameObject> obj)
+void Bulb::RenderManager::UnregisterRenderObject(GameObject* obj)
 {
-	vector<shared_ptr<GameObject>> deleteObjs;
-	deleteObjs.push_back(obj);
-
-	auto& childs = obj->GetTransform()->GetChilds();
-	for (auto& c : childs) {
-		deleteObjs.push_back(c->GetGameObject()->shared_from_this());
-	}
-	obj->OnDestroy();
-
-	for (auto& o : deleteObjs) {
-		for (int i = 0; i < GetInstance()->_objects.size(); i++) {
-			if (o == GetInstance()->_objects[i]) {
-				GetInstance()->_objects[i].reset();
-				// _objects.erase(_objects.begin() + i);
-				break;
-			}
-		}
-
-		int objPsoIdx = GetPSOIndex(o->GetPSOName());
-		for (int i = 0; i < GetInstance()->_objectsSortedPSO[objPsoIdx].size(); i++) {
-			if (o == GetInstance()->_objectsSortedPSO[objPsoIdx][i]) {
-				GetInstance()->_objectsSortedPSO[objPsoIdx].erase(GetInstance()->_objectsSortedPSO[objPsoIdx].begin() + i);
-				break;
-			}
-		}
-	}
+	for (auto& objects : GetInstance()->_objectsSortedPSO)
+		objects.erase(remove(objects.begin(), objects.end(), obj), objects.end());
 }
 
 void Bulb::RenderManager::DeleteLight(shared_ptr<Light> light)
@@ -664,7 +577,7 @@ void Bulb::RenderManager::UpdateMeshInstanceStartIndices()
 	}
 
 	// temp
-	for (auto& go : _objects) {
+	for (auto& go : SceneManager::GetObjects()) {
 		if (go != nullptr) go->SetFramesDirty();
 	}
 }

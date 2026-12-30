@@ -33,7 +33,7 @@ void TPVCamera::Init()
 	cameraTransform->SetLocalPosition(Vector3(0.0f, 0.0f, -distance));
 
 	if (onwerTransform == nullptr) {
-		shared_ptr<GameObject> go = Bulb::RenderManager::GetObjectWithTag(initTargetTag);
+		shared_ptr<GameObject> go = Bulb::SceneManager::GetObjectWithTag(initTargetTag);
 		if (go != nullptr) onwerTransform = go->GetTransform();
 		Bulb::DebugManager::ErrorLog("Onwer Transform with tag named " + initTargetTag);
 	}

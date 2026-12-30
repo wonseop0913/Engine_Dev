@@ -92,7 +92,7 @@ void PlayerScript::Init()
 		_interactInfoText->GetTransform()->SetParent(_interactInfoPanel->GetTransform());
 	}
 
-	tpvCameraScript = Bulb::RenderManager::GetObject("TPVCamera")->GetComponent<TPVCamera>();
+	tpvCameraScript = Bulb::SceneManager::GetObject("TPVCamera")->GetComponent<TPVCamera>();
 
 	_states.push_back(new IdleState());
 	_states.push_back(new WalkState());
@@ -811,6 +811,6 @@ void PlayerScript::EnterVeilState::StateUpdate(PlayerScript* owner)
 		owner->SetState(PlayerState::IDLE);
 		owner->_controller->SetGravity(true);
 		owner->_controller->SetPhysicsActive(true);
-		Bulb::RenderManager::GetObject("SceneScript")->GetComponent<MainSceneScript>()->SetState(MainSceneState::BossFight);
+		Bulb::SceneManager::GetObject("SceneScript")->GetComponent<MainSceneScript>()->SetState(MainSceneState::BossFight);
 	}
 }

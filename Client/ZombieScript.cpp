@@ -65,7 +65,7 @@ void ZombieScript::Init()
 
 	_enemyStateUI->SetActive(false);
 
-	targetObj = Bulb::RenderManager::GetObjectWithTag("Player");
+	targetObj = Bulb::SceneManager::GetObjectWithTag("Player");
 	targetTransform = targetObj->GetComponent<EntityBase>()->GetCenterTransform();
 
 	_headAs = _headTransform->GetGameObject()->GetComponent<AudioSource>();

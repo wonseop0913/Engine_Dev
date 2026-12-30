@@ -104,7 +104,7 @@ void Bulb::EditorManager::Play()
 		return;
 	}
 
-	auto objects = Bulb::RenderManager::GetObjects();
+	auto objects = Bulb::SceneManager::GetObjects();
 	
 	for (auto& go : objects) {
 		GameObjectSnapshot goSnapshot = go->CaptureSnapshot();
@@ -130,12 +130,12 @@ void Bulb::EditorManager::Stop()
 {
 	Bulb::SoundManager::StopAllSounds();
 
-	auto& objects = Bulb::RenderManager::GetObjects();
+	auto& objects = Bulb::SceneManager::GetObjects();
 
 	// 런타임중 생성된 오브젝트 삭제
 	for (int i = 0; i < objects.size(); ++i) {
 		if (!objects[i]->IsSnapshotCaptured()) {
-			Bulb::RenderManager::DeleteGameobject(objects[i]);
+			Bulb::SceneManager::DeleteGameObject(objects[i]);
 			--i;
 		}
 	}

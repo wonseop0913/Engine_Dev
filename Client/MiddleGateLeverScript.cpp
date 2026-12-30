@@ -11,7 +11,7 @@ MiddleGateLeverScript::~MiddleGateLeverScript()
 
 void MiddleGateLeverScript::Init()
 {
-	_gateObj = Bulb::RenderManager::GetObject("MiddleGate");
+	_gateObj = Bulb::SceneManager::GetObject("MiddleGate");
 	_stickTransform = GetTransform()->GetChild("Stick");
 	_gateAs = _gateObj->GetComponent<AudioSource>();
 
